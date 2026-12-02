@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8º Copão Nossa Senhora da Conceição | Futsal Masculino • Mocajuba - PA</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #040d09;
+      --bg-panel: #081a12;
+      --bg-card: #0c261a;
+      --green-dark: #064e3b;
+      --green: #10b981;
+      --green-bright: #34d399;
+      --emerald: #059669;
+      --lime: #84cc16;
+      --cyan: #06b6d4;
+      --red: #ef4444;
+      --gold: #fbbf24;
+      --gold-dark: #d97706;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(16, 185, 129, 0.28);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 16% 12%, rgba(16, 185, 129, 0.26), transparent 44%),
+        radial-gradient(circle at 84% 85%, rgba(5, 150, 105, 0.24), transparent 46%),
+        radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.10), transparent 40%),
+        linear-gradient(rgba(16, 185, 129, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 185, 129, 0.045) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: var(--text);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "⚽";
+      position: fixed;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: min(45vw, 340px);
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      background: linear-gradient(180deg, rgba(8, 26, 18, 0.95), rgba(4, 13, 9, 0.90));
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.6);
+    }
+
+    .hero-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .crest-badge {
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #059669, #10b981, #fbbf24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.55), 0 0 12px rgba(251, 191, 36, 0.35);
+      flex-shrink: 0;
+    }
+
+    .site-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(1.1rem, 2.8vw, 1.75rem);
+      letter-spacing: 0.8px;
+      background: linear-gradient(90deg, #6ee7b7, #10b981, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .school-sub {
+      font-size: 0.84rem;
+      color: #d1fae5;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .event-banner {
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.85), rgba(8, 26, 18, 0.95));
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin: 20px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 14px 35px rgba(0,0,0,0.45);
+    }
+
+    .event-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .ev-tag {
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ev-green {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+    }
+    .ev-gold {
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.35), rgba(251, 191, 36, 0.25));
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
+
+    .main-tabs {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      padding: 12px 18px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: rgba(8, 26, 18, 0.92);
+      color: #cbd5e1;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--green-bright);
+      color: #fff;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(5, 150, 105, 0.55), rgba(16, 185, 129, 0.35));
+      border-color: var(--green-bright);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.28);
+    }
+
+    .card {
+      background: linear-gradient(160deg, rgba(12, 38, 26, 0.9), rgba(8, 26, 18, 0.94));
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 15px 38px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    .card.final-card {
+      border-color: rgba(251, 191, 36, 0.55);
+      box-shadow: 0 15px 38px rgba(0,0,0,0.45), 0 0 30px rgba(251, 191, 36, 0.12);
+    }
+
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      flex-wrap: wrap;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td {
+      padding: 13px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(16, 185, 129, 0.16);
+    }
+    th {
+      color: var(--green-bright);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .b-green { background: rgba(16, 185, 129, 0.24); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.45); }
+    .b-emerald { background: rgba(5, 150, 105, 0.28); color: #a7f3d0; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .b-red { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .b-gold { background: rgba(251, 191, 36, 0.22); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.45); }
+    .b-blue { background: rgba(6, 182, 212, 0.22); color: #67e8f9; border: 1px solid rgba(6, 182, 212, 0.45); }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .day-head {
+      grid-column: 1 / -1;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--green-bright);
+      text-transform: capitalize;
+      padding: 10px 4px 4px;
+      border-bottom: 1px dashed rgba(52, 211, 153, 0.35);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .match-card {
+      background: rgba(4, 13, 9, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .match-card:hover { transform: translateY(-3px); border-color: var(--green-bright); }
+
+    .match-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .scoreboard {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 14px 0;
+      text-align: center;
+    }
+
+    .team-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .team-col img {
+      width: 50px; height: 50px; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--border); background: #0c261a;
+    }
+    .team-col img.tbd-img {
+      object-fit: contain;
+      background: #081a12;
+      opacity: 0.85;
+      border-style: dashed;
+      border-color: var(--gold);
+    }
+    .team-col .tbd-name { color: var(--gold); }
+
+    .score-pill {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 900;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(5, 150, 105, 0.35), rgba(16, 185, 129, 0.25));
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: var(--gold);
+    }
+
+    .news-photo {
+      width: 100%;
+      height: 200px;
+      object-fit: contain;
+      background: #040d09;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .avatar-sm {
+      width: 34px; height: 34px; border-radius: 50%; object-fit: cover;
+      border: 1px solid var(--border); background: #040d09;
+    }
+
+    /* CHAVEAMENTO MATA-MATA VISUAL */
+    .bk-scroll { overflow-x: auto; padding: 8px 0 18px; }
+    .bk-canvas { position: relative; margin: 0 auto; }
+    .bk-lines { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; }
+    .bk-lines path { fill: none; stroke: rgba(52, 211, 153, 0.65); stroke-width: 2.2; }
+    .bk-box {
+      position: absolute; z-index: 2;
+      background: rgba(4, 13, 9, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+    }
+    .bk-box.bk-final { border-color: var(--gold); box-shadow: 0 0 24px rgba(251, 191, 36, 0.3); }
+    .bk-tag { position: absolute; top: -18px; left: 2px; font-size: 0.7rem; color: var(--green-bright); white-space: nowrap; font-weight: 700; }
+    .bk-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      height: 50%; padding: 0 10px; font-size: 0.82rem; color: #cbd5e1;
+    }
+    .bk-row + .bk-row { border-top: 1px solid rgba(16, 185, 129, 0.22); }
+    .bk-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bk-tbd .bk-n { color: var(--gold); font-style: italic; }
+    .bk-win .bk-n { color: #fff; font-weight: 800; }
+    .bk-win .bk-s { color: var(--gold); }
+    .bk-s { font-family: 'Orbitron', sans-serif; font-size: 0.88rem; }
+    .bk-col-title {
+      position: absolute; top: 0; height: 36px; z-index: 2;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 0.78rem; color: var(--gold);
+      background: rgba(16, 185, 129, 0.14); border: 1px solid var(--border); border-radius: 10px;
+      text-transform: uppercase;
+    }
+    .bk-trofeu {
+      position: absolute; z-index: 2; text-align: center;
+      background: linear-gradient(145deg, rgba(6, 78, 59, 0.7), rgba(4, 13, 9, 0.95));
+      border: 1px solid rgba(251, 191, 36, 0.5); border-radius: 14px; padding: 12px 10px;
+    }
+
+    .pill-btn {
+      padding: 8px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(4, 13, 9, 0.85);
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pill-btn:hover { color: #fff; border-color: var(--green-bright); }
+    .pill-btn.active {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .pdf-link {
+      display: inline-block; margin-top: 10px; padding: 8px 14px; border-radius: 10px;
+      background: linear-gradient(135deg, #d97706, #fbbf24); color: #040d09;
+      font-weight: 800; font-size: 0.82rem; text-decoration: none;
+    }
+
+    .pane { display: none; }
+    .pane.active { display: block; }
+
+    footer {
+      margin-top: 44px;
+      border-top: 1px solid var(--border);
+      background: rgba(4, 13, 9, 0.95);
+      padding: 26px 18px;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .creator-sign {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      color: #fde68a;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container hero-bar">
+      <div class="brand-box">
+        <div class="crest-badge">⚽</div>
+        <div>
+          <h1 class="site-title">8º COPÃO NOSSA SENHORA DA CONCEIÇÃO</h1>
+          <div class="school-sub">Futsal Masculino Adulto • Mocajuba - Pará</div>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <select id="pubCampSelect" onchange="selecionarCamp(this.value)" style="padding:10px 14px; border-radius:12px; background:#040d09; color:#fff; border:1px solid var(--border); font-weight:700;"></select>
+        <a href="admin.html" style="padding:10px 14px; border-radius:12px; background:rgba(16,185,129,0.16); color:#6ee7b7; text-decoration:none; font-size:0.82rem; font-weight:700; border:1px solid var(--border);">🔐 ADM</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- FAIXA OFICIAL DO EVENTO -->
+    <div class="event-banner">
+      <div>
+        <div style="font-size:0.74rem; color:var(--green-bright); font-weight:800; letter-spacing:0.6px; text-transform:uppercase;">Torneio Oficial de Futsal</div>
+        <div style="font-weight:800; font-size:1.05rem; color:#fff; margin-top:2px;">8ª Edição • Disputa Única • Futsal Masculino</div>
+      </div>
+      <div class="event-pills">
+        <span class="ev-tag ev-green">📅 18, 19 e 20 de Dezembro de 2026</span>
+        <span class="ev-tag ev-green">📍 Mocajuba - PA</span>
+        <span class="ev-tag ev-gold">💰 Premiação Total: R$ 70.000,00</span>
+      </div>
+    </div>
+
+    <!-- ABAS PRINCIPAIS DO PÚBLICO -->
+    <div class="main-tabs">
+      <button class="tab-btn active" onclick="openPane('classificacao', this)">📈 Classificação</button>
+      <button class="tab-btn" onclick="openPane('jogos', this)">⚽ Jogos & Placares</button>
+      <button class="tab-btn" onclick="openPane('chave', this)">🏆 Chaveamento (Mata-Mata)</button>
+      <button class="tab-btn" onclick="openPane('equipes', this)">🛡️ Equipes & Elencos</button>
+      <button class="tab-btn" onclick="openPane('noticias', this)">📰 Notícias & Premiações</button>
+    </div>
+
+    <!-- PANE 1: CLASSIFICAÇÃO -->
+    <section id="pane-classificacao" class="pane active">
+      <div class="card">
+        <div class="section-title">
+          <span>📈 Classificação Geral — <span style="color:var(--gold);">Futsal Masculino</span></span>
+        </div>
+        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">
+          Regras Oficiais do Futsal: Vitória = <strong>3 pts</strong> • Empate = <strong>1 pt</strong> • Derrota = <strong>0 pt</strong> | Critérios de desempate: Pontos, Vitórias, Saldo de Gols, Gols Pró e Menos Gols Sofridos.
+        </p>
+
+        <div id="filtroGruposClass" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pos</th>
+                <th>Equipe</th>
+                <th>Grupo</th>
+                <th>PTS</th>
+                <th>J</th>
+                <th>V</th>
+                <th>E</th>
+                <th>D</th>
+                <th>GP</th>
+                <th>GC</th>
+                <th>SG</th>
+              </tr>
+            </thead>
+            <tbody id="pubTbClass"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANE 2: JOGOS & PLACARES -->
+    <section id="pane-jogos" class="pane">
+      <div class="card">
+        <div class="section-title">
+          <span>⚽ Programação & Resultados Oficial</span>
+          <span class="badge b-green" id="badgeTotalJogos">0 jogos</span>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;" id="jogosSubFilters">
+          <button class="pill-btn active" onclick="setFiltroJogos('TODOS', this)">Todos os Jogos</button>
+          <button class="pill-btn" onclick="setFiltroJogos('AO_VIVO', this)">🔴 Ao Vivo</button>
+          <button class="pill-btn" onclick="setFiltroJogos('AGENDADA', this)">📅 Próximos</button>
+          <button class="pill-btn" onclick="setFiltroJogos('FINALIZADA', this)">✅ Finalizados</button>
+        </div>
+
+        <div id="pubPartidasGrid" class="grid-cards"></div>
+      </div>
+    </section>
+
+    <!-- PANE 3: CHAVEAMENTO (MATA-MATA) -->
+    <section id="pane-chave" class="pane">
+      <div class="card final-card">
+        <div class="section-title" style="color:var(--gold);">🏆 Chaveamento Oficial — Mata-Mata</div>
+        <p style="font-size:0.83rem; color:var(--muted); margin-bottom:12px;">
+          Acompanhe o caminho até a Grande Final do 8º Copão Nossa Senhora da Conceição. Deslize para os lados para visualizar todas as fases.
+        </p>
+        <div id="pubChaveWrap"></div>
+      </div>
+    </section>
+
+    <!-- PANE 4: EQUIPES E ATLETAS -->
+    <section id="pane-equipes" class="pane">
+      <div class="card">
+        <div class="section-title">🛡️ Equipes & Elencos Inscritos</div>
+        <div id="pubEquipesGrid" class="grid-cards"></div>
+      </div>
+    </section>
+
+    <!-- PANE 5: NOTÍCIAS & PREMIAÇÕES -->
+    <section id="pane-noticias" class="pane">
+      <div class="card">
+        <div class="section-title" style="color:var(--gold);">🥇 Quadro de Premiações & Destaques</div>
+        <div id="pubPremGrid" class="grid-cards"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">📰 Últimas Notícias & Regulamento</div>
+        <div id="pubNotGrid" class="grid-cards"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div style="font-size:2rem; margin-bottom:6px;">⚽🏆</div>
+      <div style="font-weight:800; font-size:1rem; color:#6ee7b7;">8º COPÃO NOSSA SENHORA DA CONCEIÇÃO</div>
+      <div style="color:var(--muted); font-size:0.84rem; margin-top:4px;">18, 19 e 20 de Dezembro de 2026 • Mocajuba - Pará • Futsal Masculino Adulto • R$ 70 mil em Premiação</div>
+      <div class="creator-sign">⚡ Plataforma criada por <strong>Gustavo Nunes</strong></div>
+    </div>
+  </footer>
+
+<script>
+    const SUPABASE_URL = 'https://rqbcqpewvyjplqnjbkxd.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_Y2OWwCA0x1kpJRPezdgrCw_YvShp5BJ';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const TZ = 'America/Belem';
+    const DEFAULT_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><rect width='100%' height='100%' rx='30' fill='%230c261a'/><text x='50%' y='56%' font-size='28' text-anchor='middle' fill='%2310b981'>⚽</text></svg>";
+
+    let pubState = {
+      campId: '',
+      camps: [],
+      grupoFiltro: 'TODOS',
+      filtroJogos: 'TODOS',
+      equipes: [],
+      jogadores: [],
+      grupos: [],
+      grupoEquipes: [],
+      partidas: [],
+      noticias: [],
+      premiacoes: []
+    };
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function toBelemDate(s) {
+      if (!s) return null;
+      const str = String(s).replace(' ', 'T');
+      const t = str.split('T')[1] || '';
+      const temFuso = /[zZ+-]/.test(t);
+      const d = new Date(temFuso ? str : str + '-03:00');
+      return isNaN(d.getTime()) ? null : d;
+    }
+    function fmtDiaCurto(d) {
+      return d.toLocaleDateString('pt-BR', { timeZone: TZ, weekday: 'short', day: '2-digit', month: '2-digit' });
+    }
+    function fmtDiaLongo(d) {
+      return d.toLocaleDateString('pt-BR', { timeZone: TZ, weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+    }
+    function fmtHora(d) {
+      return d.toLocaleTimeString('pt-BR', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    }
+    function chaveDia(d) { return d.toLocaleDateString('en-CA', { timeZone: TZ }); }
+
+    function openPane(name, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('pane-' + name).classList.add('active');
+    }
+
+    function setGrupoFiltro(gid, btn) {
+      pubState.grupoFiltro = gid;
+      document.querySelectorAll('#filtroGruposClass .pill-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderClassificacao();
+    }
+
+    function setFiltroJogos(filtro, btn) {
+      pubState.filtroJogos = filtro;
+      document.querySelectorAll('#jogosSubFilters .pill-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderJogos();
+    }
+
+    async function initPublico() {
+      const { data: camps } = await db.from('campeonatos').select('*').order('created_at', { ascending: false });
+      const sel = document.getElementById('pubCampSelect');
+      if (!camps || !camps.length) {
+        sel.innerHTML = '<option>Aguardando cadastro no ADM</option>';
+        return;
+      }
+      pubState.camps = camps;
+      // Prioriza automaticamente o campeonato do Copão se já existir
+      const copao = camps.find(c => /cop[ãa]o|conceic|conceiç|mocajuba/i.test(c.nome || ''));
+      const ordenados = copao ? [copao, ...camps.filter(c => c.id !== copao.id)] : camps;
+      sel.innerHTML = ordenados.map(c => `<option value="${c.id}">${esc(c.nome)} (${c.ano || '2026'})</option>`).join('');
+      pubState.campId = ordenados[0].id;
+      sel.value = pubState.campId;
+      await carregarDadosPublicos();
+    }
+
+    async function selecionarCamp(id) {
+      pubState.campId = id;
+      pubState.grupoFiltro = 'TODOS';
+      await carregarDadosPublicos();
+    }
+
+    async function carregarDadosPublicos() {
+      const cid = pubState.campId;
+      if (!cid) return;
+
+      const [eqR, jogR, grpR, geR, partR, notR, premR] = await Promise.all([
+        db.from('equipes').select('*').eq('campeonato_id', cid).order('nome'),
+        db.from('jogadores').select('*').eq('campeonato_id', cid).order('nome'),
+        db.from('grupos').select('*').eq('campeonato_id', cid).order('nome'),
+        db.from('grupo_equipes').select('*'),
+        db.from('partidas').select('*').eq('campeonato_id', cid).order('data_hora', { ascending: true }),
+        db.from('noticias').select('*').eq('campeonato_id', cid).order('created_at', { ascending: false }),
+        db.from('premiacoes').select('*').eq('campeonato_id', cid).order('created_at', { ascending: false })
+      ]);
+
+      pubState.equipes = eqR.data || [];
+      pubState.jogadores = jogR.data || [];
+      pubState.grupos = grpR.data || [];
+      const gIds = new Set(pubState.grupos.map(g => String(g.id)));
+      pubState.grupoEquipes = (geR.data || []).filter(ge => gIds.has(String(ge.grupo_id)));
+      pubState.partidas = partR.data || [];
+      pubState.noticias = notR.data || [];
+      pubState.premiacoes = premR.data || [];
+
+      renderPublico();
+    }
+
+    function origemLabel(og) {
+      if (!og) return '';
+      const s = String(og);
+      const isPerd = s.startsWith('perd:');
+      const id = s.replace(/^(venc|perd):/, '');
+      const p = pubState.partidas.find(x => String(x.id) === id);
+      const prefixo = isPerd ? 'Perdedor do ' : 'Vencedor do ';
+      return prefixo + (p && p.ordem_jogo ? p.ordem_jogo + 'º Jogo' : 'jogo anterior');
+    }
+
+    function ladoInfo(p, lado, eqMap) {
+      const id = lado === 'casa' ? p.equipe_casa_id : p.equipe_fora_id;
+      const og = lado === 'casa' ? p.origem_casa : p.origem_fora;
+      if (id && eqMap[id]) {
+        const e = eqMap[id];
+        return { nome: e.nome, img: e.escudo_url || DEFAULT_IMG, tbd: false };
+      }
+      if (og) {
+        return { nome: origemLabel(og), img: DEFAULT_IMG, tbd: true };
+      }
+      return { nome: lado === 'casa' ? 'Mandante' : 'Visitante', img: DEFAULT_IMG, tbd: true };
+    }
+
+    function ordenarPartidas(list) {
+      return [...list].sort((a, b) => {
+        const da = toBelemDate(a.data_hora), dbb = toBelemDate(b.data_hora);
+        const ka = da ? chaveDia(da) : '9999-99-99';
+        const kb = dbb ? chaveDia(dbb) : '9999-99-99';
+        if (ka !== kb) return ka < kb ? -1 : 1;
+        const ta = da ? da.getTime() : 9999999999999;
+        const tb = dbb ? dbb.getTime() : 9999999999999;
+        if (ta !== tb) return ta - tb;
+        return (a.ordem_jogo ?? 9999) - (b.ordem_jogo ?? 9999);
+      });
+    }
+
+    function renderClassificacao() {
+      const bar = document.getElementById('filtroGruposClass');
+      if (pubState.grupos.length) {
+        bar.innerHTML = `<button class="pill-btn ${pubState.grupoFiltro === 'TODOS' ? 'active' : ''}" onclick="setGrupoFiltro('TODOS', this)">Geral (Todos)</button>` +
+          pubState.grupos.map(g => `<button class="pill-btn ${String(pubState.grupoFiltro) === String(g.id) ? 'active' : ''}" onclick="setGrupoFiltro('${g.id}', this)">${esc(g.nome)}</button>`).join('');
+      } else {
+        bar.innerHTML = '';
+      }
+
+      const grpMap = Object.fromEntries(pubState.grupos.map(g => [String(g.id), g.nome]));
+      const eqGrupoMap = {};
+      pubState.grupoEquipes.forEach(ge => {
+        eqGrupoMap[String(ge.equipe_id)] = { id: String(ge.grupo_id), nome: grpMap[String(ge.grupo_id)] || '' };
+      });
+
+      let eqs = [...pubState.equipes];
+      if (pubState.grupoFiltro !== 'TODOS') {
+        eqs = eqs.filter(e => eqGrupoMap[String(e.id)]?.id === String(pubState.grupoFiltro));
+      }
+
+      const tabela = eqs.map(e => ({
+        ...e,
+        grupoNome: eqGrupoMap[String(e.id)]?.nome || 'Único',
+        pts: 0, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0, sg: 0
+      }));
+
+      const map = Object.fromEntries(tabela.map(t => [String(t.id), t]));
+      pubState.partidas
+        .filter(p => String(p.status || '').trim().toLowerCase() === 'finalizada')
+        .filter(p => !p.fase || /classificat|grupo/i.test(p.fase))
+        .forEach(p => {
+          const c = map[String(p.equipe_casa_id)];
+          const f = map[String(p.equipe_fora_id)];
+          if (!c || !f) return;
+          const gc = Number(p.gols_casa ?? 0);
+          const gf = Number(p.gols_fora ?? 0);
+          c.j++; f.j++;
+          c.gp += gc; c.gc += gf;
+          f.gp += gf; f.gc += gc;
+          if (gc > gf) { c.v++; c.pts += 3; f.d++; }
+          else if (gf > gc) { f.v++; f.pts += 3; c.d++; }
+          else { c.e++; f.e++; c.pts += 1; f.pts += 1; }
+        });
+
+      tabela.forEach(t => t.sg = t.gp - t.gc);
+      // Critérios oficiais do Futsal: Pontos -> Vitórias -> Saldo de Gols -> Gols Pró -> Menos Gols Sofridos
+      tabela.sort((a, b) => b.pts - a.pts || b.v - a.v || b.sg - a.sg || b.gp - a.gp || a.gc - b.gc);
+
+      document.getElementById('pubTbClass').innerHTML = tabela.map((t, i) => `
+        <tr>
+          <td><strong style="color:${i < 4 ? 'var(--gold)' : '#fff'};">${i + 1}º</strong></td>
+          <td>
+            <div style="display:flex; align-items:center; gap:9px;">
+              <img src="${t.escudo_url || DEFAULT_IMG}" class="avatar-sm" onerror="this.src='${DEFAULT_IMG}'">
+              <strong>${esc(t.nome)}</strong>
+            </div>
+          </td>
+          <td><span class="badge b-emerald">${esc(t.grupoNome)}</span></td>
+          <td><strong style="font-size:1.1rem; color:var(--gold);">${t.pts}</strong></td>
+          <td>${t.j}</td>
+          <td>${t.v}</td>
+          <td>${t.e}</td>
+          <td>${t.d}</td>
+          <td>${t.gp}</td>
+          <td>${t.gc}</td>
+          <td>${t.sg}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="11">Nenhuma equipe cadastrada ainda.</td></tr>';
+    }
+
+    function cardPartida(p, eqMap) {
+      const c = ladoInfo(p, 'casa', eqMap);
+      const f = ladoInfo(p, 'fora', eqMap);
+      const d = toBelemDate(p.data_hora);
+      const ordem = p.ordem_jogo ? `${p.ordem_jogo}º JOGO` : 'JOGO';
+      const aguardando = (c.tbd || f.tbd) && p.status === 'agendada';
+      const placar = aguardando ? 'x' : `${p.gols_casa ?? 0} x ${p.gols_fora ?? 0}`;
+      const isWO = p.status === 'finalizada' && ((Number(p.gols_casa) === 3 && Number(p.gols_fora) === 0) || (Number(p.gols_casa) === 0 && Number(p.gols_fora) === 3));
+
+      const lado = (x) => `
+        <div class="team-col">
+          <img src="${x.img}" class="${x.tbd ? 'tbd-img' : ''}" onerror="this.src='${DEFAULT_IMG}'">
+          <strong style="font-size:0.86rem;" class="${x.tbd ? 'tbd-name' : ''}">${esc(x.nome)}</strong>
+        </div>`;
+
+      return `
+        <div class="match-card">
+          <div class="match-top">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <span class="badge b-gold">${ordem}</span>
+              ${p.turno ? `<span class="badge b-emerald">${esc(p.turno)}</span>` : ''}
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span class="badge ${p.status === 'finalizada' ? 'b-green' : p.status === 'ao_vivo' ? 'b-red' : 'b-blue'}">${esc(p.status === 'ao_vivo' ? '🔴 AO VIVO' : p.status || 'agendada')}</span>
+              ${isWO ? '<span class="badge b-gold">⚠️ W.O.</span>' : ''}
+            </div>
+          </div>
+          <div style="font-size:0.78rem; color:var(--green-bright); font-weight:700; margin-top:8px;">
+            ${esc(p.fase || 'Classificatória')}${p.chave ? ' • ' + esc(p.chave) + (p.jogo_chave ? ' / ' + p.jogo_chave + 'º jogo' : '') : ''}
+          </div>
+          <div class="scoreboard">
+            ${lado(c)}
+            <div class="score-pill">${placar}</div>
+            ${lado(f)}
+          </div>
+          <div style="text-align:center; font-size:0.78rem; color:var(--muted); line-height:1.6;">
+            ${d ? `📅 ${esc(fmtDiaCurto(d))} • 🕒 <strong style="color:#e2e8f0; font-size:0.86rem;">${esc(fmtHora(d))}</strong>` : '📅 Data e horário a definir'}<br>
+            📍 ${esc(p.local || 'Quadra Poliesportiva • Mocajuba')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderJogos() {
+      const grid = document.getElementById('pubPartidasGrid');
+      const badge = document.getElementById('badgeTotalJogos');
+      const eqMap = Object.fromEntries(pubState.equipes.map(e => [e.id, e]));
+
+      let lista = [...pubState.partidas];
+      if (pubState.filtroJogos !== 'TODOS') {
+        lista = lista.filter(p => String(p.status || 'agendada').toUpperCase() === pubState.filtroJogos);
+      }
+
+      badge.textContent = `${lista.length} ${lista.length === 1 ? 'jogo' : 'jogos'}`;
+      const ordenadas = ordenarPartidas(lista);
+      let html = '';
+      let diaAtual = null;
+
+      for (const p of ordenadas) {
+        const d = toBelemDate(p.data_hora);
+        const chave = d ? chaveDia(d) : 'sem-data';
+        if (chave !== diaAtual) {
+          diaAtual = chave;
+          const qtdNoDia = ordenadas.filter(x => {
+            const dx = toBelemDate(x.data_hora);
+            return (dx ? chaveDia(dx) : 'sem-data') === chave;
+          }).length;
+          html += `<div class="day-head">
+            <span>${d ? '📅 ' + esc(fmtDiaLongo(d)) : '📅 Data a definir'}</span>
+            <span class="badge b-green">${qtdNoDia} ${qtdNoDia === 1 ? 'jogo' : 'jogos'}</span>
+          </div>`;
+        }
+        html += cardPartida(p, eqMap);
+      }
+
+      grid.innerHTML = html || '<p style="color:var(--muted);">Nenhuma partida encontrada para este filtro.</p>';
+    }
+
+    function renderChavePublica() {
+      const wrap = document.getElementById('pubChaveWrap');
+      const eqMap = Object.fromEntries(pubState.equipes.map(e => [e.id, e]));
+      const cleanRef = (o) => String(o).replace(/^(venc|perd):/, '');
+
+      const all = pubState.partidas.filter(p =>
+        p.origem_casa || p.origem_fora ||
+        pubState.partidas.some(x =>
+          (x.origem_casa && cleanRef(x.origem_casa) === String(p.id)) ||
+          (x.origem_fora && cleanRef(x.origem_fora) === String(p.id))
+        ) ||
+        /oitavas|quartas|semifinal|final|terceiro/i.test(p.fase || '')
+      );
+
+      if (!all.length) {
+        wrap.innerHTML = '<p style="color:var(--muted); padding:16px;">O chaveamento do mata-mata ainda não foi publicado.</p>';
+        return;
+      }
+
+      const byId = {};
+      all.forEach(p => { byId[String(p.id)] = p; });
+      const ids = new Set(all.map(p => String(p.id)));
+      const srcIds = (p) => [p.origem_casa, p.origem_fora].filter(Boolean).map(cleanRef).filter(id => ids.has(id));
+
+      const info = {};
+      const visiting = new Set();
+      let leaf = 0;
+
+      function visit(p) {
+        const k = String(p.id);
+        if (info[k]) return info[k];
+        if (visiting.has(k)) return { round: 1, y: 0 };
+        visiting.add(k);
+        const ss = srcIds(p).map(id => visit(byId[id]));
+        let r, y;
+        if (!ss.length) { r = 1; y = leaf++; }
+        else { r = 1 + Math.max(...ss.map(s => s.round)); y = ss.reduce((a, s) => a + s.y, 0) / ss.length; }
+        visiting.delete(k);
+        return (info[k] = { p, round: r, y });
+      }
+
+      const referenced = new Set();
+      all.forEach(p => srcIds(p).forEach(s => referenced.add(s)));
+      const ordered = ordenarPartidas(all);
+      ordered.filter(p => !referenced.has(String(p.id))).forEach(visit);
+      ordered.forEach(visit);
+
+      const maxR = Math.max(1, ...Object.values(info).map(i => i.round));
+      const BW = 250, BH = 74, GAP = 56, COLW = BW + GAP, SLOT = BH + 38, TOP = 62;
+      const H = Math.max(1, leaf) * SLOT;
+      const W = maxR * COLW + 220;
+      const totalH = TOP + H + 30;
+
+      const nomeRodada = (r) => {
+        const dist = maxR - r;
+        if (dist === 0) return '🏆 Grande Final';
+        if (dist === 1) return '🔥 Semifinal';
+        if (dist === 2) return '⚡ Quartas de Final';
+        if (dist === 3) return '📋 Oitavas de Final';
+        return `${r}ª Fase`;
+      };
+
+      const pos = {};
+      Object.values(info).forEach(i => {
+        const x = (i.round - 1) * COLW;
+        const cy = TOP + (i.y + 0.5) * SLOT;
+        pos[String(i.p.id)] = { x, top: cy - BH / 2, p: i.p, final: i.round === maxR };
+      });
+
+      let paths = '';
+      Object.values(pos).forEach(m => {
+        [[m.p.origem_casa, 0.25], [m.p.origem_fora, 0.75]].forEach(([og, frac]) => {
+          if (!og) return;
+          const s = pos[cleanRef(og)];
+          if (!s) return;
+          const x1 = s.x + BW, y1 = s.top + BH / 2;
+          const x2 = m.x, y2 = m.top + BH * frac;
+          const xm = (x1 + x2) / 2;
+          paths += `<path d="M${x1} ${y1} H${xm} V${y2} H${x2}" />`;
+        });
+      });
+
+      let headers = '';
+      for (let r = 1; r <= maxR; r++) {
+        headers += `<div class="bk-col-title" style="left:${(r - 1) * COLW}px; width:${BW}px;">${nomeRodada(r)}</div>`;
+      }
+
+      const boxes = Object.values(pos).map(m => {
+        const p = m.p;
+        const fin = p.status === 'finalizada';
+        const gc = p.gols_casa ?? 0, gf = p.gols_fora ?? 0;
+        const win = fin ? (gc > gf ? 'casa' : gf > gc ? 'fora' : '') : '';
+        const row = (lado) => {
+          const x = ladoInfo(p, lado, eqMap);
+          const sc = (fin || p.status === 'ao_vivo') ? (lado === 'casa' ? gc : gf) : '';
+          return `<div class="bk-row ${x.tbd ? 'bk-tbd' : ''} ${win === lado ? 'bk-win' : ''}"><span class="bk-n" title="${esc(x.nome)}">${esc(x.nome)}</span><b class="bk-s">${sc}</b></div>`;
+        };
+        const d = toBelemDate(p.data_hora);
+        const tag = `${p.ordem_jogo ? p.ordem_jogo + 'º Jogo' : 'Jogo'}${d ? ' • ' + fmtDiaCurto(d) + ' ' + fmtHora(d) : ''}`;
+        return `<div class="bk-box ${m.final ? 'bk-final' : ''}" style="left:${m.x}px; top:${m.top}px; width:${BW}px; height:${BH}px;"><div class="bk-tag">${esc(tag)}</div>${row('casa')}${row('fora')}</div>`;
+      }).join('');
+
+      // Card do Campeão à direita da Final
+      const finalMatch = Object.values(pos).find(m => m.final);
+      let campeaoHtml = '';
+      if (finalMatch) {
+        let nomeCamp = 'A definir';
+        const fp = finalMatch.p;
+        if (fp.status === 'finalizada') {
+          const wid = (fp.gols_casa ?? 0) > (fp.gols_fora ?? 0) ? fp.equipe_casa_id
+            : (fp.gols_fora ?? 0) > (fp.gols_casa ?? 0) ? fp.equipe_fora_id : null;
+          if (wid && eqMap[wid]) nomeCamp = eqMap[wid].nome;
+        }
+        const tx = (maxR - 1) * COLW + BW + 28;
+        const ty = finalMatch.top - 10;
+        campeaoHtml = `<div class="bk-trofeu" style="left:${tx}px; top:${ty}px; width:185px;">
+          <div style="font-size:2.4rem;">🏆</div>
+          <div style="font-size:0.72rem; color:var(--gold); font-weight:800; letter-spacing:0.5px;">CAMPEÃO 2026</div>
+          <div style="font-size:0.92rem; color:#fff; font-weight:800; margin-top:4px;">${esc(nomeCamp)}</div>
+        </div>`;
+      }
+
+      wrap.innerHTML = `<div class="bk-scroll"><div class="bk-canvas" style="width:${W}px; height:${totalH}px;">
+        <svg class="bk-lines" width="${W}" height="${totalH}">${paths}</svg>${headers}${boxes}${campeaoHtml}</div></div>`;
+    }
+
+    function renderPublico() {
+      renderClassificacao();
+      renderJogos();
+      renderChavePublica();
+
+      const eqMap = Object.fromEntries(pubState.equipes.map(e => [e.id, e]));
+
+      document.getElementById('pubEquipesGrid').innerHTML = pubState.equipes.map(e => {
+        const jogs = pubState.jogadores.filter(j => String(j.equipe_id) === String(e.id));
+        return `
+          <div class="match-card">
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+              <img src="${e.escudo_url || DEFAULT_IMG}" class="avatar-sm" style="width:48px; height:48px;" onerror="this.src='${DEFAULT_IMG}'">
+              <div>
+                <strong style="font-size:1rem;">${esc(e.nome)}</strong>
+                ${e.sigla ? `<div style="font-size:0.76rem; color:var(--green-bright); font-weight:700;">${esc(e.sigla)} • Futsal Masculino</div>` : ''}
+              </div>
+            </div>
+            <div style="font-size:0.8rem; color:var(--gold); font-weight:700; margin-bottom:8px;">Elenco Inscrito (${jogs.length}):</div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              ${jogs.map(j => `
+                <div style="display:inline-flex; align-items:center; gap:7px; padding:4px 10px 4px 5px; border-radius:999px; background:rgba(16,185,129,0.16); border:1px solid rgba(52,211,153,0.35);">
+                  <img src="${esc(j.foto_url || DEFAULT_IMG)}" class="avatar-sm" style="width:26px; height:26px;" onerror="this.src='${DEFAULT_IMG}'">
+                  <span style="font-size:0.78rem; font-weight:700; color:#e2e8f0;">${j.numero ? '#' + esc(j.numero) + ' ' : ''}${esc(j.nome)}${j.posicao ? ' (' + esc(j.posicao) + ')' : ''}</span>
+                </div>
+              `).join('') || '<span style="color:var(--muted); font-size:0.8rem;">Atletas em atualização</span>'}
+            </div>
+          </div>
+        `;
+      }).join('') || '<p style="color:var(--muted);">Nenhuma equipe cadastrada ainda.</p>';
+
+      document.getElementById('pubPremGrid').innerHTML = pubState.premiacoes.map(pr => `
+        <div class="match-card" style="border-color:rgba(251,191,36,0.45);">
+          <div style="color:var(--gold); font-weight:800; font-size:1rem;">🏆 ${esc(pr.titulo)}</div>
+          <div style="margin-top:6px; font-weight:700;">${pr.equipe_id && eqMap[pr.equipe_id] ? esc(eqMap[pr.equipe_id].nome) : ''}</div>
+          <div style="color:var(--muted); font-size:0.84rem; margin-top:4px;">${esc(pr.descricao || '')}</div>
+        </div>
+      `).join('') || '<p style="color:var(--muted);">Premiações e destaques individuais serão divulgados aqui.</p>';
+
+      document.getElementById('pubNotGrid').innerHTML = pubState.noticias.map(n => `
+        <div class="match-card">
+          ${n.imagem_url ? `<img src="${n.imagem_url}" class="news-photo">` : ''}
+          <h4 style="margin-bottom:6px; color:#fff;">${esc(n.titulo)}</h4>
+          <p style="color:var(--muted); font-size:0.86rem; line-height:1.5;">${esc(n.conteudo)}</p>
+          ${n.pdf_url ? `<a href="${esc(n.pdf_url)}" target="_blank" rel="noopener" class="pdf-link">📄 Abrir PDF / Regulamento</a>` : ''}
+        </div>
+      `).join('') || '<p style="color:var(--muted);">Nenhuma notícia publicada ainda.</p>';
+    }
+
+    initPublico();
+    setInterval(() => {
+      if (!document.hidden && pubState.campId) carregarDadosPublicos();
+    }, 15000);
+</script>
+</body>
+</html>
