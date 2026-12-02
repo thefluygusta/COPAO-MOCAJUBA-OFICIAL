@@ -2488,8 +2488,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
     function imprimirChave() {
       const wrap = $('chaveWrap');
       if (!wrap || !wrap.querySelector('.bk-canvas')) return toast('Gere o chaveamento primeiro.', 'error');
-      const css = [...document.querySelectorAll('style')].map(st => st.textContent).join('
-');
+      const css = [...document.querySelectorAll('style')].map(st => st.textContent).join('\n');
       const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Chaveamento - 8º Copão</title>
       <style>${css}
         @page { size: A4 landscape; margin: 8mm; }
