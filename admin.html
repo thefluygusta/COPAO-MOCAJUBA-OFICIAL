@@ -1283,14 +1283,26 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
 
     $('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const { error } = await supabaseClient.auth.signInWithPassword({
-        email: $('loginEmail').value.trim(),
-        password: $('loginPass').value
-      });
-      if (error) toast('Erro no login: ' + error.message, 'error');
-      else toast('Bem-vindo ao Painel do 8º Copão!');
+      const btn = $('btnLogin');
+      btn.disabled = true;
+      btn.textContent = '⏳ Conectando...';
+      try {
+        const { error } = await supabaseClient.auth.signInWithPassword({
+          email: $('loginEmail').value.trim(),
+          password: $('loginPass').value
+        });
+        if (error) {
+          toast('Erro no login: ' + error.message, 'error');
+        } else {
+          toast('Bem-vindo ao Painel do 8º Copão!');
+        }
+      } catch (err) {
+        toast('Falha de conexão: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar no Painel ADM';
+      }
     });
-
     async function logout() {
       await supabaseClient.auth.signOut();
     }
