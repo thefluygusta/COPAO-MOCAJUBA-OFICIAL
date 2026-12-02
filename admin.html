@@ -1,0 +1,2764 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel ADM | 8º Copão Nossa Senhora da Conceição • Mocajuba - PA</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #040d09;
+      --bg-panel: #081a12;
+      --bg-card: #0c261a;
+      --bg-input: #05120c;
+      --green: #10b981;
+      --green-bright: #34d399;
+      --emerald: #059669;
+      --cyan: #06b6d4;
+      --red: #ef4444;
+      --yellow: #f59e0b;
+      --gold: #fbbf24;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(16, 185, 129, 0.28);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.24), transparent 42%),
+        radial-gradient(circle at 85% 80%, rgba(5, 150, 105, 0.22), transparent 45%),
+        linear-gradient(rgba(16, 185, 129, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 185, 129, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* LOGIN */
+    #loginScreen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+      background: radial-gradient(circle at center, rgba(8, 26, 18, 0.88), rgba(4, 13, 9, 0.97));
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(145deg, rgba(12, 38, 26, 0.96), rgba(8, 26, 18, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 34px 28px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.7), 0 0 35px rgba(16, 185, 129, 0.22);
+      text-align: center;
+    }
+
+    .login-badge {
+      width: 78px;
+      height: 78px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #059669, #10b981, #fbbf24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.3rem;
+      margin: 0 auto 14px;
+      box-shadow: 0 0 25px rgba(16, 185, 129, 0.55);
+    }
+
+    .brand-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: 0.8px;
+      background: linear-gradient(90deg, #6ee7b7, #10b981, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* LAYOUT PRINCIPAL */
+    #appShell {
+      display: none;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+
+    .sidebar {
+      width: 270px;
+      background: rgba(8, 26, 18, 0.95);
+      backdrop-filter: blur(14px);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 40;
+      transition: transform 0.3s ease;
+    }
+
+    .side-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 8px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .side-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #059669, #10b981, #fbbf24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(5, 150, 105, 0.42), rgba(16, 185, 129, 0.25));
+      border-color: rgba(52, 211, 153, 0.48);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.25);
+    }
+
+    .side-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .creator-badge {
+      margin-top: 10px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      color: #fcd34d;
+      font-size: 0.74rem;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .main-area {
+      flex: 1;
+      margin-left: 270px;
+      padding: 22px 26px 50px;
+      max-width: 100%;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: rgba(12, 38, 26, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+
+    .mobile-toggle {
+      display: none;
+      background: var(--emerald);
+      border: none;
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* CARDS & BOTÕES */
+    .card {
+      background: linear-gradient(160deg, rgba(12, 38, 26, 0.92), rgba(8, 26, 18, 0.94));
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .stat-box {
+      background: linear-gradient(145deg, rgba(12, 38, 26, 0.96), rgba(5, 18, 12, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-box::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--emerald), var(--green-bright), var(--gold));
+    }
+
+    .stat-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #fff;
+      margin: 6px 0 2px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 11px;
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+      color: #fff;
+    }
+
+    .btn:active { transform: translateY(2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--emerald), var(--green));
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.38);
+    }
+    .btn-success {
+      background: linear-gradient(135deg, #047857, #10b981);
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #d97706, #fbbf24);
+      color: #040d09;
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #dc2626, var(--red));
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid var(--border);
+    }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; }
+
+    /* FORMULÁRIOS E UPLOAD */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    label { font-size: 0.82rem; font-weight: 700; color: #d1fae5; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--green-bright);
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
+    }
+
+    .upload-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(5, 18, 12, 0.92);
+      border: 1px dashed rgba(52, 211, 153, 0.5);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .upload-preview {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .img-contain {
+      object-fit: contain !important;
+      background: #040d09;
+    }
+
+    .acoes-cell { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* TABELAS */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td {
+      padding: 12px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(16, 185, 129, 0.16);
+      vertical-align: middle;
+    }
+    th {
+      color: var(--green-bright);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .b-blue { background: rgba(6, 182, 212, 0.22); color: #67e8f9; border: 1px solid rgba(6, 182, 212, 0.4); }
+    .b-green { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.45); }
+    .b-red { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .b-gold { background: rgba(251, 191, 36, 0.22); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.45); }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* MODAL */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 8, 5, 0.85);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.75);
+    }
+
+    /* TOAST */
+    #toastBox {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 100;
+    }
+    .toast {
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #fff;
+      background: #0c261a;
+      border-left: 4px solid var(--green);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    .toast.error { border-left-color: var(--red); }
+
+    .avatar-sm {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #040d09;
+    }
+
+    /* CHAVEAMENTO VISUAL UNIFICADO */
+    .bk-scroll { overflow-x: auto; padding: 8px 0 18px; }
+    .bk-canvas { position: relative; margin: 0 auto; }
+    .bk-lines { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; }
+    .bk-lines path { fill: none; stroke: rgba(52, 211, 153, 0.65); stroke-width: 2.2; }
+    .bk-box {
+      position: absolute; z-index: 2; cursor: pointer;
+      background: rgba(4, 13, 9, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+    .bk-box:hover { border-color: var(--gold); transform: translateY(-2px); }
+    .bk-box.bk-final { border-color: var(--gold); box-shadow: 0 0 24px rgba(251, 191, 36, 0.3); }
+    .bk-tag { position: absolute; top: -18px; left: 2px; font-size: 0.7rem; color: var(--green-bright); white-space: nowrap; font-weight: 700; }
+    .bk-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      height: 50%; padding: 0 10px; font-size: 0.82rem; color: #cbd5e1;
+    }
+    .bk-row + .bk-row { border-top: 1px solid rgba(16, 185, 129, 0.22); }
+    .bk-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bk-tbd .bk-n { color: var(--gold); font-style: italic; }
+    .bk-win .bk-n { color: #fff; font-weight: 800; }
+    .bk-win .bk-s { color: var(--gold); }
+    .bk-s { font-family: 'Orbitron', sans-serif; font-size: 0.88rem; }
+    .bk-col-title {
+      position: absolute; top: 0; height: 36px; z-index: 2;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 0.78rem; color: var(--gold);
+      background: rgba(16, 185, 129, 0.14); border: 1px solid var(--border); border-radius: 10px;
+      text-transform: uppercase;
+    }
+    .bk-trofeu {
+      position: absolute; z-index: 2; text-align: center;
+      background: linear-gradient(145deg, rgba(6, 78, 59, 0.7), rgba(4, 13, 9, 0.95));
+      border: 1px solid rgba(251, 191, 36, 0.5); border-radius: 14px; padding: 12px 10px;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-area { margin-left: 0; padding: 16px; }
+      .mobile-toggle { display: inline-flex; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TELA DE LOGIN -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <div class="login-badge">⚽</div>
+      <h1 class="brand-title">8º COPÃO NOSSA SENHORA DA CONCEIÇÃO</h1>
+      <p style="color:var(--muted); font-size:0.85rem; margin:6px 0 22px;">
+        Futsal Masculino Adulto • Mocajuba - PA • Painel Administrativo
+      </p>
+      <form id="loginForm">
+        <div class="form-group" style="text-align:left;">
+          <label>E-mail do Administrador</label>
+          <input type="email" id="loginEmail" required placeholder="admin@copao.com" />
+        </div>
+        <div class="form-group" style="text-align:left;">
+          <label>Senha</label>
+          <input type="password" id="loginPass" required placeholder="••••••••" />
+        </div>
+        <button type="submit" id="btnLogin" class="btn btn-primary" style="width:100%; margin-top:8px;">
+          Entrar no Painel ADM
+        </button>
+      </form>
+      <div class="creator-badge" style="margin-top:18px;">
+        ⚡ Sistema desenvolvido por <strong>Gustavo Nunes</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAINEL PRINCIPAL -->
+  <div id="appShell">
+    <aside class="sidebar" id="sidebar">
+      <div class="side-header">
+        <div class="side-icon">⚽</div>
+        <div>
+          <div class="brand-title" style="font-size:0.96rem;">8º COPÃO 2026</div>
+          <div style="font-size:0.72rem; color:#a7f3d0; line-height:1.25;">Nossa Senhora da Conceição • Mocajuba-PA</div>
+        </div>
+      </div>
+      <nav class="nav-list">
+        <button class="nav-btn active" data-tab="dashboard">📊 Visão Geral</button>
+        <button class="nav-btn" data-tab="campeonatos">🏆 Campeonato / Edição</button>
+        <button class="nav-btn" data-tab="equipes">🛡️ Equipes</button>
+        <button class="nav-btn" data-tab="jogadores">🏃 Atletas</button>
+        <button class="nav-btn" data-tab="grupos">🗂️ Grupos / Chaves</button>
+        <button class="nav-btn" data-tab="partidas">⚽ Jogos & Resultados</button>
+        <button class="nav-btn" data-tab="chaveamento">🏆 Chaveamento (Mata-Mata)</button>
+        <button class="nav-btn" data-tab="classificacao">📈 Classificação Futsal</button>
+        <button class="nav-btn" data-tab="noticias">📰 Notícias & Regulamento</button>
+        <button class="nav-btn" data-tab="premiacoes">🥇 Premiações (R$ 70 mil)</button>
+        <button class="nav-btn" data-tab="importar" style="border-color:rgba(251,191,36,0.35); color:#fde68a;">📥 Importar Equipes em Lote</button>
+      </nav>
+
+      <div class="side-footer">
+        <div id="userEmail" style="word-break:break-all; margin-bottom:8px;"></div>
+        <div style="display:flex; gap:8px;">
+          <a href="index.html" target="_blank" class="btn btn-ghost btn-sm" style="flex:1; text-decoration:none;">🌐 Ver Site</a>
+          <button onclick="logout()" class="btn btn-danger btn-sm">Sair</button>
+        </div>
+        <div class="creator-badge">
+          Criado por <strong>Gustavo Nunes</strong>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <!-- TOPBAR -->
+      <div class="topbar">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button class="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ Menu</button>
+          <div>
+            <div style="font-size:0.75rem; color:var(--green-bright); font-weight:700;">8º COPÃO NOSSA SENHORA DA CONCEIÇÃO</div>
+            <div style="font-weight:800; font-size:1.02rem;">Futsal Masculino Adulto • 18, 19 e 20 de Dezembro • R$ 70 mil</div>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <select id="globalCampSelect" style="min-width:240px;" onchange="changeGlobalCamp(this.value)"></select>
+          <button class="btn btn-ghost btn-sm" onclick="loadCampData()">🔄 Atualizar</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-pane active">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div style="color:var(--muted); font-size:0.82rem;">🛡️ Equipes Inscritas</div>
+            <div class="stat-num" id="statEquipes">0</div>
+            <div style="font-size:0.78rem; color:var(--green-bright);">Futsal Masculino Adulto</div>
+          </div>
+          <div class="stat-box">
+            <div style="color:var(--muted); font-size:0.82rem;">🏃 Atletas Cadastrados</div>
+            <div class="stat-num" id="statJogadores">0</div>
+            <div style="font-size:0.78rem; color:var(--muted);">Elencos oficiais</div>
+          </div>
+          <div class="stat-box">
+            <div style="color:var(--muted); font-size:0.82rem;">⚽ Partidas Agendadas</div>
+            <div class="stat-num" id="statPartidas">0</div>
+            <div style="font-size:0.78rem; color:var(--green-bright);" id="statFinalizadas">0 finalizadas</div>
+          </div>
+          <div class="stat-box">
+            <div style="color:var(--muted); font-size:0.82rem;">💰 Premiação Total</div>
+            <div class="stat-num" style="color:var(--gold); font-size:1.55rem;">R$ 70 MIL</div>
+            <div style="font-size:0.78rem; color:#fde68a;">18, 19 e 20 Dez • Mocajuba</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:10px; color:var(--gold);">📋 Como começar o 8º Copão Nossa Senhora da Conceição</h3>
+          <p style="color:#d1fae5; font-size:0.92rem; line-height:1.65;">
+            1. Na aba <strong>Campeonato / Edição</strong>, crie o torneio <strong>8º Copão Nossa Senhora da Conceição 2026</strong> (e deixe selecionado no topo).<br>
+            2. Cadastre todas as equipes na aba <strong>Equipes</strong> (ou várias de uma vez na aba <strong>Importar Equipes em Lote</strong>) e os jogadores na aba <strong>Atletas</strong>.<br>
+            3. Organize os grupos na aba <strong>Grupos / Chaves</strong> ou gere o mata-mata automático na aba <strong>Chaveamento</strong> — ao lançar o placar, o vencedor avança sozinho até a Grande Final!
+          </p>
+        </div>
+      </section>
+
+      <!-- TAB 2: CAMPEONATOS -->
+      <section id="tab-campeonatos" class="tab-pane">
+        <div class="card">
+          <h3 style="margin-bottom:14px;">🏆 Criar / Editar Campeonato</h3>
+          <form id="formCamp" class="form-grid">
+            <input type="hidden" id="campEditId" />
+            <div class="form-group">
+              <label>Nome do Campeonato *</label>
+              <input type="text" id="campNome" required value="8º Copão Nossa Senhora da Conceição" />
+            </div>
+            <div class="form-group">
+              <label>Ano</label>
+              <input type="number" id="campAno" value="2026" required />
+            </div>
+            <div class="form-group">
+              <label>📅 Início</label>
+              <input type="date" id="campInicio" value="2026-12-18" />
+            </div>
+            <div class="form-group">
+              <label>🏁 Fim</label>
+              <input type="date" id="campFim" value="2026-12-20" />
+            </div>
+            <div class="form-group">
+              <label>Modalidade</label>
+              <input type="text" id="campModalidade" value="Futsal" readonly />
+            </div>
+            <div class="form-group">
+              <label>Categoria</label>
+              <input type="text" id="campCategoria" value="Masculino" readonly />
+            </div>
+            <div class="form-group">
+              <label>Status</label>
+              <select id="campStatus">
+                <option value="em_andamento">Em Andamento</option>
+                <option value="planejado">Planejado</option>
+                <option value="finalizado">Finalizado</option>
+              </select>
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="submit" id="btnSalvarCamp" class="btn btn-primary">+ Criar Campeonato</button>
+                <button type="button" id="btnCancelCamp" class="btn btn-ghost" style="display:none;" onclick="resetFormCamp()">Cancelar</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Ano</th>
+                <th>Período</th>
+                <th>Modalidade</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbCampeonatos"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: EQUIPES -->
+      <section id="tab-equipes" class="tab-pane">
+        <div class="card">
+          <h3 style="margin-bottom:14px;">🛡️ Cadastrar Equipe (Futsal Masculino Adulto)</h3>
+          <form id="formEquipe">
+            <input type="hidden" id="eqEditId" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Nome da Equipe *</label>
+                <input type="text" id="eqNome" required placeholder="Ex: Marina Fácil Solar Fisioforma" />
+              </div>
+              <div class="form-group">
+                <label>Sigla (até 4 letras)</label>
+                <input type="text" id="eqSigla" maxlength="4" placeholder="Ex: MFS" />
+              </div>
+              <div class="form-group">
+                <label>Escudo da Equipe (Galeria)</label>
+                <div class="upload-box">
+                  <img id="prevEqEscudo" src="" class="upload-preview" />
+                  <div style="flex:1;">
+                    <input type="file" id="fileEqEscudo" accept="image/*" onchange="uploadFotoGaleria(this, 'eqEscudoUrl', 'prevEqEscudo')" />
+                    <input type="hidden" id="eqEscudoUrl" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:8px;">
+              <button type="submit" id="btnSalvarEquipe" class="btn btn-primary">💾 Salvar Equipe</button>
+              <button type="button" class="btn btn-ghost" onclick="resetFormEquipe()">Limpar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Escudo</th>
+                <th>Equipe</th>
+                <th>Sigla</th>
+                <th>Modalidade</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbEquipes"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 4: JOGADORES -->
+      <section id="tab-jogadores" class="tab-pane">
+        <div class="card">
+          <h3 style="margin-bottom:14px;">🏃 Cadastrar Atleta</h3>
+          <form id="formJogador" class="form-grid">
+            <input type="hidden" id="jogEditId" />
+            <div class="form-group">
+              <label>Nome do Atleta *</label>
+              <input type="text" id="jogNome" required placeholder="Nome completo ou apelido" />
+            </div>
+            <div class="form-group">
+              <label>Equipe *</label>
+              <select id="jogEquipe" required></select>
+            </div>
+            <div class="form-group">
+              <label>Número da Camisa</label>
+              <input type="number" id="jogNumero" placeholder="Ex: 10" />
+            </div>
+            <div class="form-group">
+              <label>Posição no Futsal</label>
+              <select id="jogPosicao">
+                <option value="">Selecione (opcional)</option>
+                <option value="Goleiro">Goleiro</option>
+                <option value="Fixo">Fixo</option>
+                <option value="Ala Direita">Ala Direita</option>
+                <option value="Ala Esquerda">Ala Esquerda</option>
+                <option value="Ala">Ala</option>
+                <option value="Pivô">Pivô</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Foto do Atleta (Galeria)</label>
+              <div class="upload-box">
+                <img id="prevJogFoto" src="" class="upload-preview" />
+                <input type="file" accept="image/*" onchange="uploadFotoGaleria(this, 'jogFotoUrl', 'prevJogFoto')" />
+                <input type="hidden" id="jogFotoUrl" />
+              </div>
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="submit" id="btnSalvarJog" class="btn btn-primary">+ Cadastrar Atleta</button>
+                <button type="button" id="btnCancelJog" class="btn btn-ghost" style="display:none;" onclick="resetFormJogador()">Cancelar</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Foto</th>
+                <th>Nome</th>
+                <th>Nº</th>
+                <th>Posição</th>
+                <th>Equipe</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbJogadores"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 5: GRUPOS -->
+      <section id="tab-grupos" class="tab-pane">
+        <div class="card">
+          <h3 style="margin-bottom:14px;">🗂️ Criar Grupo / Chave</h3>
+          <form id="formGrupo" class="form-grid">
+            <input type="hidden" id="grpEditId" />
+            <div class="form-group">
+              <label>Nome do Grupo</label>
+              <input type="text" id="grpNome" required placeholder="Ex: Grupo A" />
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="submit" id="btnSalvarGrp" class="btn btn-primary">+ Criar Grupo</button>
+                <button type="button" id="btnCancelGrp" class="btn btn-ghost" style="display:none;" onclick="resetFormGrupo()">Cancelar</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h4 style="margin-bottom:12px;">Vincular Equipe ao Grupo</h4>
+          <form id="formVincGrupo" class="form-grid">
+            <div class="form-group">
+              <label>Grupo</label>
+              <select id="vincGrupoId" required></select>
+            </div>
+            <div class="form-group">
+              <label>Equipe</label>
+              <select id="vincEquipeId" required></select>
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <button type="submit" class="btn btn-success">Vincular Equipe</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="gruposContainer" class="form-grid"></div>
+      </section>
+
+      <!-- TAB 6: PARTIDAS -->
+      <section id="tab-partidas" class="tab-pane">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h3 id="tituloFormPartida">⚽ Agendar Partida</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="sincronizarChaveamento()">🔁 Sincronizar Chaveamento</button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="gerarBoletimPDF()">📄 Gerar Boletim PDF</button>
+            </div>
+          </div>
+          <form id="formPartida">
+            <input type="hidden" id="partEditId" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Ordem do Jogo (1º, 2º, 3º...) *</label>
+                <input type="number" id="partOrdem" min="1" required placeholder="Ex: 1" />
+              </div>
+              <div class="form-group">
+                <label>Período / Turno *</label>
+                <select id="partTurno">
+                  <option value="Manhã">Manhã</option>
+                  <option value="Tarde">Tarde</option>
+                  <option value="Noite">Noite</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Dia</label>
+                <input type="date" id="partDia" />
+              </div>
+              <div class="form-group">
+                <label>Horário (Belém)</label>
+                <input type="time" id="partHora" />
+              </div>
+              <div class="form-group">
+                <label>Equipe Mandante (Casa) *</label>
+                <select id="partCasa" required></select>
+              </div>
+              <div class="form-group">
+                <label>Equipe Visitante (Fora) *</label>
+                <select id="partFora" required></select>
+              </div>
+              <div class="form-group">
+                <label>Local / Quadra *</label>
+                <select id="partLocal" onchange="aoMudarLocal(this)"></select>
+              </div>
+              <div class="form-group">
+                <label>Fase *</label>
+                <select id="partFase">
+                  <option value="Classificatória">Classificatória (Fase de Grupos)</option>
+                  <option value="Oitavas de final">Oitavas de final</option>
+                  <option value="Quartas de final">Quartas de final</option>
+                  <option value="Semifinal">Semifinal</option>
+                  <option value="Disputa de 3º Lugar">Disputa de 3º Lugar</option>
+                  <option value="Final">Grande Final</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Grupo / Chave</label>
+                <select id="partChave">
+                  <option value="">– sem grupo/chave –</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Nº do jogo na rodada</label>
+                <input type="number" id="partJogoChave" min="1" placeholder="Ex: 1" />
+              </div>
+            </div>
+            <p style="font-size:0.8rem; color:var(--muted); margin:4px 0 12px;">
+              💡 Para jogos futuros do mata-mata, escolha <strong>"🏆 Vencedor do Nº Jogo"</strong> nas listas de equipes. Ao salvar o placar como <strong>Finalizada</strong>, o vencedor avança sozinho!
+            </p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="submit" id="btnSalvarPartida" class="btn btn-primary">+ Agendar Jogo</button>
+              <button type="button" id="btnCancelPartida" class="btn btn-ghost" style="display:none;" onclick="resetFormPartida()">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+            <select id="fpFase" onchange="renderPartidasTable()" style="width:auto; min-width:190px;">
+              <option value="">Todas as Fases</option>
+              <option value="Classificatória">Classificatória</option>
+              <option value="Oitavas de final">Oitavas de final</option>
+              <option value="Quartas de final">Quartas de final</option>
+              <option value="Semifinal">Semifinal</option>
+              <option value="Disputa de 3º Lugar">Disputa de 3º Lugar</option>
+              <option value="Final">Grande Final</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Jogo / Turno</th>
+                  <th>Dia / Horário</th>
+                  <th>Fase / Grupo</th>
+                  <th>Confronto & Placar</th>
+                  <th>Local</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tbPartidas"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: CHAVEAMENTO (MATA-MATA VISUAL UNIFICADO) -->
+      <section id="tab-chaveamento" class="tab-pane">
+        <div class="card">
+          <h3 style="margin-bottom:6px;">🏆 Chaveamento Oficial — Mata-Mata Unificado</h3>
+          <p style="font-size:0.85rem; color:var(--muted); margin-bottom:14px; line-height:1.55;">
+            Gere automaticamente todo o mata-mata do <strong>8º Copão Nossa Senhora da Conceição</strong> (funciona com qualquer quantidade de times — 4, 6, 8, 12, 16, etc. — ajustando folgas/byes automaticamente).
+            Clique diretamente em qualquer confronto abaixo para lançar o placar e avançar o vencedor!
+          </p>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Ordem dos confrontos iniciais</label>
+              <select id="genOrdem">
+                <option value="cadastro">Pela ordem de cadastro</option>
+                <option value="sorteio">Sorteio aleatório</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Turno padrão</label>
+              <select id="genTurno">
+                <option value="Noite">Noite</option>
+                <option value="Tarde">Tarde</option>
+                <option value="Manhã">Manhã</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Local / Quadra padrão</label>
+              <select id="genLocal" onchange="aoMudarLocal(this)"></select>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+            <button type="button" id="btnGerarChave" class="btn btn-gold" onclick="gerarMataMata()">⚡ Gerar Mata-Mata</button>
+            <button type="button" class="btn btn-ghost" onclick="sincronizarChaveamento()">🔁 Sincronizar Vencedores</button>
+            <button type="button" id="btnApagarChave" class="btn btn-danger" onclick="apagarMataMata()">🗑️ Apagar Chave Mata-Mata</button>
+            <button type="button" class="btn btn-success" onclick="imprimirChave()">🖨️ Imprimir Chave PDF</button>
+            <button type="button" id="btnCenario" class="btn btn-primary" onclick="alternarCenario()">🎲 Simular Cenário</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <p style="font-size:0.82rem; color:var(--green-bright); margin-bottom:8px;">💡 Clique em qualquer jogo da chave para lançar o placar. Ao salvar como <strong>Finalizada</strong>, o vencedor avança automaticamente!</p>
+          <div id="cenarioBar" style="display:none; margin:8px 0 12px; padding:10px 14px; border-radius:12px; border:1px dashed rgba(251,191,36,0.6); background:rgba(251,191,36,0.08); font-size:0.85rem; color:#fde68a; line-height:1.6;"></div>
+          <div id="chaveWrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB 8: CLASSIFICAÇÃO FUTSAL -->
+      <section id="tab-classificacao" class="tab-pane">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <div>
+              <h3>📈 Tabela de Classificação — Futsal Masculino</h3>
+              <p style="font-size:0.82rem; color:var(--muted);">Regras Oficiais do Futsal: Vitória = 3 pts • Empate = 1 pt • Derrota = 0 pt | Desempate: Pontos, Vitórias, Saldo de Gols, Gols Pró, Menos Gols Sofridos</p>
+            </div>
+            <div>
+              <select id="classGrupo" onchange="renderClassificacao()" style="min-width:190px;">
+                <option value="TODOS">Classificação Geral</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Equipe</th>
+                  <th>Grupo</th>
+                  <th>PTS</th>
+                  <th>J</th>
+                  <th>V</th>
+                  <th>E</th>
+                  <th>D</th>
+                  <th>GP</th>
+                  <th>GC</th>
+                  <th>SG</th>
+                </tr>
+              </thead>
+              <tbody id="tbClassificacao"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 9: NOTÍCIAS -->
+      <section id="tab-noticias" class="tab-pane">
+        <div class="card">
+          <h3 style="margin-bottom:14px;">📰 Publicar Notícia ou Regulamento</h3>
+          <form id="formNoticia">
+            <input type="hidden" id="notEditId" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Título *</label>
+                <input type="text" id="notTitulo" required placeholder="Ex: Tabela Oficial do 8º Copão Nossa Senhora da Conceição" />
+              </div>
+              <div class="form-group">
+                <label>Imagem de Capa (Galeria)</label>
+                <div class="upload-box">
+                  <img id="prevNotImg" src="" class="upload-preview img-contain" />
+                  <input type="file" accept="image/*" onchange="uploadFotoGaleria(this, 'notImgUrl', 'prevNotImg')" />
+                  <input type="hidden" id="notImgUrl" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>📄 Anexar PDF (ex.: regulamento oficial)</label>
+                <div class="upload-box">
+                  <div style="flex:1;">
+                    <input type="file" id="filePdfNot" accept="application/pdf,.pdf" onchange="uploadPdfNoticia(this)" />
+                    <input type="hidden" id="notPdfUrl" />
+                    <div id="notPdfInfo" style="font-size:0.8rem; color:var(--muted); margin-top:6px;">Nenhum PDF anexado</div>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="removerPdfNoticia()">✕ Remover</button>
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Conteúdo *</label>
+              <textarea id="notConteudo" rows="3" required placeholder="Escreva os detalhes aqui..."></textarea>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="submit" id="btnSalvarNot" class="btn btn-primary">Publicar no Site</button>
+              <button type="button" id="btnCancelNot" class="btn btn-ghost" style="display:none;" onclick="resetFormNoticia()">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="listaNoticias" class="form-grid"></div>
+      </section>
+
+      <!-- TAB 10: PREMIAÇÕES -->
+      <section id="tab-premiacoes" class="tab-pane">
+        <div class="card">
+          <h3 style="margin-bottom:14px;">🥇 Registrar Premiação / Destaque Individual</h3>
+          <form id="formPremiacao" class="form-grid">
+            <input type="hidden" id="premEditId" />
+            <div class="form-group">
+              <label>Título do Prêmio *</label>
+              <input type="text" id="premTitulo" required placeholder="Ex: Campeão Geral / Artilheiro / Melhor Goleiro" />
+            </div>
+            <div class="form-group">
+              <label>Equipe Vencedora</label>
+              <select id="premEquipe"></select>
+            </div>
+            <div class="form-group">
+              <label>Atleta / Valor do Prêmio</label>
+              <input type="text" id="premDescricao" placeholder="Ex: R$ 40.000,00 ou Nome do Atleta" />
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="submit" id="btnSalvarPrem" class="btn btn-gold">🏆 Salvar Premiação</button>
+                <button type="button" id="btnCancelPrem" class="btn btn-ghost" style="display:none;" onclick="resetFormPremiacao()">Cancelar</button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div id="listaPremiacoes" class="form-grid"></div>
+      </section>
+
+      <!-- TAB 11: IMPORTADOR EM LOTE -->
+      <section id="tab-importar" class="tab-pane">
+        <div class="card" style="border-color:rgba(251,191,36,0.4);">
+          <h3 style="color:var(--gold); margin-bottom:8px;">📥 Cadastrar Várias Equipes e Atletas de Uma Vez</h3>
+          <p style="color:#d1fae5; font-size:0.9rem; line-height:1.6; margin-bottom:16px;">
+            Cole abaixo a lista de equipes e atletas no formato <code>Nome da Equipe | Atleta 1, Atleta 2, Atleta 3</code> (uma equipe por linha) para cadastrar tudo de uma vez!
+          </p>
+
+          <div class="form-group">
+            <label>Lista de Equipes e Atletas:</label>
+            <textarea id="impTexto" rows="9" placeholder="Marina Fácil Solar Fisioforma | João, Pedro, Lucas
+Atlético Cametá 2022 | Carlos, Mateus, Gabriel
+Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+            <button type="button" id="btnExecutarImport" onclick="executarImportacao()" class="btn btn-gold">
+              🚀 Cadastrar Lista Agora
+            </button>
+            <button type="button" onclick="limparDadosCampeonatoAtual()" class="btn btn-danger">
+              🗑️ Limpar Equipes/Atletas deste Torneio
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL PLACAR DA PARTIDA -->
+  <div class="modal" id="modalPlacar">
+    <div class="modal-card">
+      <h3 style="margin-bottom:14px;">⚽ Lançar Placar — Futsal Masculino</h3>
+      <input type="hidden" id="editPartId" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label id="lblCasa">Mandante</label>
+          <input type="number" id="editGolsCasa" min="0" value="0" oninput="togglePenaltis()" />
+        </div>
+        <div class="form-group">
+          <label id="lblFora">Visitante</label>
+          <input type="number" id="editGolsFora" min="0" value="0" oninput="togglePenaltis()" />
+        </div>
+        <div style="display:flex; gap:8px; margin:10px 0 14px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost btn-sm" style="flex:1; border-color:#f59e0b; color:#fbbf24;" onclick="aplicarWO('casa')">⚠️ W.O. Casa (3x0)</button>
+          <button type="button" class="btn btn-ghost btn-sm" style="flex:1; border-color:#f59e0b; color:#fbbf24;" onclick="aplicarWO('fora')">⚠️ W.O. Fora (0x3)</button>
+        </div>
+        <div class="form-group">
+          <label>Status do Jogo</label>
+          <select id="editPartStatus" onchange="togglePenaltis()">
+            <option value="agendada">Agendada</option>
+            <option value="ao_vivo">🔴 AO VIVO</option>
+            <option value="finalizada">✅ Finalizada (Conta e Avança)</option>
+          </select>
+        </div>
+        <div class="form-group" id="grpPen" style="display:none;">
+          <label>Empate no Mata-Mata — Quem venceu nos Pênaltis?</label>
+          <select id="editPenVencedor">
+            <option value="">Selecione o vencedor nos pênaltis</option>
+            <option value="casa" id="optPenCasa">Mandante</option>
+            <option value="fora" id="optPenFora">Visitante</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:14px;">
+        <button class="btn btn-ghost" onclick="closeModal('modalPlacar')">Cancelar</button>
+        <button class="btn btn-success" onclick="salvarPlacar()">💾 Salvar Resultado</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE SIMULAÇÃO (CENÁRIO) -->
+  <div class="modal" id="modalCenario">
+    <div class="modal-card" style="max-width:420px;">
+      <h3 style="margin-bottom:6px;">🎲 Quem vence neste cenário?</h3>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;">Modo simulação: nada é salvo no banco de dados.</p>
+      <input type="hidden" id="cenId" />
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button type="button" class="btn btn-success" id="cenCasa" onclick="escolherVencedorCenario('casa')"></button>
+        <button type="button" class="btn btn-success" id="cenFora" onclick="escolherVencedorCenario('fora')"></button>
+        <button type="button" class="btn btn-ghost" onclick="escolherVencedorCenario('limpar')">↺ Limpar resultado deste jogo</button>
+        <button type="button" class="btn btn-ghost" onclick="closeModal('modalCenario')">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox"></div>
+
+  <script>
+    const SUPABASE_URL = 'https://rqbcqpewvyjplqnjbkxd.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_Y2OWwCA0x1kpJRPezdgrCw_YvShp5BJ';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const TZ = 'America/Belem';
+    const DEFAULT_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><rect width='100%' height='100%' rx='30' fill='%230c261a'/><text x='50%' y='56%' font-size='28' text-anchor='middle' fill='%2310b981'>⚽</text></svg>";
+
+    let state = {
+      session: null,
+      campeonatoId: localStorage.getItem('copao_camp_id') || '',
+      campeonatos: [],
+      equipes: [],
+      jogadores: [],
+      grupos: [],
+      grupoEquipes: [],
+      partidas: [],
+      noticias: [],
+      premiacoes: []
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function toBelemDate(s) {
+      if (!s) return null;
+      const str = String(s).replace(' ', 'T');
+      const t = str.split('T')[1] || '';
+      const temFuso = /[zZ+-]/.test(t);
+      const d = new Date(temFuso ? str : str + '-03:00');
+      return isNaN(d.getTime()) ? null : d;
+    }
+    function fmtDia(d) {
+      return d.toLocaleDateString('pt-BR', { timeZone: TZ, weekday: 'short', day: '2-digit', month: '2-digit' });
+    }
+    function fmtDiaCompleto(d) {
+      return d.toLocaleDateString('pt-BR', { timeZone: TZ, weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+    function fmtHora(d) {
+      return d.toLocaleTimeString('pt-BR', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    }
+    function dataInputBelem(d) { return d.toLocaleDateString('en-CA', { timeZone: TZ }); }
+    function fmtDataISO(s) {
+      if (!s) return '';
+      const [y, m, d] = String(s).slice(0, 10).split('-');
+      return d && m && y ? `${d}/${m}/${y}` : '';
+    }
+
+    function toast(msg, type = 'success') {
+      const box = $('toastBox');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    function openModal(id) { $(id).classList.add('open'); }
+    function closeModal(id) { $(id).classList.remove('open'); }
+
+    // UPLOAD GALERIA
+    async function uploadFotoGaleria(inputEl, targetHiddenId, previewImgId) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+
+      toast('Enviando imagem...');
+      const ext = file.name.split('.').pop() || 'jpg';
+      const fileName = `copao_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
+
+      const { error } = await supabaseClient.storage
+        .from('imagens')
+        .upload(fileName, file, { cacheControl: '3600', upsert: true });
+
+      if (error) return toast('Erro ao enviar foto: ' + error.message, 'error');
+
+      const { data } = supabaseClient.storage.from('imagens').getPublicUrl(fileName);
+      if (data && data.publicUrl) {
+        $(targetHiddenId).value = data.publicUrl;
+        if (previewImgId && $(previewImgId)) $(previewImgId).src = data.publicUrl;
+        toast('Imagem carregada!');
+      }
+    }
+
+    // AUTENTICAÇÃO
+    async function initAuth() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      handleSession(session);
+      supabaseClient.auth.onAuthStateChange((_e, s) => handleSession(s));
+    }
+
+    function handleSession(session) {
+      state.session = session;
+      if (session) {
+        $('loginScreen').style.display = 'none';
+        $('appShell').style.display = 'flex';
+        $('userEmail').textContent = session.user.email;
+        loadAllData();
+      } else {
+        $('loginScreen').style.display = 'flex';
+        $('appShell').style.display = 'none';
+      }
+    }
+
+    $('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { error } = await supabaseClient.auth.signInWithPassword({
+        email: $('loginEmail').value.trim(),
+        password: $('loginPass').value
+      });
+      if (error) toast('Erro no login: ' + error.message, 'error');
+      else toast('Bem-vindo ao Painel do 8º Copão!');
+    });
+
+    async function logout() {
+      await supabaseClient.auth.signOut();
+    }
+
+    document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn[data-tab]').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        $('tab-' + btn.dataset.tab).classList.add('active');
+        $('sidebar').classList.remove('open');
+      });
+    });
+
+    // CARREGAMENTO DE DADOS (ISOLADO POR CAMPEONATO)
+    async function loadAllData() {
+      const { data: camps, error } = await supabaseClient
+        .from('campeonatos')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) return toast('Erro ao carregar campeonatos: ' + error.message, 'error');
+
+      state.campeonatos = camps || [];
+      renderCampeonatoSelector();
+      renderCampeonatosTable();
+
+      if (!state.campeonatoId && state.campeonatos.length > 0) {
+        const copao = state.campeonatos.find(c => /cop[ãa]o|conceic|conceiç|mocajuba/i.test(c.nome || ''));
+        state.campeonatoId = copao ? copao.id : state.campeonatos[0].id;
+        localStorage.setItem('copao_camp_id', state.campeonatoId);
+      }
+      if ($('globalCampSelect')) $('globalCampSelect').value = state.campeonatoId;
+      await loadCampData();
+    }
+
+    function changeGlobalCamp(val) {
+      if (cenario.ativo) { cenario.ativo = false; cenario.partidas = []; atualizarBarraCenario(); }
+      state.campeonatoId = val;
+      localStorage.setItem('copao_camp_id', val);
+      loadCampData();
+    }
+
+    async function loadCampData() {
+      const cid = state.campeonatoId;
+      if (!cid) {
+        state.equipes = []; state.jogadores = []; state.grupos = [];
+        state.grupoEquipes = []; state.partidas = []; state.noticias = []; state.premiacoes = [];
+        renderAll();
+        return;
+      }
+
+      const [eqR, jogR, grpR, geR, partR, notR, premR] = await Promise.all([
+        supabaseClient.from('equipes').select('*').eq('campeonato_id', cid).order('nome'),
+        supabaseClient.from('jogadores').select('*').eq('campeonato_id', cid).order('nome'),
+        supabaseClient.from('grupos').select('*').eq('campeonato_id', cid).order('nome'),
+        supabaseClient.from('grupo_equipes').select('*'),
+        supabaseClient.from('partidas').select('*').eq('campeonato_id', cid).order('data_hora', { ascending: true }),
+        supabaseClient.from('noticias').select('*').eq('campeonato_id', cid).order('created_at', { ascending: false }),
+        supabaseClient.from('premiacoes').select('*').eq('campeonato_id', cid).order('created_at', { ascending: false })
+      ]);
+
+      state.equipes = eqR.data || [];
+      state.jogadores = jogR.data || [];
+      state.grupos = grpR.data || [];
+      const gIds = new Set(state.grupos.map(g => String(g.id)));
+      state.grupoEquipes = (geR.data || []).filter(ge => gIds.has(String(ge.grupo_id)));
+      state.partidas = partR.data || [];
+      state.noticias = notR.data || [];
+      state.premiacoes = premR.data || [];
+
+      renderAll();
+    }
+
+    function renderAll() {
+      $('statEquipes').textContent = state.equipes.length;
+      $('statJogadores').textContent = state.jogadores.length;
+      $('statPartidas').textContent = state.partidas.length;
+      $('statFinalizadas').textContent = `${state.partidas.filter(p => p.status === 'finalizada').length} finalizadas`;
+
+      populateSelects();
+      filtrarEquipesPartida();
+      renderEquipesTable();
+      renderJogadoresTable();
+      renderGrupos();
+      renderPartidasTable();
+      renderChave();
+      renderClassificacao();
+      renderNoticias();
+      renderPremiacoes();
+    }
+
+    function renderCampeonatoSelector() {
+      const sel = $('globalCampSelect');
+      if (!state.campeonatos.length) {
+        sel.innerHTML = '<option value="">Crie o campeonato do Copão primeiro</option>';
+        return;
+      }
+      sel.innerHTML = state.campeonatos.map(c =>
+        `<option value="${c.id}">${esc(c.nome)} (${c.ano || '2026'})</option>`
+      ).join('');
+    }
+
+    function populateSelects() {
+      popularLocais();
+      const curJog = $('jogEquipe').value;
+      const curVinc = $('vincEquipeId').value;
+      const curPrem = $('premEquipe').value;
+      const curGrupo = $('vincGrupoId').value;
+      const curChave = $('partChave').value;
+      const curClassGrp = $('classGrupo').value;
+
+      const eqOpts = state.equipes.map(e =>
+        `<option value="${e.id}">${esc(e.nome)}${e.sigla ? ' (' + esc(e.sigla) + ')' : ''}</option>`
+      ).join('');
+
+      $('jogEquipe').innerHTML = eqOpts || '<option value="">Cadastre uma equipe primeiro</option>';
+      $('vincEquipeId').innerHTML = eqOpts;
+      $('premEquipe').innerHTML = '<option value="">Nenhuma / Geral</option>' + eqOpts;
+      $('vincGrupoId').innerHTML = state.grupos.map(g => `<option value="${g.id}">${esc(g.nome)}</option>`).join('');
+      $('classGrupo').innerHTML = '<option value="TODOS">Classificação Geral</option>' +
+        state.grupos.map(g => `<option value="${g.id}">${esc(g.nome)}</option>`).join('');
+
+      const chavesDinamicas = state.grupos.map(g => `<option value="${esc(g.nome)}">${esc(g.nome)}</option>`);
+      const nomesExistentes = new Set(state.grupos.map(g => g.nome));
+      const chavesPadrao = ['Grupo A', 'Grupo B', 'Grupo C', 'Grupo D', 'Chave 1', 'Chave 2']
+        .filter(c => !nomesExistentes.has(c))
+        .map(c => `<option value="${c}">${c}</option>`);
+      $('partChave').innerHTML = '<option value="">– sem grupo/chave –</option>' + chavesDinamicas.join('') + chavesPadrao.join('');
+
+      const manter = (id, val) => { if (val && [...$(id).options].some(o => o.value === val)) $(id).value = val; };
+      manter('jogEquipe', curJog); manter('vincEquipeId', curVinc);
+      manter('premEquipe', curPrem); manter('vincGrupoId', curGrupo);
+      manter('partChave', curChave); manter('classGrupo', curClassGrp);
+    }
+
+    // LOCAIS
+    const LOCAIS_PADRAO = ['Ginásio Poliesportivo de Mocajuba', 'Quadra Poliesportiva Central'];
+    function locaisExtras() { try { return JSON.parse(localStorage.getItem('copao_locais') || '[]'); } catch (e) { return []; } }
+    function listaLocais() {
+      const set = new Set(LOCAIS_PADRAO);
+      locaisExtras().forEach(l => { if (l) set.add(l); });
+      state.partidas.forEach(p => { if (p.local && p.local.trim()) set.add(p.local.trim()); });
+      return [...set];
+    }
+    function popularLocais() {
+      ['partLocal', 'genLocal'].forEach(id => {
+        const sel = $(id);
+        if (!sel) return;
+        const atual = sel.value;
+        sel.innerHTML = listaLocais().map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join('') +
+          '<option value="__novo__">➕ Cadastrar novo local...</option>';
+        if (atual && atual !== '__novo__' && [...sel.options].some(o => o.value === atual)) sel.value = atual;
+        sel.dataset.prev = sel.value;
+      });
+    }
+    function aoMudarLocal(sel) {
+      if (sel.value !== '__novo__') { sel.dataset.prev = sel.value; return; }
+      const nome = (prompt('Nome do novo local / quadra:') || '').trim();
+      if (!nome) { sel.value = sel.dataset.prev || LOCAIS_PADRAO[0]; return; }
+      try {
+        const ex = locaisExtras();
+        if (!ex.includes(nome)) { ex.push(nome); localStorage.setItem('copao_locais', JSON.stringify(ex)); }
+      } catch (e) {}
+      popularLocais();
+      sel.value = nome;
+      sel.dataset.prev = nome;
+    }
+    function definirOpcao(id, valor) {
+      const sel = $(id);
+      if (valor && ![...sel.options].some(o => o.value === valor)) {
+        const o = document.createElement('option');
+        o.value = valor; o.textContent = valor;
+        sel.appendChild(o);
+      }
+      sel.value = valor;
+    }
+    function definirLocal(valor) {
+      const v = (valor || '').trim() || LOCAIS_PADRAO[0];
+      const sel = $('partLocal');
+      if (![...sel.options].some(o => o.value === v)) {
+        const o = document.createElement('option');
+        o.value = v; o.textContent = v;
+        sel.insertBefore(o, sel.lastElementChild);
+      }
+      sel.value = v;
+      sel.dataset.prev = v;
+    }
+
+    // PDF NOTÍCIAS
+    async function uploadPdfNoticia(inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { inputEl.value = ''; return toast('Envie um arquivo PDF.', 'error'); }
+      toast('Enviando PDF...');
+      const fileName = `copao_pdf_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.pdf`;
+      const { error } = await supabaseClient.storage.from('imagens')
+        .upload(fileName, file, { cacheControl: '3600', upsert: true, contentType: 'application/pdf' });
+      if (error) return toast('Erro ao enviar PDF: ' + error.message, 'error');
+      const { data } = supabaseClient.storage.from('imagens').getPublicUrl(fileName);
+      if (data && data.publicUrl) {
+        $('notPdfUrl').value = data.publicUrl;
+        $('notPdfInfo').textContent = '✅ ' + file.name + ' anexado';
+        toast('PDF anexado!');
+      }
+    }
+    function removerPdfNoticia() {
+      $('notPdfUrl').value = '';
+      $('filePdfNot').value = '';
+      $('notPdfInfo').textContent = 'Nenhum PDF anexado';
+    }
+
+    function setEditMode(btnId, cancelId, ativo, textoEdicao, textoNormal) {
+      $(btnId).textContent = ativo ? textoEdicao : textoNormal;
+      $(cancelId).style.display = ativo ? 'inline-flex' : 'none';
+    }
+
+    // CAMPEONATOS CRUD
+    $('formCamp').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = $('campEditId').value;
+      const payload = {
+        nome: $('campNome').value.trim(),
+        ano: parseInt($('campAno').value) || 2026,
+        modalidade: 'Futsal',
+        categoria: 'Masculino',
+        status: $('campStatus').value
+      };
+      const ini = $('campInicio').value || null, fim = $('campFim').value || null;
+      if (ini) payload.data_inicio = ini;
+      if (fim) payload.data_fim = fim;
+
+      if (editId) {
+        const { error } = await supabaseClient.from('campeonatos').update(payload).eq('id', editId);
+        if (error) return toast('Erro: ' + error.message, 'error');
+        toast('Campeonato atualizado!');
+        resetFormCamp();
+        loadAllData();
+        return;
+      }
+
+      const { data, error } = await supabaseClient.from('campeonatos').insert([payload]).select();
+      if (error) return toast('Erro: ' + error.message, 'error');
+      toast('Campeonato do 8º Copão criado!');
+      resetFormCamp();
+      if (data && data[0]) {
+        state.campeonatoId = data[0].id;
+        localStorage.setItem('copao_camp_id', state.campeonatoId);
+      }
+      loadAllData();
+    });
+
+    function editarCampeonato(id) {
+      const c = state.campeonatos.find(x => x.id == id);
+      if (!c) return;
+      $('campEditId').value = c.id;
+      $('campNome').value = c.nome || '';
+      $('campAno').value = c.ano || 2026;
+      $('campStatus').value = c.status || 'em_andamento';
+      $('campInicio').value = c.data_inicio || '';
+      $('campFim').value = c.data_fim || '';
+      setEditMode('btnSalvarCamp', 'btnCancelCamp', true, '💾 Atualizar Campeonato', '+ Criar Campeonato');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetFormCamp() {
+      $('campEditId').value = '';
+      $('campNome').value = '8º Copão Nossa Senhora da Conceição';
+      $('campAno').value = '2026';
+      $('campInicio').value = '2026-12-18';
+      $('campFim').value = '2026-12-20';
+      setEditMode('btnSalvarCamp', 'btnCancelCamp', false, '', '+ Criar Campeonato');
+    }
+
+    function renderCampeonatosTable() {
+      $('tbCampeonatos').innerHTML = state.campeonatos.map(c => `
+        <tr>
+          <td><strong>${esc(c.nome)}</strong></td>
+          <td>${c.ano || '-'}</td>
+          <td style="font-size:0.82rem;">${c.data_inicio || c.data_fim ? esc(fmtDataISO(c.data_inicio) || '?') + ' a ' + esc(fmtDataISO(c.data_fim) || '?') : '—'}</td>
+          <td><span class="badge b-green">${esc(c.modalidade || 'Futsal')} (${esc(c.categoria || 'Masculino')})</span></td>
+          <td><span class="badge b-gold">${esc(c.status || 'em_andamento')}</span></td>
+          <td>
+            <div class="acoes-cell">
+              <button class="btn btn-ghost btn-sm" onclick="editarCampeonato('${c.id}')">✏️ Editar</button>
+              <button class="btn btn-danger btn-sm" onclick="deletarItem('campeonatos', '${c.id}', true)">Excluir</button>
+            </div>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="6">Nenhum campeonato cadastrado.</td></tr>';
+    }
+
+    // EQUIPES CRUD
+    $('formEquipe').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.campeonatoId) return toast('Crie ou selecione o campeonato do Copão primeiro!', 'error');
+
+      const editId = $('eqEditId').value;
+      const payload = {
+        campeonato_id: state.campeonatoId,
+        escola: 'Copão Mocajuba',
+        nome: $('eqNome').value.trim(),
+        sigla: $('eqSigla').value.trim().toUpperCase(),
+        modalidade: 'Futsal',
+        categoria: 'Masculino',
+        escudo_url: $('eqEscudoUrl').value || null
+      };
+
+      const res = editId
+        ? await supabaseClient.from('equipes').update(payload).eq('id', editId)
+        : await supabaseClient.from('equipes').insert([payload]);
+
+      if (res.error) return toast('Erro ao salvar equipe: ' + res.error.message, 'error');
+      toast(editId ? 'Equipe atualizada!' : 'Equipe cadastrada!');
+      resetFormEquipe();
+      loadCampData();
+    });
+
+    function editarEquipe(id) {
+      const eq = state.equipes.find(x => x.id == id);
+      if (!eq) return;
+      $('eqEditId').value = eq.id;
+      $('eqNome').value = eq.nome || '';
+      $('eqSigla').value = eq.sigla || '';
+      $('eqEscudoUrl').value = eq.escudo_url || '';
+      $('prevEqEscudo').src = eq.escudo_url || DEFAULT_IMG;
+      $('btnSalvarEquipe').textContent = '💾 Atualizar Equipe';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetFormEquipe() {
+      $('formEquipe').reset();
+      $('eqEditId').value = '';
+      $('eqEscudoUrl').value = '';
+      $('prevEqEscudo').src = DEFAULT_IMG;
+      $('btnSalvarEquipe').textContent = '💾 Salvar Equipe';
+    }
+
+    function renderEquipesTable() {
+      $('tbEquipes').innerHTML = state.equipes.map(e => `
+        <tr>
+          <td><img src="${e.escudo_url || DEFAULT_IMG}" class="avatar-sm" onerror="this.src='${DEFAULT_IMG}'"></td>
+          <td><strong>${esc(e.nome)}</strong></td>
+          <td><span class="badge b-gold">${esc(e.sigla || '—')}</span></td>
+          <td><span class="badge b-green">Futsal Masculino</span></td>
+          <td>
+            <div class="acoes-cell">
+              <button class="btn btn-ghost btn-sm" onclick="editarEquipe('${e.id}')">✏️ Editar</button>
+              <button class="btn btn-danger btn-sm" onclick="deletarItem('equipes', '${e.id}')">🗑️</button>
+            </div>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="5">Nenhuma equipe cadastrada ainda.</td></tr>';
+    }
+
+    // JOGADORES CRUD
+    $('formJogador').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.campeonatoId) return toast('Selecione um campeonato!', 'error');
+      const editId = $('jogEditId').value;
+      const payload = {
+        campeonato_id: state.campeonatoId,
+        equipe_id: $('jogEquipe').value,
+        nome: $('jogNome').value.trim(),
+        numero: $('jogNumero').value ? parseInt($('jogNumero').value) : null,
+        posicao: $('jogPosicao').value || null,
+        foto_url: $('jogFotoUrl').value || null
+      };
+      const res = editId
+        ? await supabaseClient.from('jogadores').update(payload).eq('id', editId)
+        : await supabaseClient.from('jogadores').insert([payload]);
+      if (res.error) return toast('Erro: ' + res.error.message, 'error');
+      toast(editId ? 'Atleta atualizado!' : 'Atleta cadastrado!');
+      resetFormJogador();
+      loadCampData();
+    });
+
+    function editarJogador(id) {
+      const j = state.jogadores.find(x => x.id == id);
+      if (!j) return;
+      $('jogEditId').value = j.id;
+      $('jogNome').value = j.nome || '';
+      $('jogEquipe').value = j.equipe_id || '';
+      $('jogNumero').value = j.numero ?? '';
+      $('jogPosicao').value = j.posicao || '';
+      $('jogFotoUrl').value = j.foto_url || '';
+      $('prevJogFoto').src = j.foto_url || DEFAULT_IMG;
+      setEditMode('btnSalvarJog', 'btnCancelJog', true, '💾 Atualizar Atleta', '+ Cadastrar Atleta');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetFormJogador() {
+      $('formJogador').reset();
+      $('jogEditId').value = '';
+      $('jogFotoUrl').value = '';
+      $('prevJogFoto').src = DEFAULT_IMG;
+      setEditMode('btnSalvarJog', 'btnCancelJog', false, '', '+ Cadastrar Atleta');
+    }
+
+    function renderJogadoresTable() {
+      const eqMap = Object.fromEntries(state.equipes.map(e => [e.id, e]));
+      $('tbJogadores').innerHTML = state.jogadores.map(j => {
+        const eq = eqMap[j.equipe_id];
+        return `
+          <tr>
+            <td><img src="${j.foto_url || DEFAULT_IMG}" class="avatar-sm" onerror="this.src='${DEFAULT_IMG}'"></td>
+            <td><strong>${esc(j.nome)}</strong></td>
+            <td>${j.numero ? '#' + j.numero : '-'}</td>
+            <td>${esc(j.posicao || '-')}</td>
+            <td>${eq ? esc(eq.nome) : '-'}</td>
+            <td>
+              <div class="acoes-cell">
+                <button class="btn btn-ghost btn-sm" onclick="editarJogador('${j.id}')">✏️ Editar</button>
+                <button class="btn btn-danger btn-sm" onclick="deletarItem('jogadores', '${j.id}')">Excluir</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="6">Nenhum atleta cadastrado.</td></tr>';
+    }
+
+    // GRUPOS
+    $('formGrupo').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.campeonatoId) return;
+      const editId = $('grpEditId').value;
+      const nome = $('grpNome').value.trim();
+      const res = editId
+        ? await supabaseClient.from('grupos').update({ nome }).eq('id', editId)
+        : await supabaseClient.from('grupos').insert([{ campeonato_id: state.campeonatoId, nome }]);
+      if (res.error) return toast('Erro: ' + res.error.message, 'error');
+      toast(editId ? 'Grupo atualizado!' : 'Grupo criado!');
+      resetFormGrupo();
+      loadCampData();
+    });
+
+    function editarGrupo(id) {
+      const g = state.grupos.find(x => x.id == id);
+      if (!g) return;
+      $('grpEditId').value = g.id;
+      $('grpNome').value = g.nome || '';
+      setEditMode('btnSalvarGrp', 'btnCancelGrp', true, '💾 Atualizar Grupo', '+ Criar Grupo');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetFormGrupo() {
+      $('formGrupo').reset();
+      $('grpEditId').value = '';
+      setEditMode('btnSalvarGrp', 'btnCancelGrp', false, '', '+ Criar Grupo');
+    }
+
+    $('formVincGrupo').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { error } = await supabaseClient.from('grupo_equipes').insert([{
+        grupo_id: $('vincGrupoId').value,
+        equipe_id: $('vincEquipeId').value
+      }]);
+      if (error) return toast('Erro: ' + error.message, 'error');
+      toast('Equipe vinculada ao grupo!');
+      loadCampData();
+    });
+
+    function renderGrupos() {
+      const eqMap = Object.fromEntries(state.equipes.map(e => [e.id, e]));
+      $('gruposContainer').innerHTML = state.grupos.map(g => {
+        const vinculadas = state.grupoEquipes.filter(ge => String(ge.grupo_id) === String(g.id));
+        return `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+              <strong style="color:var(--gold);">${esc(g.nome)}</strong>
+              <div class="acoes-cell">
+                <button class="btn btn-ghost btn-sm" onclick="editarGrupo('${g.id}')">✏️ Editar</button>
+                <button class="btn btn-danger btn-sm" onclick="deletarItem('grupos', '${g.id}')">Excluir</button>
+              </div>
+            </div>
+            ${vinculadas.map(v => {
+              const eq = eqMap[v.equipe_id];
+              return `<div style="padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.06); display:flex; justify-content:space-between; align-items:center;">
+                <span>${eq ? esc(eq.nome) : 'Equipe'}</span>
+                <button class="btn btn-ghost btn-sm" onclick="deletarItem('grupo_equipes', '${v.id}')">✕</button>
+              </div>`;
+            }).join('') || '<p style="color:var(--muted); font-size:0.82rem;">Nenhuma equipe neste grupo.</p>'}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // PARTIDAS & CHAVEAMENTO AUTOMÁTICO
+    function origemLabel(origem) {
+      if (!origem) return null;
+      const s = String(origem);
+      const isPerd = s.startsWith('perd:');
+      const id = s.replace(/^(venc|perd):/, '');
+      const src = state.partidas.find(x => String(x.id) === id);
+      const prefixo = isPerd ? 'Perdedor do ' : 'Vencedor do ';
+      return src ? `${prefixo}${src.ordem_jogo ? src.ordem_jogo + 'º' : '?'} Jogo` : `${prefixo}jogo anterior`;
+    }
+
+    function ladoNome(p, lado, eqMap) {
+      const id = lado === 'casa' ? p.equipe_casa_id : p.equipe_fora_id;
+      const og = lado === 'casa' ? p.origem_casa : p.origem_fora;
+      if (id && eqMap[id]) return eqMap[id].nome;
+      if (og) return origemLabel(og);
+      return lado === 'casa' ? 'Mandante' : 'Visitante';
+    }
+
+    function proximaOrdem() {
+      return Math.max(0, ...state.partidas.map(p => p.ordem_jogo || 0)) + 1;
+    }
+
+    function filtrarEquipesPartida() {
+      const editId = $('partEditId').value;
+      const curC = $('partCasa').value;
+      const curF = $('partFora').value;
+      const eqMap = Object.fromEntries(state.equipes.map(e => [e.id, e]));
+
+      const origens = ordenarPartidas(state.partidas.filter(p => String(p.id) !== String(editId)));
+
+      const grpEq = state.equipes.length
+        ? `<optgroup label="Equipes Inscritas">${state.equipes.map(e =>
+            `<option value="${e.id}">${esc(e.nome)}${e.sigla ? ' (' + esc(e.sigla) + ')' : ''}</option>`
+          ).join('')}</optgroup>`
+        : '';
+
+      const grpOr = origens.length
+        ? `<optgroup label="Avanço Automático (Mata-Mata)">${origens.map(p => {
+            const desc = `${p.ordem_jogo ? p.ordem_jogo + 'º' : '?'} Jogo — ${esc(ladoNome(p, 'casa', eqMap))} x ${esc(ladoNome(p, 'fora', eqMap))}`;
+            return `<option value="venc:${p.id}">🏆 Vencedor do ${desc}</option><option value="perd:${p.id}">🥈 Perdedor do ${desc}</option>`;
+          }).join('')}</optgroup>`
+        : '';
+
+      const html = (grpEq + grpOr) || '<option value="">Cadastre as equipes primeiro</option>';
+      $('partCasa').innerHTML = html;
+      $('partFora').innerHTML = html;
+
+      const tem = (sel, val) => val && [...$(sel).options].some(o => o.value === val);
+      if (tem('partCasa', curC)) $('partCasa').value = curC;
+      if (tem('partFora', curF)) $('partFora').value = curF;
+      else if ($('partFora').options.length > 1) $('partFora').selectedIndex = 1;
+    }
+
+    function parseLado(val) {
+      if (!val) return { id: null, origem: null };
+      if (val.startsWith('venc:') || val.startsWith('perd:')) return { id: null, origem: val };
+      return { id: val, origem: null };
+    }
+
+    $('formPartida').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.campeonatoId) return;
+      const editId = $('partEditId').value;
+      const c = parseLado($('partCasa').value);
+      const f = parseLado($('partFora').value);
+      if (!c.id && !c.origem) return toast('Escolha a equipe mandante.', 'error');
+      if (!f.id && !f.origem) return toast('Escolha a equipe visitante.', 'error');
+      if (c.id && f.id && c.id === f.id) return toast('Selecione duas equipes diferentes!', 'error');
+      if (c.origem && c.origem === f.origem) return toast('Os dois lados não podem vir do mesmo resultado!', 'error');
+
+      const dia = $('partDia').value;
+      const hora = $('partHora').value;
+      if (dia && !hora) return toast('Informe também o horário do jogo.', 'error');
+      if (hora && !dia) return toast('Informe também o dia do jogo.', 'error');
+
+      const payload = {
+        campeonato_id: state.campeonatoId,
+        escola: 'Copão Mocajuba',
+        modalidade: 'Futsal',
+        categoria: 'Masculino',
+        ordem_jogo: parseInt($('partOrdem').value) || null,
+        turno: $('partTurno').value,
+        equipe_casa_id: c.id,
+        equipe_fora_id: f.id,
+        origem_casa: c.origem,
+        origem_fora: f.origem,
+        data_hora: dia ? `${dia}T${hora}:00-03:00` : null,
+        local: $('partLocal').value.trim(),
+        fase: $('partFase').value.trim()
+      };
+      const chv = $('partChave').value || null;
+      const jch = parseInt($('partJogoChave').value) || null;
+      const exist = editId ? state.partidas.find(x => x.id == editId) : null;
+      if (chv || (exist && 'chave' in exist)) payload.chave = chv;
+      if (jch || (exist && 'jogo_chave' in exist)) payload.jogo_chave = jch;
+
+      let res;
+      if (editId) {
+        res = await supabaseClient.from('partidas').update(payload).eq('id', editId);
+      } else {
+        payload.gols_casa = 0;
+        payload.gols_fora = 0;
+        payload.status = 'agendada';
+        res = await supabaseClient.from('partidas').insert([payload]);
+      }
+      if (res.error) return toast('Erro: ' + res.error.message, 'error');
+
+      toast(editId ? 'Partida atualizada!' : 'Partida agendada!');
+      if (editId) resetFormPartida(); else $('partOrdem').value = proximaOrdem();
+      await loadCampData();
+      await sincronizarChaveamento(true);
+    });
+
+    function editarPartida(id) {
+      const p = state.partidas.find(x => x.id == id);
+      if (!p) return;
+      $('partEditId').value = p.id;
+      $('partOrdem').value = p.ordem_jogo ?? '';
+      $('partTurno').value = p.turno || 'Noite';
+      const d = toBelemDate(p.data_hora);
+      $('partDia').value = d ? dataInputBelem(d) : '';
+      $('partHora').value = d ? fmtHora(d) : '';
+      definirLocal(p.local);
+      definirOpcao('partFase', p.fase || 'Classificatória');
+      definirOpcao('partChave', p.chave || '');
+      $('partJogoChave').value = p.jogo_chave ?? '';
+      filtrarEquipesPartida();
+      $('partCasa').value = p.origem_casa || p.equipe_casa_id || '';
+      $('partFora').value = p.origem_fora || p.equipe_fora_id || '';
+      $('tituloFormPartida').textContent = '✏️ Editando Partida';
+      setEditMode('btnSalvarPartida', 'btnCancelPartida', true, '💾 Atualizar Partida', '+ Agendar Jogo');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetFormPartida() {
+      $('formPartida').reset();
+      $('partEditId').value = '';
+      $('partOrdem').value = proximaOrdem();
+      $('tituloFormPartida').textContent = '⚽ Agendar Partida';
+      setEditMode('btnSalvarPartida', 'btnCancelPartida', false, '', '+ Agendar Jogo');
+      filtrarEquipesPartida();
+    }
+
+    function ordenarPartidas(list) {
+      return [...list].sort((a, b) =>
+        (a.ordem_jogo ?? 9999) - (b.ordem_jogo ?? 9999) ||
+        (toBelemDate(a.data_hora)?.getTime() ?? 0) - (toBelemDate(b.data_hora)?.getTime() ?? 0)
+      );
+    }
+
+    function renderPartidasTable() {
+      const ff = $('fpFase').value;
+      const eqMap = Object.fromEntries(state.equipes.map(e => [e.id, e]));
+      const list = ordenarPartidas(state.partidas.filter(p => !ff || (p.fase || '') === ff));
+
+      $('tbPartidas').innerHTML = list.map(p => {
+        const c = ladoNome(p, 'casa', eqMap);
+        const f = ladoNome(p, 'fora', eqMap);
+        const d = toBelemDate(p.data_hora);
+        return `
+          <tr>
+            <td>
+              <strong style="color:var(--gold);">${p.ordem_jogo ? p.ordem_jogo + 'º Jogo' : '—'}</strong><br>
+              <span class="badge b-green">${esc(p.turno || '—')}</span>
+            </td>
+            <td style="font-size:0.85rem;">${d ? `<strong>${esc(fmtDia(d))}</strong><br>🕒 ${esc(fmtHora(d))}` : '<span style="color:var(--muted);">A definir</span>'}</td>
+            <td>
+              <span class="badge b-gold">${esc(p.fase || 'Classificatória')}</span>
+              ${p.chave ? `<div style="font-size:0.75rem; color:var(--muted); margin-top:4px;">${esc(p.chave)}</div>` : ''}
+            </td>
+            <td><strong>${esc(c)}</strong> <span style="color:var(--gold); font-weight:900; padding:0 8px;">${p.gols_casa ?? 0} x ${p.gols_fora ?? 0}</span> <strong>${esc(f)}</strong></td>
+            <td style="font-size:0.82rem; color:var(--muted);">${esc(p.local || '')}</td>
+            <td><span class="badge ${p.status === 'finalizada' ? 'b-green' : p.status === 'ao_vivo' ? 'b-red' : 'b-blue'}">${esc(p.status)}</span></td>
+            <td>
+              <div class="acoes-cell">
+                <button class="btn btn-gold btn-sm" onclick="abrirPlacar('${p.id}')">⚽ Placar</button>
+                <button class="btn btn-ghost btn-sm" onclick="editarPartida('${p.id}')">✏️ Editar</button>
+                <button class="btn btn-danger btn-sm" onclick="deletarItem('partidas', '${p.id}')">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="7">Nenhuma partida agendada.</td></tr>';
+    }
+
+    function abrirPlacar(id) {
+      const p = state.partidas.find(x => x.id == id);
+      if (!p) return;
+      if (!p.equipe_casa_id || !p.equipe_fora_id) {
+        return toast('As duas equipes ainda não foram definidas. Finalize os jogos anteriores primeiro.', 'error');
+      }
+      const eqMap = Object.fromEntries(state.equipes.map(e => [e.id, e]));
+      const nc = eqMap[p.equipe_casa_id]?.nome || 'Mandante';
+      const nf = eqMap[p.equipe_fora_id]?.nome || 'Visitante';
+      $('editPartId').value = p.id;
+      $('lblCasa').textContent = nc;
+      $('lblFora').textContent = nf;
+      $('optPenCasa').textContent = nc;
+      $('optPenFora').textContent = nf;
+      $('editPenVencedor').value = '';
+      $('editGolsCasa').value = p.gols_casa ?? 0;
+      $('editGolsFora').value = p.gols_fora ?? 0;
+      $('editPartStatus').value = p.status || 'finalizada';
+      togglePenaltis();
+      openModal('modalPlacar');
+    }
+
+    function aplicarWO(lado) {
+      if (lado === 'casa') {
+        $('editGolsCasa').value = 3;
+        $('editGolsFora').value = 0;
+      } else {
+        $('editGolsCasa').value = 0;
+        $('editGolsFora').value = 3;
+      }
+      $('editPartStatus').value = 'finalizada';
+      togglePenaltis();
+      toast('Placar de W.O. (3x0) preenchido! Clique em Salvar Resultado.');
+    }
+
+    function togglePenaltis() {
+      const gc = parseInt($('editGolsCasa').value) || 0;
+      const gf = parseInt($('editGolsFora').value) || 0;
+      const id = $('editPartId').value;
+      const temSeguinte = state.partidas.some(p =>
+        p.origem_casa === 'venc:' + id || p.origem_fora === 'venc:' + id ||
+        p.origem_casa === 'perd:' + id || p.origem_fora === 'perd:' + id
+      );
+      const mostrar = $('editPartStatus').value === 'finalizada' && gc === gf && temSeguinte;
+      $('grpPen').style.display = mostrar ? 'flex' : 'none';
+    }
+
+    async function propagarVencedor(p, gc, gf, status, pen) {
+      const kVenc = 'venc:' + p.id;
+      const kPerd = 'perd:' + p.id;
+      const dependentes = state.partidas.filter(x =>
+        x.origem_casa === kVenc || x.origem_fora === kVenc ||
+        x.origem_casa === kPerd || x.origem_fora === kPerd
+      );
+
+      let vencedor = null;
+      let perdedor = null;
+      if (status === 'finalizada') {
+        if (gc > gf) { vencedor = p.equipe_casa_id; perdedor = p.equipe_fora_id; }
+        else if (gf > gc) { vencedor = p.equipe_fora_id; perdedor = p.equipe_casa_id; }
+        else if (pen === 'casa') { vencedor = p.equipe_casa_id; perdedor = p.equipe_fora_id; }
+        else if (pen === 'fora') { vencedor = p.equipe_fora_id; perdedor = p.equipe_casa_id; }
+        else if (dependentes.length) {
+          toast('Empate no mata-mata: selecione quem venceu nos pênaltis para avançar!', 'error');
+        }
+      }
+
+      if (dependentes.length) {
+        await Promise.all(dependentes.map(x => {
+          const upd = {};
+          if (x.origem_casa === kVenc) upd.equipe_casa_id = vencedor;
+          if (x.origem_fora === kVenc) upd.equipe_fora_id = vencedor;
+          if (x.origem_casa === kPerd) upd.equipe_casa_id = perdedor;
+          if (x.origem_fora === kPerd) upd.equipe_fora_id = perdedor;
+          return supabaseClient.from('partidas').update(upd).eq('id', x.id);
+        }));
+        if (vencedor) toast('Vencedor avançou automaticamente no chaveamento!');
+      }
+    }
+
+    async function salvarPlacar() {
+      const id = $('editPartId').value;
+      const p = state.partidas.find(x => x.id == id);
+      const gc = parseInt($('editGolsCasa').value) || 0;
+      const gf = parseInt($('editGolsFora').value) || 0;
+      const status = $('editPartStatus').value;
+
+      const { error } = await supabaseClient.from('partidas').update({
+        gols_casa: gc,
+        gols_fora: gf,
+        status: status
+      }).eq('id', id);
+
+      if (error) return toast('Erro: ' + error.message, 'error');
+
+      if (p) await propagarVencedor(p, gc, gf, status, $('editPenVencedor').value);
+
+      toast('Placar atualizado!');
+      closeModal('modalPlacar');
+      loadCampData();
+    }
+
+    async function sincronizarChaveamento(silencioso = false) {
+      const ups = [];
+      for (const p of state.partidas) {
+        const upd = {};
+        for (const [lado, campo] of [['casa', 'equipe_casa_id'], ['fora', 'equipe_fora_id']]) {
+          const og = p['origem_' + lado];
+          if (!og) continue;
+          const isPerd = og.startsWith('perd:');
+          const srcId = og.replace(/^(venc|perd):/, '');
+          const src = state.partidas.find(x => String(x.id) === srcId);
+          if (!src) continue;
+          let alvo;
+          if (src.status !== 'finalizada') alvo = null;
+          else if ((src.gols_casa ?? 0) > (src.gols_fora ?? 0)) alvo = isPerd ? src.equipe_fora_id : src.equipe_casa_id;
+          else if ((src.gols_fora ?? 0) > (src.gols_casa ?? 0)) alvo = isPerd ? src.equipe_casa_id : src.equipe_fora_id;
+          else continue;
+          if ((p[campo] || null) !== (alvo || null)) upd[campo] = alvo || null;
+        }
+        if (Object.keys(upd).length) ups.push({ id: p.id, upd });
+      }
+
+      if (!ups.length) {
+        if (!silencioso) toast('Chaveamento já está sincronizado.');
+        return;
+      }
+      const results = await Promise.all(ups.map(u => supabaseClient.from('partidas').update(u.upd).eq('id', u.id)));
+      const err = results.find(r => r.error);
+      if (err) return toast('Erro ao sincronizar: ' + err.error.message, 'error');
+      toast(`Chaveamento atualizado em ${ups.length} jogo(s).`);
+      await loadCampData();
+    }
+
+    // CHAVEAMENTO: CLIQUE CORRIGIDO + DESENHO UNIFICADO + GERADOR AUTOMÁTICO
+    function clicarChave(id) {
+      if (cenario.ativo) {
+        abrirCenario(id);
+      } else {
+        abrirPlacar(id);
+      }
+    }
+
+    function renderChave() {
+      const wrap = $('chaveWrap');
+      if (!wrap) return;
+      const eqMap = Object.fromEntries(state.equipes.map(e => [e.id, e]));
+      const base = cenario.ativo ? cenario.partidas : state.partidas;
+      const cleanRef = (o) => String(o).replace(/^(venc|perd):/, '');
+
+      const all = base.filter(p =>
+        p.origem_casa || p.origem_fora ||
+        base.some(x =>
+          (x.origem_casa && cleanRef(x.origem_casa) === String(p.id)) ||
+          (x.origem_fora && cleanRef(x.origem_fora) === String(p.id))
+        ) ||
+        /oitavas|quartas|semifinal|final|terceiro/i.test(p.fase || '')
+      );
+
+      if (!all.length) {
+        wrap.innerHTML = '<p style="color:var(--muted); padding:16px;">Nenhum jogo de mata-mata criado ainda. Clique em <strong>⚡ Gerar Mata-Mata</strong> acima para montar a chave automaticamente!</p>';
+        return;
+      }
+
+      const byId = {};
+      all.forEach(p => { byId[String(p.id)] = p; });
+      const ids = new Set(all.map(p => String(p.id)));
+      const srcIds = (p) => [p.origem_casa, p.origem_fora].filter(Boolean).map(cleanRef).filter(id => ids.has(id));
+
+      const info = {};
+      const visiting = new Set();
+      let leaf = 0;
+
+      function visit(p) {
+        const k = String(p.id);
+        if (info[k]) return info[k];
+        if (visiting.has(k)) return { round: 1, y: 0 };
+        visiting.add(k);
+        const ss = srcIds(p).map(id => visit(byId[id]));
+        let r, y;
+        if (!ss.length) { r = 1; y = leaf++; }
+        else { r = 1 + Math.max(...ss.map(s => s.round)); y = ss.reduce((a, s) => a + s.y, 0) / ss.length; }
+        visiting.delete(k);
+        return (info[k] = { p, round: r, y });
+      }
+
+      const referenced = new Set();
+      all.forEach(p => srcIds(p).forEach(s => referenced.add(s)));
+      const ordered = ordenarPartidas(all);
+      ordered.filter(p => !referenced.has(String(p.id))).forEach(visit);
+      ordered.forEach(visit);
+
+      const maxR = Math.max(1, ...Object.values(info).map(i => i.round));
+      const BW = 250, BH = 74, GAP = 56, COLW = BW + GAP, SLOT = BH + 38, TOP = 62;
+      const H = Math.max(1, leaf) * SLOT;
+      const W = maxR * COLW + 220;
+      const totalH = TOP + H + 30;
+
+      const nomeRodada = (r) => {
+        const dist = maxR - r;
+        if (dist === 0) return '🏆 Grande Final';
+        if (dist === 1) return '🔥 Semifinal';
+        if (dist === 2) return '⚡ Quartas de Final';
+        if (dist === 3) return '📋 Oitavas de Final';
+        return `${r}ª Fase`;
+      };
+
+      const pos = {};
+      Object.values(info).forEach(i => {
+        const x = (i.round - 1) * COLW;
+        const cy = TOP + (i.y + 0.5) * SLOT;
+        pos[String(i.p.id)] = { x, top: cy - BH / 2, p: i.p, final: i.round === maxR };
+      });
+
+      let paths = '';
+      Object.values(pos).forEach(m => {
+        [[m.p.origem_casa, 0.25], [m.p.origem_fora, 0.75]].forEach(([og, frac]) => {
+          if (!og) return;
+          const s = pos[cleanRef(og)];
+          if (!s) return;
+          const x1 = s.x + BW, y1 = s.top + BH / 2;
+          const x2 = m.x, y2 = m.top + BH * frac;
+          const xm = (x1 + x2) / 2;
+          paths += `<path d="M${x1} ${y1} H${xm} V${y2} H${x2}" />`;
+        });
+      });
+
+      let headers = '';
+      for (let r = 1; r <= maxR; r++) {
+        headers += `<div class="bk-col-title" style="left:${(r - 1) * COLW}px; width:${BW}px;">${nomeRodada(r)}</div>`;
+      }
+
+      const boxes = Object.values(pos).map(m => {
+        const p = m.p;
+        const fin = p.status === 'finalizada';
+        const gc = p.gols_casa ?? 0, gf = p.gols_fora ?? 0;
+        const win = fin ? (gc > gf ? 'casa' : gf > gc ? 'fora' : '') : '';
+        const row = (lado) => {
+          const id = lado === 'casa' ? p.equipe_casa_id : p.equipe_fora_id;
+          const nome = ladoNome(p, lado, eqMap);
+          const sc = (fin || p.status === 'ao_vivo') ? (lado === 'casa' ? gc : gf) : '';
+          return `<div class="bk-row ${id ? '' : 'bk-tbd'} ${win === lado ? 'bk-win' : ''}"><span class="bk-n" title="${esc(nome)}">${esc(nome)}</span><b class="bk-s">${sc}</b></div>`;
+        };
+        const d = toBelemDate(p.data_hora);
+        const tag = `${p.ordem_jogo ? p.ordem_jogo + 'º Jogo' : 'Jogo'}${d ? ' • ' + fmtDia(d) + ' ' + fmtHora(d) : ''}`;
+        return `<div class="bk-box ${m.final ? 'bk-final' : ''}" style="left:${m.x}px; top:${m.top}px; width:${BW}px; height:${BH}px;" onclick="clicarChave('${p.id}')" title="Clique para lançar o placar"><div class="bk-tag">${esc(tag)}</div>${row('casa')}${row('fora')}</div>`;
+      }).join('');
+
+      const finalMatch = Object.values(pos).find(m => m.final);
+      let campeaoHtml = '';
+      if (finalMatch) {
+        let nomeCamp = 'A definir';
+        const fp = finalMatch.p;
+        if (fp.status === 'finalizada') {
+          const wid = (fp.gols_casa ?? 0) > (fp.gols_fora ?? 0) ? fp.equipe_casa_id
+            : (fp.gols_fora ?? 0) > (fp.gols_casa ?? 0) ? fp.equipe_fora_id : null;
+          if (wid && eqMap[wid]) nomeCamp = eqMap[wid].nome;
+        }
+        const tx = (maxR - 1) * COLW + BW + 28;
+        const ty = finalMatch.top - 10;
+        campeaoHtml = `<div class="bk-trofeu" style="left:${tx}px; top:${ty}px; width:185px;">
+          <div style="font-size:2.4rem;">🏆</div>
+          <div style="font-size:0.72rem; color:var(--gold); font-weight:800; letter-spacing:0.5px;">CAMPEÃO 2026</div>
+          <div style="font-size:0.92rem; color:#fff; font-weight:800; margin-top:4px;">${esc(nomeCamp)}</div>
+        </div>`;
+      }
+
+      wrap.innerHTML = `<div class="bk-scroll"><div class="bk-canvas" style="width:${W}px; height:${totalH}px;">
+        <svg class="bk-lines" width="${W}" height="${totalH}">${paths}</svg>${headers}${boxes}${campeaoHtml}</div></div>`;
+    }
+
+    function embaralhar(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function faseDaRodada(dist) {
+      return dist === 0 ? 'Final' : dist === 1 ? 'Semifinal'
+        : dist === 2 ? 'Quartas de final' : dist === 3 ? 'Oitavas de final' : 'Classificatória';
+    }
+
+    async function gerarMataMata() {
+      if (!state.campeonatoId) return toast('Selecione um campeonato primeiro!', 'error');
+      if (state.equipes.length < 2) return toast('Cadastre pelo menos 2 equipes antes de gerar o mata-mata!', 'error');
+
+      const sortear = $('genOrdem').value === 'sorteio';
+      const turno = $('genTurno').value;
+      const local = $('genLocal').value.trim();
+
+      const teams = sortear ? embaralhar(state.equipes) : [...state.equipes];
+      const n = teams.length;
+      let size = 1; while (size < n) size *= 2;
+      const byes = size - n;
+      const nR1 = n - size / 2;
+      const byeTeams = teams.slice(0, byes);
+      const r1Teams = teams.slice(byes);
+
+      const plan = [];
+      const refs = [];
+      for (let i = 0; i < nR1; i++) {
+        const key = `1-${i}`;
+        plan.push({ key, round: 1, casa: { team: r1Teams[2 * i].id }, fora: { team: r1Teams[2 * i + 1].id } });
+        refs.push({ ref: key });
+      }
+
+      const bs = byeTeams.map(t => ({ team: t.id }));
+      let nodes = [];
+      while (refs.length || bs.length) {
+        if (refs.length) nodes.push(refs.shift());
+        if (bs.length) nodes.push(bs.shift());
+      }
+
+      let round = 2;
+      while (nodes.length > 1) {
+        const next = [];
+        for (let i = 0; i < nodes.length; i += 2) {
+          const key = `${round}-${i / 2}`;
+          plan.push({ key, round, casa: nodes[i], fora: nodes[i + 1] });
+          next.push({ ref: key });
+        }
+        nodes = next;
+        round++;
+      }
+
+      const maxRound = round - 1;
+      plan.forEach(m => { m.fase = faseDaRodada(maxRound - m.round); });
+
+      const inicio = proximaOrdem();
+      const btn = $('btnGerarChave');
+      btn.disabled = true; btn.textContent = '⏳ Gerando...';
+      const ids = {};
+
+      try {
+        for (let i = 0; i < plan.length; i++) {
+          const m = plan[i];
+          const lado = (s) => s.team ? { id: s.team, origem: null } : { id: null, origem: 'venc:' + ids[s.ref] };
+          const c = lado(m.casa), f = lado(m.fora);
+          const { data, error } = await supabaseClient.from('partidas').insert([{
+            campeonato_id: state.campeonatoId,
+            escola: 'Copão Mocajuba',
+            modalidade: 'Futsal',
+            categoria: 'Masculino',
+            ordem_jogo: inicio + i,
+            turno,
+            equipe_casa_id: c.id,
+            equipe_fora_id: f.id,
+            origem_casa: c.origem,
+            origem_fora: f.origem,
+            data_hora: null,
+            local,
+            fase: m.fase,
+            gols_casa: 0,
+            gols_fora: 0,
+            status: 'agendada'
+          }]).select();
+          if (error) throw new Error(error.message);
+          ids[m.key] = data[0].id;
+        }
+        toast(`Chaveamento gerado com sucesso: ${plan.length} jogos criados!`);
+      } catch (err) {
+        toast('Erro ao gerar chaveamento: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = '⚡ Gerar Mata-Mata';
+        await loadCampData();
+      }
+    }
+
+    async function apagarMataMata() {
+      if (!state.campeonatoId) return;
+      const cleanRef = (o) => String(o).replace(/^(venc|perd):/, '');
+      const ids = new Set();
+      state.partidas.forEach(p => {
+        if (p.origem_casa || p.origem_fora || /oitavas|quartas|semifinal|final|terceiro/i.test(p.fase || '')) {
+          ids.add(String(p.id));
+          [p.origem_casa, p.origem_fora].filter(Boolean).forEach(o => ids.add(cleanRef(o)));
+        }
+      });
+      const alvo = state.partidas.filter(p => ids.has(String(p.id)));
+      if (!alvo.length) return toast('Não há jogos de mata-mata para apagar.', 'error');
+      if (!confirm(`Apagar ${alvo.length} jogo(s) do chaveamento mata-mata? As equipes e jogos da fase de grupos NÃO serão apagados.`)) return;
+
+      const { error } = await supabaseClient.from('partidas').delete().in('id', alvo.map(p => p.id));
+      if (error) return toast('Erro ao apagar: ' + error.message, 'error');
+      toast('Chave mata-mata apagada!');
+      loadCampData();
+    }
+
+    // SIMULAÇÃO DE CENÁRIOS
+    const cenario = { ativo: false, partidas: [] };
+
+    function alternarCenario() {
+      if (!cenario.ativo) {
+        cenario.partidas = JSON.parse(JSON.stringify(state.partidas));
+        cenario.ativo = true;
+      } else {
+        cenario.ativo = false;
+        cenario.partidas = [];
+      }
+      atualizarBarraCenario();
+      renderChave();
+    }
+
+    function atualizarBarraCenario() {
+      const bar = $('cenarioBar'), btn = $('btnCenario');
+      if (cenario.ativo) {
+        bar.style.display = 'block';
+        bar.innerHTML = '🎲 <strong>Modo Simulação Ativo</strong>: clique em um jogo e escolha quem vence para testar a chave. <strong>Nada é salvo</strong>. <button type="button" class="btn btn-ghost btn-sm" style="margin-left:8px;" onclick="reiniciarCenario()">↺ Zerar</button>';
+        btn.textContent = '✖ Sair da Simulação';
+      } else {
+        bar.style.display = 'none';
+        bar.innerHTML = '';
+        btn.textContent = '🎲 Simular Cenário';
+      }
+    }
+
+    function reiniciarCenario() {
+      cenario.partidas = JSON.parse(JSON.stringify(state.partidas));
+      renderChave();
+    }
+
+    function abrirCenario(id) {
+      const p = cenario.partidas.find(x => x.id == id);
+      if (!p) return;
+      if (!p.equipe_casa_id || !p.equipe_fora_id) {
+        return toast('Este jogo depende dos anteriores. Simule os jogos anteriores primeiro!', 'error');
+      }
+      const eqMap = Object.fromEntries(state.equipes.map(e => [e.id, e]));
+      $('cenId').value = p.id;
+      $('cenCasa').textContent = '🏆 ' + (eqMap[p.equipe_casa_id]?.nome || 'Mandante');
+      $('cenFora').textContent = '🏆 ' + (eqMap[p.equipe_fora_id]?.nome || 'Visitante');
+      openModal('modalCenario');
+    }
+
+    function escolherVencedorCenario(lado) {
+      const p = cenario.partidas.find(x => x.id == $('cenId').value);
+      if (!p) return;
+      if (lado === 'casa') { p.gols_casa = 1; p.gols_fora = 0; p.status = 'finalizada'; }
+      else if (lado === 'fora') { p.gols_casa = 0; p.gols_fora = 1; p.status = 'finalizada'; }
+      else { p.gols_casa = 0; p.gols_fora = 0; p.status = 'agendada'; }
+      propagarCenario();
+      closeModal('modalCenario');
+      renderChave();
+    }
+
+    function propagarCenario() {
+      const ps = cenario.partidas;
+      for (let it = 0; it < ps.length + 2; it++) {
+        let mudou = false;
+        for (const p of ps) {
+          for (const [lado, campo] of [['casa', 'equipe_casa_id'], ['fora', 'equipe_fora_id']]) {
+            const og = p['origem_' + lado];
+            if (!og) continue;
+            const isPerd = og.startsWith('perd:');
+            const srcId = og.replace(/^(venc|perd):/, '');
+            const src = ps.find(x => String(x.id) === srcId);
+            if (!src) continue;
+            let alvo = null;
+            if (src.status === 'finalizada') {
+              if ((src.gols_casa ?? 0) > (src.gols_fora ?? 0)) alvo = isPerd ? src.equipe_fora_id : src.equipe_casa_id;
+              else if ((src.gols_fora ?? 0) > (src.gols_casa ?? 0)) alvo = isPerd ? src.equipe_casa_id : src.equipe_fora_id;
+            }
+            if ((p[campo] || null) !== (alvo || null)) {
+              p[campo] = alvo;
+              if (p.status !== 'agendada') { p.status = 'agendada'; p.gols_casa = 0; p.gols_fora = 0; }
+              mudou = true;
+            }
+          }
+        }
+        if (!mudou) break;
+      }
+    }
+
+    // IMPRESSÕES PDF (BOLETIM E CHAVEAMENTO)
+    function gerarBoletimPDF() {
+      const lista = ordenarPartidas(state.partidas);
+      if (!lista.length) return toast('Nenhuma partida para gerar o boletim.', 'error');
+      const eqMap = Object.fromEntries(state.equipes.map(e => [e.id, e]));
+      const emitido = new Date().toLocaleString('pt-BR', { timeZone: TZ });
+
+      const linhas = lista.map(p => {
+        const d = toBelemDate(p.data_hora);
+        const c = ladoNome(p, 'casa', eqMap);
+        const f = ladoNome(p, 'fora', eqMap);
+        const placar = p.status === 'finalizada' ? ` <b>${p.gols_casa ?? 0} x ${p.gols_fora ?? 0}</b> ` : ' x ';
+        return `<tr>
+          <td><b>${p.ordem_jogo ? p.ordem_jogo + 'º' : '—'}</b></td>
+          <td>${esc(p.turno || '—')}</td>
+          <td>${d ? esc(fmtDiaCompleto(d)) : 'A definir'}</td>
+          <td>${d ? esc(fmtHora(d)) : '—'}</td>
+          <td style="text-align:left;">${esc(c)}${placar}${esc(f)}<br><small style="color:#555;">${esc(p.fase || 'Classificatória')}${p.chave ? ' • ' + esc(p.chave) : ''}</small></td>
+          <td>${esc(p.local || '—')}</td>
+        </tr>`;
+      }).join('');
+
+      const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Boletim Oficial - 8º Copão</title>
+      <style>
+        body { font-family: Arial, sans-serif; color: #111; padding: 18px; }
+        .head { text-align: center; border-bottom: 3px double #064e3b; padding-bottom: 10px; margin-bottom: 14px; }
+        .head h1 { font-size: 18px; margin: 0; color: #064e3b; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        th, td { border: 1px solid #333; padding: 6px; text-align: center; }
+        th { background: #d1fae5; }
+      </style></head><body>
+      <div class="head">
+        <h1>8º COPÃO NOSSA SENHORA DA CONCEIÇÃO — BOLETIM OFICIAL</h1>
+        <p>Futsal Masculino Adulto • 18, 19 e 20 de Dezembro de 2026 • Mocajuba - PA</p>
+      </div>
+      <table><thead><tr><th>Jogo</th><th>Turno</th><th>Dia</th><th>Hora</th><th>Confronto</th><th>Local</th></tr></thead><tbody>${linhas}</tbody></table>
+      <p style="margin-top:16px; font-size:10px; text-align:center; color:#555;">Emitido em ${esc(emitido)} • Sistema por Gustavo Nunes</p>
+      <script>window.onload = () => setTimeout(() => window.print(), 400);<\/script></body></html>`;
+
+      const w = window.open('', '_blank');
+      if (!w) return toast('Permita pop-ups para gerar o PDF.', 'error');
+      w.document.write(html);
+      w.document.close();
+    }
+
+    function imprimirChave() {
+      const wrap = $('chaveWrap');
+      if (!wrap || !wrap.querySelector('.bk-canvas')) return toast('Gere o chaveamento primeiro.', 'error');
+      const css = [...document.querySelectorAll('style')].map(st => st.textContent).join('
+');
+      const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Chaveamento - 8º Copão</title>
+      <style>${css}
+        @page { size: A4 landscape; margin: 8mm; }
+        body { background: #040d09 !important; color: #fff !important; padding: 12px !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      </style></head><body>
+      <h2 style="text-align:center; color:#fde68a; margin-bottom:10px;">8º COPÃO NOSSA SENHORA DA CONCEIÇÃO — CHAVEAMENTO OFICIAL</h2>
+      ${wrap.innerHTML}
+      <script>window.onload = () => setTimeout(() => window.print(), 400);<\/script></body></html>`;
+      const w = window.open('', '_blank');
+      if (!w) return toast('Permita pop-ups para imprimir.', 'error');
+      w.document.write(html);
+      w.document.close();
+    }
+
+    // CLASSIFICAÇÃO FUTSAL
+    function renderClassificacao() {
+      const grpFiltro = $('classGrupo').value;
+      const grpMap = Object.fromEntries(state.grupos.map(g => [String(g.id), g.nome]));
+      const eqGrupoMap = {};
+      state.grupoEquipes.forEach(ge => {
+        eqGrupoMap[String(ge.equipe_id)] = { id: String(ge.grupo_id), nome: grpMap[String(ge.grupo_id)] || '' };
+      });
+
+      let eqs = [...state.equipes];
+      if (grpFiltro !== 'TODOS') {
+        eqs = eqs.filter(e => eqGrupoMap[String(e.id)]?.id === String(grpFiltro));
+      }
+
+      const tabela = eqs.map(e => ({
+        ...e,
+        grupoNome: eqGrupoMap[String(e.id)]?.nome || 'Único',
+        pts: 0, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0, sg: 0
+      }));
+
+      const map = Object.fromEntries(tabela.map(t => [String(t.id), t]));
+      state.partidas
+        .filter(p => p.status === 'finalizada')
+        .filter(p => !p.fase || /classificat|grupo/i.test(p.fase))
+        .forEach(p => {
+          const c = map[String(p.equipe_casa_id)];
+          const f = map[String(p.equipe_fora_id)];
+          if (!c || !f) return;
+          const gc = p.gols_casa ?? 0;
+          const gf = p.gols_fora ?? 0;
+          c.j++; f.j++;
+          c.gp += gc; c.gc += gf;
+          f.gp += gf; f.gc += gc;
+          if (gc > gf) { c.v++; c.pts += 3; f.d++; }
+          else if (gf > gc) { f.v++; f.pts += 3; c.d++; }
+          else { c.e++; f.e++; c.pts += 1; f.pts += 1; }
+        });
+
+      tabela.forEach(t => t.sg = t.gp - t.gc);
+      tabela.sort((a, b) => b.pts - a.pts || b.v - a.v || b.sg - a.sg || b.gp - a.gp || a.gc - b.gc);
+
+      $('tbClassificacao').innerHTML = tabela.map((t, idx) => `
+        <tr>
+          <td><strong>${idx + 1}º</strong></td>
+          <td>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <img src="${t.escudo_url || DEFAULT_IMG}" class="avatar-sm" onerror="this.src='${DEFAULT_IMG}'">
+              <strong>${esc(t.nome)}</strong>
+            </div>
+          </td>
+          <td><span class="badge b-green">${esc(t.grupoNome)}</span></td>
+          <td><strong style="font-size:1.05rem; color:var(--gold);">${t.pts}</strong></td>
+          <td>${t.j}</td>
+          <td>${t.v}</td>
+          <td>${t.e}</td>
+          <td>${t.d}</td>
+          <td>${t.gp}</td>
+          <td>${t.gc}</td>
+          <td>${t.sg}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="11">Nenhuma equipe cadastrada ainda.</td></tr>';
+    }
+
+    // NOTÍCIAS & PREMIAÇÕES
+    $('formNoticia').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.campeonatoId) return;
+      const editId = $('notEditId').value;
+      const payload = {
+        campeonato_id: state.campeonatoId,
+        titulo: $('notTitulo').value.trim(),
+        conteudo: $('notConteudo').value.trim(),
+        imagem_url: $('notImgUrl').value || null
+      };
+      const pdf = $('notPdfUrl').value || null;
+      const exN = editId ? state.noticias.find(x => x.id == editId) : null;
+      if (pdf || (exN && 'pdf_url' in exN)) payload.pdf_url = pdf;
+      const res = editId
+        ? await supabaseClient.from('noticias').update(payload).eq('id', editId)
+        : await supabaseClient.from('noticias').insert([payload]);
+      if (res.error) return toast('Erro: ' + res.error.message, 'error');
+      toast(editId ? 'Notícia atualizada!' : 'Notícia publicada!');
+      resetFormNoticia();
+      loadCampData();
+    });
+
+    function editarNoticia(id) {
+      const n = state.noticias.find(x => x.id == id);
+      if (!n) return;
+      $('notEditId').value = n.id;
+      $('notTitulo').value = n.titulo || '';
+      $('notConteudo').value = n.conteudo || '';
+      $('notImgUrl').value = n.imagem_url || '';
+      $('prevNotImg').src = n.imagem_url || DEFAULT_IMG;
+      $('notPdfUrl').value = n.pdf_url || '';
+      $('notPdfInfo').textContent = n.pdf_url ? '✅ PDF já anexado' : 'Nenhum PDF anexado';
+      setEditMode('btnSalvarNot', 'btnCancelNot', true, '💾 Atualizar Notícia', 'Publicar no Site');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetFormNoticia() {
+      $('formNoticia').reset();
+      $('notEditId').value = '';
+      $('notImgUrl').value = '';
+      $('prevNotImg').src = DEFAULT_IMG;
+      removerPdfNoticia();
+      setEditMode('btnSalvarNot', 'btnCancelNot', false, '', 'Publicar no Site');
+    }
+
+    function renderNoticias() {
+      $('listaNoticias').innerHTML = state.noticias.map(n => `
+        <div class="card">
+          ${n.imagem_url ? `<img src="${n.imagem_url}" class="img-contain" style="width:100%; height:180px; border-radius:12px; margin-bottom:10px;">` : ''}
+          <h4>${esc(n.titulo)}</h4>
+          <p style="color:var(--muted); font-size:0.86rem; margin:8px 0;">${esc(n.conteudo)}</p>
+          ${n.pdf_url ? `<a href="${esc(n.pdf_url)}" target="_blank" rel="noopener" class="btn btn-gold btn-sm" style="text-decoration:none; margin-bottom:8px;">📄 Ver PDF</a>` : ''}
+          <div class="acoes-cell">
+            <button class="btn btn-ghost btn-sm" onclick="editarNoticia('${n.id}')">✏️ Editar</button>
+            <button class="btn btn-danger btn-sm" onclick="deletarItem('noticias', '${n.id}')">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    $('formPremiacao').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.campeonatoId) return toast('Selecione um campeonato primeiro.', 'error');
+      const titulo = $('premTitulo').value.trim();
+      const eqVal = $('premEquipe').value;
+      const editId = $('premEditId').value;
+      const payload = {
+        campeonato_id: state.campeonatoId,
+        titulo,
+        equipe_id: eqVal ? (isNaN(Number(eqVal)) ? eqVal : Number(eqVal)) : null,
+        descricao: $('premDescricao').value.trim() || null
+      };
+      const res = editId
+        ? await supabaseClient.from('premiacoes').update(payload).eq('id', editId)
+        : await supabaseClient.from('premiacoes').insert([payload]);
+      if (res.error) return toast('Erro ao salvar premiação: ' + res.error.message, 'error');
+      toast(editId ? 'Premiação atualizada!' : 'Premiação salva!');
+      resetFormPremiacao();
+      loadCampData();
+    });
+
+    function editarPremiacao(id) {
+      const pr = state.premiacoes.find(x => x.id == id);
+      if (!pr) return;
+      $('premEditId').value = pr.id;
+      $('premTitulo').value = pr.titulo || '';
+      $('premEquipe').value = pr.equipe_id || '';
+      $('premDescricao').value = pr.descricao || '';
+      setEditMode('btnSalvarPrem', 'btnCancelPrem', true, '💾 Atualizar Premiação', '🏆 Salvar Premiação');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetFormPremiacao() {
+      $('formPremiacao').reset();
+      $('premEditId').value = '';
+      setEditMode('btnSalvarPrem', 'btnCancelPrem', false, '', '🏆 Salvar Premiação');
+    }
+
+    function renderPremiacoes() {
+      const eqMap = Object.fromEntries(state.equipes.map(e => [e.id, e]));
+      $('listaPremiacoes').innerHTML = state.premiacoes.map(pr => `
+        <div class="card">
+          <div style="color:var(--gold); font-weight:800;">🏆 ${esc(pr.titulo)}</div>
+          <div style="margin:6px 0;">${pr.equipe_id && eqMap[pr.equipe_id] ? esc(eqMap[pr.equipe_id].nome) : ''} ${pr.descricao ? '• ' + esc(pr.descricao) : ''}</div>
+          <div class="acoes-cell">
+            <button class="btn btn-ghost btn-sm" onclick="editarPremiacao('${pr.id}')">✏️ Editar</button>
+            <button class="btn btn-danger btn-sm" onclick="deletarItem('premiacoes', '${pr.id}')">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function deletarItem(tabela, id, reloadAll = false) {
+      if (!confirm('Deseja realmente excluir este registro?')) return;
+      const { error } = await supabaseClient.from(tabela).delete().eq('id', id);
+      if (error) return toast('Erro ao excluir: ' + error.message, 'error');
+      toast('Excluído com sucesso!');
+      reloadAll ? loadAllData() : loadCampData();
+    }
+
+    // IMPORTADOR EM LOTE
+    async function executarImportacao() {
+      if (!state.campeonatoId) return toast('Selecione um campeonato no topo primeiro!', 'error');
+      const raw = $('impTexto').value.trim();
+      if (!raw) return toast('Cole a lista de equipes primeiro!', 'error');
+
+      const btn = $('btnExecutarImport');
+      btn.disabled = true;
+      btn.textContent = '⏳ Cadastrando...';
+
+      try {
+        const linhas = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        let totalEq = 0, totalJog = 0;
+
+        for (const linha of linhas) {
+          const partes = linha.includes('|') ? linha.split('|') : linha.split(';');
+          const nomeTime = partes[0].trim();
+          if (!nomeTime) continue;
+          const listaJogs = partes[1] ? partes[1].split(',').map(j => j.trim()).filter(Boolean) : [];
+
+          const { data: eqIns, error: errEq } = await supabaseClient.from('equipes').insert([{
+            campeonato_id: state.campeonatoId,
+            escola: 'Copão Mocajuba',
+            nome: nomeTime,
+            sigla: nomeTime.replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase(),
+            modalidade: 'Futsal',
+            categoria: 'Masculino'
+          }]).select();
+
+          if (!errEq && eqIns && eqIns[0]) {
+            totalEq++;
+            const eqId = eqIns[0].id;
+            if (listaJogs.length) {
+              const jogRows = listaJogs.map((j, idx) => ({
+                campeonato_id: state.campeonatoId,
+                equipe_id: eqId,
+                nome: j,
+                numero: idx + 1
+              }));
+              const { error: errJog } = await supabaseClient.from('jogadores').insert(jogRows);
+              if (!errJog) totalJog += jogRows.length;
+            }
+          }
+        }
+
+        toast(`Concluído: ${totalEq} equipes e ${totalJog} atletas cadastrados!`);
+        $('impTexto').value = '';
+        await loadCampData();
+      } catch (err) {
+        toast('Erro ao importar: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🚀 Cadastrar Lista Agora';
+      }
+    }
+
+    async function limparDadosCampeonatoAtual() {
+      if (!state.campeonatoId) return;
+      if (!confirm('ATENÇÃO: Isso vai apagar TODAS as equipes, atletas e partidas deste torneio selecionado. Continuar?')) return;
+      await supabaseClient.from('partidas').delete().eq('campeonato_id', state.campeonatoId);
+      await supabaseClient.from('jogadores').delete().eq('campeonato_id', state.campeonatoId);
+      await supabaseClient.from('equipes').delete().eq('campeonato_id', state.campeonatoId);
+      toast('Dados do torneio limpos!');
+      loadCampData();
+    }
+
+    $('prevEqEscudo').src = DEFAULT_IMG;
+    $('prevJogFoto').src = DEFAULT_IMG;
+    $('prevNotImg').src = DEFAULT_IMG;
+    popularLocais();
+    initAuth();
+  </script>
+</body>
+</html>
