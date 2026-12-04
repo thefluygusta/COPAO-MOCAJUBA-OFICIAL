@@ -543,6 +543,7 @@
         <button class="nav-btn" data-tab="classificacao">📈 Classificação Futsal</button>
         <button class="nav-btn" data-tab="noticias">📰 Notícias & Regulamento</button>
         <button class="nav-btn" data-tab="premiacoes">🥇 Premiações (R$ 70 mil)</button>
+        <button class="nav-btn" data-tab="patrocinadores">🤝 Patrocinadores</button>
         <button class="nav-btn" data-tab="importar" style="border-color:rgba(251,191,36,0.35); color:#fde68a;">📥 Importar Equipes em Lote</button>
       </nav>
 
@@ -1091,7 +1092,54 @@
         </div>
         <div id="listaPremiacoes" class="form-grid"></div>
       </section>
+      <!-- TAB: PATROCINADORES -->
+      <section id="tab-patrocinadores" class="tab-pane">
+        <div class="card">
+          <h3 style="margin-bottom:14px;">🤝 Cadastrar Patrocinador do Copão</h3>
+          <form id="formPatrocinador">
+            <input type="hidden" id="patEditId" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Nome do Patrocinador / Empresa *</label>
+                <input type="text" id="patNome" required placeholder="Ex: Supermercado Central" />
+              </div>
+              <div class="form-group">
+                <label>Ordem de Exibição</label>
+                <input type="number" id="patOrdem" value="1" min="1" placeholder="1" />
+              </div>
+              <div class="form-group">
+                <label>Logo do Patrocinador (Galeria)</label>
+                <div class="upload-box">
+                  <img id="prevPatLogo" src="" class="upload-preview" />
+                  <div style="flex:1;">
+                    <input type="file" id="filePatLogo" accept="image/*" onchange="uploadFotoGaleria(this, 'patLogoUrl', 'prevPatLogo')" />
+                    <input type="hidden" id="patLogoUrl" />
+                  </div>
+                </div>
+              </div>
+            </div>
 
+            <div style="display:flex; gap:10px; margin-top:8px;">
+              <button type="submit" id="btnSalvarPat" class="btn btn-primary">💾 Salvar Patrocinador</button>
+              <button type="button" id="btnCancelPat" class="btn btn-ghost" onclick="resetFormPatrocinador()">Limpar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Logo</th>
+                <th>Patrocinador</th>
+                <th>Ordem</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbPatrocinadores"></tbody>
+          </table>
+        </div>
+      </section>
       <!-- TAB 11: IMPORTADOR EM LOTE -->
       <section id="tab-importar" class="tab-pane">
         <div class="card" style="border-color:rgba(251,191,36,0.4);">
@@ -1373,6 +1421,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       state.partidas = partR.data || [];
       state.noticias = notR.data || [];
       state.premiacoes = premR.data || [];
+      await loadPatrocinadores();
 
       renderAll();
     }
@@ -1723,7 +1772,77 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
         `;
       }).join('') || '<tr><td colspan="6">Nenhum atleta cadastrado.</td></tr>';
     }
+    // PATROCINADORES CRUD
+    state.patrocinadores = [];
 
+    async function loadPatrocinadores() {
+      if (!state.campeonatoId) return;
+      const { data, error } = await supabaseClient
+        .from('patrocinadores')
+        .select('*')
+        .eq('campeonato_id', state.campeonatoId)
+        .order('ordem', { ascending: true })
+        .order('id', { ascending: true });
+      if (!error) {
+        state.patrocinadores = data || [];
+        renderPatrocinadoresTable();
+      }
+    }
+
+    $('formPatrocinador').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.campeonatoId) return toast('Selecione um campeonato!', 'error');
+      const editId = $('patEditId').value;
+      const payload = {
+        campeonato_id: state.campeonatoId,
+        nome: $('patNome').value.trim(),
+        ordem: $('patOrdem').value ? parseInt($('patOrdem').value) : 1,
+        logo_url: $('patLogoUrl').value || null
+      };
+      const res = editId
+        ? await supabaseClient.from('patrocinadores').update(payload).eq('id', editId)
+        : await supabaseClient.from('patrocinadores').insert([payload]);
+      if (res.error) return toast('Erro: ' + res.error.message, 'error');
+      toast(editId ? 'Patrocinador atualizado!' : 'Patrocinador cadastrado!');
+      resetFormPatrocinador();
+      loadPatrocinadores();
+    });
+
+    function editarPatrocinador(id) {
+      const p = state.patrocinadores.find(x => x.id == id);
+      if (!p) return;
+      $('patEditId').value = p.id;
+      $('patNome').value = p.nome || '';
+      $('patOrdem').value = p.ordem ?? 1;
+      $('patLogoUrl').value = p.logo_url || '';
+      $('prevPatLogo').src = p.logo_url || DEFAULT_IMG;
+      setEditMode('btnSalvarPat', 'btnCancelPat', true, '💾 Atualizar Patrocinador', '💾 Salvar Patrocinador');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetFormPatrocinador() {
+      $('formPatrocinador').reset();
+      $('patEditId').value = '';
+      $('patLogoUrl').value = '';
+      $('prevPatLogo').src = DEFAULT_IMG;
+      setEditMode('btnSalvarPat', 'btnCancelPat', false, '', '💾 Salvar Patrocinador');
+    }
+
+    function renderPatrocinadoresTable() {
+      $('tbPatrocinadores').innerHTML = state.patrocinadores.map(p => `
+        <tr>
+          <td><img src="${p.logo_url || DEFAULT_IMG}" class="avatar-sm" style="object-fit:contain; background:#fff;" onerror="this.src='${DEFAULT_IMG}'"></td>
+          <td><strong>${esc(p.nome)}</strong></td>
+          <td><span class="badge b-gold">${p.ordem || 1}º</span></td>
+          <td>
+            <div class="acoes-cell">
+              <button class="btn btn-ghost btn-sm" onclick="editarPatrocinador('${p.id}')">✏️ Editar</button>
+              <button class="btn btn-danger btn-sm" onclick="deletarItem('patrocinadores', '${p.id}')">🗑️ Excluir</button>
+            </div>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="4">Nenhum patrocinador cadastrado ainda.</td></tr>';
+    }
     // GRUPOS
     $('formGrupo').addEventListener('submit', async (e) => {
       e.preventDefault();
