@@ -551,7 +551,14 @@
       </div>
     </section>
   </main>
-
+<!-- SEÇÃO PATROCINADORES -->
+  <section id="secPatrocinadores" class="container" style="display:none; margin-top:34px; margin-bottom:24px;">
+    <div style="text-align:center; margin-bottom:16px;">
+      <span style="font-size:0.78rem; text-transform:uppercase; letter-spacing:2px; color:#fbbf24; font-weight:700;">Apoio Oficial</span>
+      <h2 style="font-size:1.35rem; margin-top:4px;">🤝 Patrocinadores do Copão</h2>
+    </div>
+    <div id="gridPatrocinadores" style="display:flex; flex-wrap:wrap; justify-content:center; gap:16px; align-items:center;"></div>
+  </section>
   <footer>
     <div class="container">
 <div style="font-size:2rem; margin-bottom:6px;"><img src="1001455339.jpeg" alt="Logo Copão" style="width:44px; height:44px; object-fit:cover; border-radius:10px; vertical-align:middle;" /> 🏆</div>
@@ -579,7 +586,8 @@
       grupoEquipes: [],
       partidas: [],
       noticias: [],
-      premiacoes: []
+      premiacoes: [],
+    patrocinadores: []
     };
 
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -669,10 +677,32 @@
       pubState.partidas = partR.data || [];
       pubState.noticias = notR.data || [];
       pubState.premiacoes = premR.data || [];
-
+      const { data: patData } = await db
+      .from('patrocinadores')
+      .select('*')
+      .eq('campeonato_id', cid)
+      .order('ordem', { ascending: true })
+      .order('id', { ascending: true });
+    pubState.patrocinadores = patData || [];
+    renderPatrocinadoresPublico();
       renderPublico();
     }
-
+  function renderPatrocinadoresPublico() {
+      const sec = document.getElementById('secPatrocinadores');
+      const grid = document.getElementById('gridPatrocinadores');
+      if (!sec || !grid) return;
+      if (!pubState.patrocinadores.length) {
+        sec.style.display = 'none';
+        return;
+      }
+      sec.style.display = 'block';
+      grid.innerHTML = pubState.patrocinadores.map(p => `
+        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:12px 18px; display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:130px; max-width:170px; text-align:center;">
+          ${p.logo_url ? `<img src="${p.logo_url}" alt="${esc(p.nome)}" style="width:96px; height:64px; object-fit:contain; background:#fff; border-radius:8px; padding:6px; margin-bottom:8px;">` : ''}
+          <span style="font-size:0.85rem; font-weight:700; color:#f8fafc;">${esc(p.nome)}</span>
+        </div>
+      `).join('');
+    }
     function origemLabel(og) {
       if (!og) return '';
       const s = String(og);
