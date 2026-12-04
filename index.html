@@ -472,14 +472,15 @@
       </div>
     </div>
 
-    <!-- ABAS PRINCIPAIS DO PÚBLICO -->
-    <div class="main-tabs">
-      <button class="tab-btn active" onclick="openPane('classificacao', this)">📈 Classificação</button>
-      <button class="tab-btn" onclick="openPane('jogos', this)">⚽ Jogos & Placares</button>
-      <button class="tab-btn" onclick="openPane('chave', this)">🏆 Chaveamento (Mata-Mata)</button>
-      <button class="tab-btn" onclick="openPane('equipes', this)">🛡️ Equipes & Elencos</button>
-      <button class="tab-btn" onclick="openPane('noticias', this)">📰 Notícias & Premiações</button>
-    </div>
+   <!-- ABAS PRINCIPAIS DO PÚBLICO -->
+  <div class="main-tabs">
+    <button class="tab-btn active" onclick="openPane('classificacao', this)">📈 Classificação</button>
+    <button class="tab-btn" onclick="openPane('jogos', this)">⚽ Jogos & Placares</button>
+    <button class="tab-btn" onclick="openPane('chave', this)">🏆 Chaveamento (Mata-Mata)</button>
+    <button class="tab-btn" onclick="openPane('equipes', this)">🛡️ Equipes & Elencos</button>
+    <button class="tab-btn" onclick="openPane('noticias', this)">📰 Notícias & Premiações</button>
+    <button class="tab-btn" onclick="openPane('patrocinadores', this)">🤝 Patrocinadores</button>
+  </div>
 
     <!-- PANE 1: CLASSIFICAÇÃO -->
     <section id="pane-classificacao" class="pane active">
@@ -565,16 +566,20 @@
         <div class="section-title">📰 Últimas Notícias & Regulamento</div>
         <div id="pubNotGrid" class="grid-cards"></div>
       </div>
+</section>
+
+    <!-- PANE 6: PATROCINADORES -->
+    <section id="pane-patrocinadores" class="pane">
+      <div class="card">
+        <div style="text-align:center; margin-bottom:22px;">
+          <span style="font-size:0.78rem; text-transform:uppercase; letter-spacing:2px; color:#fbbf24; font-weight:700;">Apoio Oficial</span>
+          <h2 style="font-size:1.45rem; margin-top:4px;">🤝 Patrocinadores do Copão</h2>
+        </div>
+        <div id="gridPatrocinadores"></div>
+      </div>
     </section>
   </main>
-<!-- SEÇÃO PATROCINADORES -->
-  <section id="secPatrocinadores" class="container" style="display:none; margin-top:34px; margin-bottom:24px;">
-    <div style="text-align:center; margin-bottom:16px;">
-      <span style="font-size:0.78rem; text-transform:uppercase; letter-spacing:2px; color:#fbbf24; font-weight:700;">Apoio Oficial</span>
-      <h2 style="font-size:1.35rem; margin-top:4px;">🤝 Patrocinadores do Copão</h2>
-    </div>
-    <div id="gridPatrocinadores" style="display:flex; flex-wrap:wrap; justify-content:center; gap:16px; align-items:center;"></div>
-  </section>
+
   <footer>
     <div class="container">
 <div style="font-size:2rem; margin-bottom:6px;"><img src="1001455339.jpeg" alt="Logo Copão" style="width:44px; height:44px; object-fit:cover; border-radius:10px; vertical-align:middle;" /> 🏆</div>
@@ -703,21 +708,48 @@
     renderPatrocinadoresPublico();
       renderPublico();
     }
-  function renderPatrocinadoresPublico() {
-      const sec = document.getElementById('secPatrocinadores');
+function renderPatrocinadoresPublico() {
       const grid = document.getElementById('gridPatrocinadores');
-      if (!sec || !grid) return;
-      if (!pubState.patrocinadores.length) {
-        sec.style.display = 'none';
+      if (!grid) return;
+
+      if (!pubState.patrocinadores || !pubState.patrocinadores.length) {
+        grid.innerHTML = '<p style="text-align:center; color:var(--muted); padding:20px;">Nenhum patrocinador cadastrado ainda.</p>';
         return;
       }
-      sec.style.display = 'block';
-      grid.innerHTML = pubState.patrocinadores.map(p => `
-        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:12px 18px; display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:130px; max-width:170px; text-align:center;">
-          ${p.logo_url ? `<img src="${p.logo_url}" alt="${esc(p.nome)}" style="width:96px; height:64px; object-fit:contain; background:#fff; border-radius:8px; padding:6px; margin-bottom:8px;">` : ''}
-          <span style="font-size:0.85rem; font-weight:700; color:#f8fafc;">${esc(p.nome)}</span>
-        </div>
-      `).join('');
+
+      // Ordem 1 = Logo Grande (Destaque) | Ordem 2 ou maior = Logo Pequena (Normal)
+      const grandes = pubState.patrocinadores.filter(p => Number(p.ordem) === 1);
+      const pequenos = pubState.patrocinadores.filter(p => Number(p.ordem) !== 1);
+
+      let html = '';
+
+      if (grandes.length) {
+        html += `
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:22px; margin-bottom:${pequenos.length ? '32px' : '0'};">
+            ${grandes.map(p => `
+              <div style="background:linear-gradient(145deg, rgba(251,191,36,0.12), rgba(16,185,129,0.08)); border:1.5px solid rgba(251,191,36,0.45); border-radius:16px; padding:22px 28px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; min-width:240px; max-width:340px; flex:1 1 260px; box-shadow:0 8px 24px rgba(0,0,0,0.25);">
+                ${p.logo_url ? `<img src="${p.logo_url}" alt="${esc(p.nome)}" style="width:100%; max-width:220px; height:125px; object-fit:contain; border-radius:10px; background:#fff; padding:8px;" />` : ''}
+                <span style="font-size:1.05rem; font-weight:800; color:#fde68a; text-align:center;">${esc(p.nome)}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      if (pequenos.length) {
+        html += `
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:14px; align-items:stretch;">
+            ${pequenos.map(p => `
+              <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:14px 18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-width:140px; max-width:180px;">
+                ${p.logo_url ? `<img src="${p.logo_url}" alt="${esc(p.nome)}" style="width:105px; height:68px; object-fit:contain; border-radius:8px; background:#fff; padding:5px;" />` : ''}
+                <span style="font-size:0.84rem; font-weight:700; color:#f8fafc; text-align:center;">${esc(p.nome)}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      grid.innerHTML = html;
     }
     function origemLabel(og) {
       if (!og) return '';
