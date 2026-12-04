@@ -425,24 +425,39 @@
 </head>
 <body>
 
-  <header>
-    <div class="container hero-bar">
-      <div class="brand-box">
-      <div class="crest-badge"><img src="1001455339.jpeg" alt="Logo Copão" style="width:100%; height:100%; object-fit:cover; border-radius:inherit;" /></div>
+<header style="width: 100%; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 20px; margin-bottom: 20px;">
+    <div class="container hero-bar" style="display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; width: 100%;">
+      
+      <!-- LADO ESQUERDO: Logo, Título e Subtítulo (Exatamente como estava) -->
+      <div class="brand-box" style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+        <div class="crest-badge" style="width: 80px; height: 80px; border-radius: 50%; overflow: hidden; border: 2px solid #22c55e;"><img src="1001455339.jpeg" alt="Logo Copão" style="width:100%; height:100%; object-fit:cover;" /></div>
         <div>
-          <h1 class="site-title">8º COPÃO NOSSA SENHORA DA CONCEIÇÃO</h1>
-          <div class="school-sub">Futsal Masculino Adulto • Mocajuba - Pará</div>
+          <h1 class="site-title" style="font-size: 1.8rem; font-weight: 800; color: #facc15; margin: 0; text-transform: uppercase;">8º COPÃO NOSSA SENHORA DA CONCEIÇÃO</h1>
+          <div class="school-sub" style="font-size: 0.95rem; color: #94a3b8; margin: 3px 0 0 0;">Futsal Masculino Adulto • Mocajuba - Pará</div>
         </div>
       </div>
 
+      <!-- MEIO: Seletor de Campeonato e Botão ADM -->
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <select id="pubCampSelect" onchange="selecionarCamp(this.value)" style="padding:10px 14px; border-radius:12px; background:#040d09; color:#fff; border:1px solid var(--border); font-weight:700;"></select>
+        <select id="pubCampSelect" onchange="selecionarCamp(this.value)" style="padding:10px 14px; border-radius:12px; background:#040d09; color:#fff; border:1px solid var(--border); font-weight:700; cursor: pointer;"></select>
         <a href="admin.html" style="padding:10px 14px; border-radius:12px; background:rgba(16,185,129,0.16); color:#6ee7b7; text-decoration:none; font-size:0.82rem; font-weight:700; border:1px solid var(--border);">🔐 ADM</a>
       </div>
+
+      <!-- LADO DIREITO: Card da Premiação (No extremo canto direito) -->
+      <div style="background: linear-gradient(135deg, rgba(22, 163, 74, 0.15) 0%, rgba(250, 204, 21, 0.03) 100%); border: 1px solid rgba(34, 197, 94, 0.3); border-top: 4px solid #22c55e; border-radius: 16px; padding: 12px 20px; min-width: 220px; text-align: left; box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5);">
+        <div style="display: flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.5px;">
+          <span>💰</span> Premiação Total
+        </div>
+        <div style="font-size: 1.8rem; font-weight: 900; color: #facc15; margin: 4px 0 2px 0; line-height: 1.1; letter-spacing: -0.5px;">
+          R$ 70 MIL
+        </div>
+        <div style="font-size: 0.8rem; font-weight: 500; color: #e5e7eb;">
+          18, 19 e 20 Dez • Mocajuba
+        </div>
+      </div>
+
     </div>
   </header>
-
-  <main class="container">
     <!-- FAIXA OFICIAL DO EVENTO -->
     <div class="event-banner">
       <div>
