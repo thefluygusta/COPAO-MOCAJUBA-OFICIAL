@@ -1481,7 +1481,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
 
       const chavesDinamicas = state.grupos.map(g => `<option value="${esc(g.nome)}">${esc(g.nome)}</option>`);
       const nomesExistentes = new Set(state.grupos.map(g => g.nome));
-      const chavesPadrao = ['Grupo A', 'Grupo B', 'Grupo C', 'Grupo D', 'Chave 1', 'Chave 2']
+      const chavesPadrao = []
         .filter(c => !nomesExistentes.has(c))
         .map(c => `<option value="${c}">${c}</option>`);
       $('partChave').innerHTML = '<option value="">– sem grupo/chave –</option>' + chavesDinamicas.join('') + chavesPadrao.join('');
