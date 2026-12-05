@@ -568,8 +568,9 @@
 
   <footer>
     <div class="container">
+      <div id="footerPatrocinadores" style="margin-bottom:22px; padding-bottom:18px; border-bottom:1px solid rgba(255,255,255,0.08);"></div>
 <div style="font-size:2rem; margin-bottom:6px;"><img src="1001455339.jpeg" alt="Logo Copão" style="width:44px; height:44px; object-fit:cover; border-radius:10px; vertical-align:middle;" /> 🏆</div>
-      <div style="font-weight:800; font-size:1rem; color:#6ee7b7;">8º COPÃO NOSSA SENHORA DA CONCEIÇÃO</div>
+      <div style="font-weight:800; font-size:1rem; color:#6ee7b7;">8ª EDIÇÃO • COPÃO NOSSA SENHORA DA CONCEIÇÃO</div>
       <div style="color:var(--muted); font-size:0.84rem; margin-top:4px;">18, 19 e 20 de Dezembro de 2026 • Mocajuba - Pará • Futsal Masculino Adulto • R$ 70 mil em Premiação</div>
       <div class="creator-sign">⚡ Plataforma criada por <strong>Gustavo Nunes</strong></div>
     </div>
@@ -696,9 +697,11 @@
     }
 function renderPatrocinadoresPublico() {
       const grid = document.getElementById('gridPatrocinadores');
+  const footerGrid = document.getElementById('footerPatrocinadores');
       if (!grid) return;
 
       if (!pubState.patrocinadores || !pubState.patrocinadores.length) {
+       if (footerGrid) footerGrid.innerHTML = '';
         grid.innerHTML = '<p style="text-align:center; color:var(--muted); padding:20px;">Nenhum patrocinador cadastrado ainda.</p>';
         return;
       }
@@ -736,6 +739,19 @@ function renderPatrocinadoresPublico() {
       }
 
       grid.innerHTML = html;
+  if (footerGrid) {
+        const ordenados = [...pubState.patrocinadores].sort((a, b) => (Number(a.ordem) || 999) - (Number(b.ordem) || 999) || (a.id - b.id));
+        footerGrid.innerHTML = `
+          <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:2px; color:#fbbf24; font-weight:700; margin-bottom:12px;">🤝 Patrocinadores Oficiais</div>
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:14px;">
+            ${ordenados.map(p => {
+              const isDestaque = Number(p.ordem) === 1;
+              const imgTag = `<img src="${esc(p.logo_url || DEFAULT_IMG)}" alt="${esc(p.nome || 'Patrocinador')}" style="height:${isDestaque ? '52px' : '38px'}; max-width:140px; object-fit:contain; border-radius:8px; background:rgba(255,255,255,0.04); padding:6px 10px; border:1px solid rgba(255,255,255,0.08);">`;
+              return p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener" title="${esc(p.nome || '')}">${imgTag}</a>` : `<span title="${esc(p.nome || '')}">${imgTag}</span>`;
+            }).join('')}
+          </div>
+        `;
+      }
     }
     function origemLabel(og) {
       if (!og) return '';
