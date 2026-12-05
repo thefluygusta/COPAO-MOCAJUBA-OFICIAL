@@ -836,6 +836,7 @@
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn btn-ghost btn-sm" onclick="sincronizarChaveamento()">🔁 Sincronizar Chaveamento</button>
               <button type="button" class="btn btn-gold btn-sm" onclick="gerarBoletimPDF()">📄 Gerar Boletim PDF</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="gerarTodosContraTodos()">⚔️ Gerar Todos contra Todos</button>
             </div>
           </div>
           <form id="formPartida">
@@ -2025,7 +2026,86 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       await loadCampData();
       await sincronizarChaveamento(true);
     });
+    async function gerarTodosContraTodos() {
+      if (!state.campeonatoId) return toast('Selecione um campeonato primeiro.', 'error');
+      const equipes = (state.equipes || []).filter(e => e.campeonato_id == state.campeonatoId);
+      if (equipes.length < 2) return toast('Cadastre pelo menos 2 equipes neste campeonato.', 'error');
 
+      const temGrupos = equipes.some(e => e.grupo && String(e.grupo).trim() !== '');
+      const grupos = {};
+      equipes.forEach(eq => {
+        const g = temGrupos ? String(eq.grupo || 'Único').trim() : 'Único';
+        if (!grupos[g]) grupos[g] = [];
+        grupos[g].push(eq);
+      });
+
+      const localPadrao = ($('partLocal') && $('partLocal').value.trim()) || 'Ginásio Municipal';
+      const turnoPadrao = ($('partTurno') && $('partTurno').value) || 'Noite';
+
+      const existentes = new Set(
+        (state.partidas || [])
+          .filter(p => p.campeonato_id == state.campeonatoId && p.equipe_casa_id && p.equipe_fora_id)
+          .map(p => [p.equipe_casa_id, p.equipe_fora_id].sort().join('-'))
+      );
+
+      let ordem = (state.partidas || []).reduce((max, p) => Math.max(max, Number(p.ordem_jogo) || 0), 0) + 1;
+      const novosJogos = [];
+
+      Object.keys(grupos).sort().forEach(nomeGrupo => {
+        const times = [...grupos[nomeGrupo]];
+        if (times.length % 2 !== 0) times.push(null);
+        const n = times.length;
+        const rodadas = n - 1;
+
+        for (let r = 0; r < rodadas; r++) {
+          for (let i = 0; i < n / 2; i++) {
+            const casa = times[i];
+            const fora = times[n - 1 - i];
+            if (!casa || !fora) continue;
+
+            const chavePar = [casa.id, fora.id].sort().join('-');
+            if (existentes.has(chavePar)) continue;
+            existentes.add(chavePar);
+
+            novosJogos.push({
+              campeonato_id: state.campeonatoId,
+              escola: 'Copão Mocajuba',
+              modalidade: 'Futsal',
+              categoria: 'Masculino',
+              ordem_jogo: ordem++,
+              turno: turnoPadrao,
+              equipe_casa_id: casa.id,
+              equipe_fora_id: fora.id,
+              origem_casa: null,
+              origem_fora: null,
+              data_hora: null,
+              local: localPadrao,
+              fase: temGrupos ? `Grupo ${nomeGrupo} • Rodada ${r + 1}` : `Rodada ${r + 1}`,
+              gols_casa: 0,
+              gols_fora: 0,
+              status: 'agendada'
+            });
+          }
+          times.splice(1, 0, times.pop());
+        }
+      });
+
+      if (!novosJogos.length) {
+        return toast('Todos os confrontos possíveis já estão gerados!', 'info');
+      }
+
+      const msgConfirm = temGrupos
+        ? `Gerar ${novosJogos.length} confrontos (Todos contra Todos dentro de cada grupo)?`
+        : `Gerar ${novosJogos.length} confrontos (Todos contra Todos entre as ${equipes.length} equipes)?`;
+
+      if (!confirm(msgConfirm)) return;
+
+      const { error } = await supabaseClient.from('partidas').insert(novosJogos);
+      if (error) return toast('Erro ao gerar confrontos: ' + error.message, 'error');
+
+      toast(`${novosJogos.length} confrontos gerados com sucesso!`, 'success');
+      await loadCampData();
+    }
     function editarPartida(id) {
       const p = state.partidas.find(x => x.id == id);
       if (!p) return;
