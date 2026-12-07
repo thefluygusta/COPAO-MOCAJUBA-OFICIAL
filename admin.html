@@ -836,6 +836,7 @@
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn btn-ghost btn-sm" onclick="sincronizarChaveamento()">🔁 Sincronizar Chaveamento</button>
               <button type="button" class="btn btn-gold btn-sm" onclick="gerarBoletimPDF()">📄 Gerar Boletim PDF</button>
+              <select id="filtroChaveGerar" class="btn btn-sm" style="background:#0f291e;color:#fff;border:1px solid #1f4d3a;"><option value="TODAS">Todas as Chaves</option></select>
               <button type="button" class="btn btn-primary btn-sm" onclick="gerarTodosContraTodos()">⚔️ Gerar Todos contra Todos</button>
             </div>
           </div>
@@ -1421,6 +1422,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       state.equipes = eqR.data || [];
       state.jogadores = jogR.data || [];
       state.grupos = grpR.data || [];
+      state.grupo_equipes = geR.data || [];
       const gIds = new Set(state.grupos.map(g => String(g.id)));
       state.grupoEquipes = (geR.data || []).filter(ge => gIds.has(String(ge.grupo_id)));
       state.partidas = partR.data || [];
@@ -1481,6 +1483,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
         state.grupos.map(g => `<option value="${g.id}">${esc(g.nome)}</option>`).join('');
 
       const chavesDinamicas = state.grupos.map(g => `<option value="${esc(g.nome)}">${esc(g.nome)}</option>`);
+      if ($('filtroChaveGerar')) $('filtroChaveGerar').innerHTML = '<option value="TODAS">Todas as Chaves</option>' + chavesDinamicas.join('');
       const nomesExistentes = new Set(state.grupos.map(g => g.nome));
       const chavesPadrao = []
         .filter(c => !nomesExistentes.has(c))
@@ -2032,18 +2035,15 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       const equipes = (state.equipes || []).filter(e => e.campeonato_id == state.campeonatoId);
       if (equipes.length < 2) return toast('Cadastre pelo menos 2 equipes neste campeonato.', 'error');
 
+      const chaveEscolhida = $('filtroChaveGerar') ? $('filtroChaveGerar').value : 'TODAS';
 const grupos = {};
-const vinculos = state.grupo_equipes || state.grupoEquipes || [];
-if (state.grupos && state.grupos.length && vinculos.length) {
-  state.grupos.forEach(g => {
-    const nomeG = String(g.nome || g.name || 'Grupo').trim();
-    const ids = vinculos.filter(v => v.grupo_id == g.id).map(v => v.equipe_id);
-    grupos[nomeG] = ids.map(id => equipes.find(e => e.id == id)).filter(Boolean);
-  });
-} else {
-  grupos['Único'] = equipes;
-}
-
+const vinculos = state.grupo_equipes || [];
+(state.grupos || []).forEach(g => {
+  const nomeG = String(g.name || g.nome || '').trim();
+  if (chaveEscolhida !== 'TODAS' && nomeG !== chaveEscolhida) return;
+  const ids = vinculos.filter(v => v.grupo_id == g.id).map(v => v.equipe_id);
+  grupos[nomeG] = ids.map(id => equipes.find(e => e.id == id)).filter(Boolean);
+});
       const localPadrao = ($('partLocal') && $('partLocal').value.trim()) || 'Ginásio Municipal';
       const turnoPadrao = ($('partTurno') && $('partTurno').value) || 'Noite';
 
