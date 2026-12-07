@@ -2032,13 +2032,17 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       const equipes = (state.equipes || []).filter(e => e.campeonato_id == state.campeonatoId);
       if (equipes.length < 2) return toast('Cadastre pelo menos 2 equipes neste campeonato.', 'error');
 
-      const temGrupos = equipes.some(e => e.grupo && String(e.grupo).trim() !== '');
-      const grupos = {};
-      equipes.forEach(eq => {
-        const g = temGrupos ? String(eq.grupo || 'Único').trim() : 'Único';
-        if (!grupos[g]) grupos[g] = [];
-        grupos[g].push(eq);
-      });
+const grupos = {};
+const vinculos = state.grupo_equipes || state.grupoEquipes || [];
+if (state.grupos && state.grupos.length && vinculos.length) {
+  state.grupos.forEach(g => {
+    const nomeG = String(g.nome || g.name || 'Grupo').trim();
+    const ids = vinculos.filter(v => v.grupo_id == g.id).map(v => v.equipe_id);
+    grupos[nomeG] = ids.map(id => equipes.find(e => e.id == id)).filter(Boolean);
+  });
+} else {
+  grupos['Único'] = equipes;
+}
 
       const localPadrao = ($('partLocal') && $('partLocal').value.trim()) || 'Ginásio Municipal';
       const turnoPadrao = ($('partTurno') && $('partTurno').value) || 'Noite';
