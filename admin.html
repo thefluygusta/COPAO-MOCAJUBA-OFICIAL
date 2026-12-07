@@ -2390,18 +2390,25 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
             </div>
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:14px;">
         `;
+    const vinculos = state.grupo_equipes || [];
         state.grupos.forEach(g => {
-          const timesGrupo = state.equipes.filter(e => String(e.grupo_id) === String(g.id) || e.grupo === g.name);
-          const idsGrupo = new Set(timesGrupo.map(e => String(e.id)));
-          const partidasGrupo = jogosGrupos.filter(p => idsGrupo.has(String(p.equipe_casa_id)) || idsGrupo.has(String(p.equipe_fora_id)));
+          const nomeG = g.name || g.nome;
+          const idsGrupo = new Set(vinculos.filter(v => String(v.grupo_id) === String(g.id)).map(v => String(v.equipe_id)));
+          const timesGrupo = state.equipes.filter(e => idsGrupo.has(String(e.id)) || String(e.grupo_id) === String(g.id));
+          const partidasGrupo = jogosGrupos.filter(p =>
+            (p.chave && p.chave === nomeG) ||
+            idsGrupo.has(String(p.equipe_casa_id)) ||
+            idsGrupo.has(String(p.equipe_fora_id))
+          );
 
           let rows = partidasGrupo.length
             ? partidasGrupo.map(p => {
                 const c = eqMap[p.equipe_casa_id]?.nome || 'A definir';
                 const f = eqMap[p.equipe_fora_id]?.nome || 'A definir';
-                const placar = p.status === 'Finalizada' ? `${p.gols_casa ?? 0} × ${p.gols_fora ?? 0}` : (p.horario || p.turno || 'VS');
+                const fin = String(p.status || '').toLowerCase() === 'finalizada';
+                const placar = fin ? `${p.gols_casa ?? 0} × ${p.gols_fora ?? 0}` : (p.ordem_jogo ? `${p.ordem_jogo}º Jogo` : 'VS');
                 return `
-                  <div onclick="abrirModalPlacar('${p.id}')" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; border-top:1px solid rgba(255,255,255,.07); font-size:12px;">
+                  <div onclick="abrirPlacar('${p.id}')" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; border-top:1px solid rgba(255,255,255,.07); font-size:12px;">
                     <span style="flex:1; font-weight:600; color:#f8fafc;">${c}</span>
                     <span style="background:rgba(250,204,21,.15); color:#facc15; padding:2px 8px; border-radius:6px; font-weight:700; white-space:nowrap;">${placar}</span>
                     <span style="flex:1; text-align:right; font-weight:600; color:#f8fafc;">${f}</span>
@@ -2412,7 +2419,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
           gruposHtml += `
             <div style="background:rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.1); border-radius:12px; overflow:hidden;">
               <div style="background:rgba(22,101,52,.45); padding:10px 12px; font-weight:800; font-size:13px; color:#86efac; display:flex; justify-content:space-between;">
-                <span>${g.name || g.nome}</span>
+                <span>${nomeG}</span>
                 <span style="font-size:11px; color:#d1fae5;">${timesGrupo.length} equipes • ${partidasGrupo.length} jogos</span>
               </div>
               ${rows}
