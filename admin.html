@@ -2085,7 +2085,8 @@ const vinculos = state.grupo_equipes || [];
               origem_fora: null,
               data_hora: null,
               local: localPadrao,
-              fase: temGrupos ? `Grupo ${nomeGrupo} • Rodada ${r + 1}` : `Rodada ${r + 1}`,
+             fase: `${nomeGrupo} • Rodada ${r + 1}`,
+chave: nomeGrupo,
               gols_casa: 0,
               gols_fora: 0,
               status: 'agendada'
@@ -2099,9 +2100,7 @@ const vinculos = state.grupo_equipes || [];
         return toast('Todos os confrontos possíveis já estão gerados!', 'info');
       }
 
-      const msgConfirm = temGrupos
-        ? `Gerar ${novosJogos.length} confrontos (Todos contra Todos dentro de cada grupo)?`
-        : `Gerar ${novosJogos.length} confrontos (Todos contra Todos entre as ${equipes.length} equipes)?`;
+     const msgConfirm = `Gerar ${novosJogos.length} confrontos (Todos contra Todos - ${chaveEscolhida})?`;
 
       if (!confirm(msgConfirm)) return;
 
