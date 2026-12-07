@@ -838,6 +838,7 @@
               <button type="button" class="btn btn-gold btn-sm" onclick="gerarBoletimPDF()">📄 Gerar Boletim PDF</button>
               <select id="filtroChaveGerar" class="btn btn-sm" style="background:#0f291e;color:#fff;border:1px solid #1f4d3a;"><option value="TODAS">Todas as Chaves</option></select>
               <button type="button" class="btn btn-primary btn-sm" onclick="gerarTodosContraTodos()">⚔️ Gerar Todos contra Todos</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="apagarTodosContraTodos()">🗑️ Apagar Todos contra Todos</button>
             </div>
           </div>
           <form id="formPartida">
@@ -2036,14 +2037,15 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       if (equipes.length < 2) return toast('Cadastre pelo menos 2 equipes neste campeonato.', 'error');
 
       const chaveEscolhida = $('filtroChaveGerar') ? $('filtroChaveGerar').value : 'TODAS';
-const grupos = {};
-const vinculos = state.grupo_equipes || [];
-(state.grupos || []).forEach(g => {
-  const nomeG = String(g.name || g.nome || '').trim();
-  if (chaveEscolhida !== 'TODAS' && nomeG !== chaveEscolhida) return;
-  const ids = vinculos.filter(v => v.grupo_id == g.id).map(v => v.equipe_id);
-  grupos[nomeG] = ids.map(id => equipes.find(e => e.id == id)).filter(Boolean);
-});
+      const grupos = {};
+      const vinculos = state.grupo_equipes || [];
+      (state.grupos || []).forEach(g => {
+        const nomeG = String(g.name || g.nome || '').trim();
+        if (chaveEscolhida !== 'TODAS' && nomeG !== chaveEscolhida) return;
+        const ids = vinculos.filter(v => v.grupo_id == g.id).map(v => v.equipe_id);
+        grupos[nomeG] = ids.map(id => equipes.find(e => e.id == id)).filter(Boolean);
+      });
+
       const localPadrao = ($('partLocal') && $('partLocal').value.trim()) || 'Ginásio Municipal';
       const turnoPadrao = ($('partTurno') && $('partTurno').value) || 'Noite';
 
@@ -2053,14 +2055,15 @@ const vinculos = state.grupo_equipes || [];
           .map(p => [p.equipe_casa_id, p.equipe_fora_id].sort().join('-'))
       );
 
-      let ordem = (state.partidas || []).reduce((max, p) => Math.max(max, Number(p.ordem_jogo) || 0), 0) + 1;
-      const novosJogos = [];
-
+      // Gera os confrontos por chave e intercala: 1º Jogo Chave A, 2º Chave B, 3º Chave C...
+      const filasPorChave = {};
       Object.keys(grupos).sort().forEach(nomeGrupo => {
         const times = [...grupos[nomeGrupo]];
+        if (times.length < 2) return;
         if (times.length % 2 !== 0) times.push(null);
         const n = times.length;
         const rodadas = n - 1;
+        filasPorChave[nomeGrupo] = [];
 
         for (let r = 0; r < rodadas; r++) {
           for (let i = 0; i < n / 2; i++) {
@@ -2072,12 +2075,11 @@ const vinculos = state.grupo_equipes || [];
             if (existentes.has(chavePar)) continue;
             existentes.add(chavePar);
 
-            novosJogos.push({
+            filasPorChave[nomeGrupo].push({
               campeonato_id: state.campeonatoId,
               escola: 'Copão Mocajuba',
               modalidade: 'Futsal',
               categoria: 'Masculino',
-              ordem_jogo: ordem++,
               turno: turnoPadrao,
               equipe_casa_id: casa.id,
               equipe_fora_id: fora.id,
@@ -2085,8 +2087,8 @@ const vinculos = state.grupo_equipes || [];
               origem_fora: null,
               data_hora: null,
               local: localPadrao,
-             fase: `${nomeGrupo} • Rodada ${r + 1}`,
-chave: nomeGrupo,
+              fase: `${nomeGrupo} • Rodada ${r + 1}`,
+              chave: nomeGrupo,
               gols_casa: 0,
               gols_fora: 0,
               status: 'agendada'
@@ -2096,18 +2098,61 @@ chave: nomeGrupo,
         }
       });
 
+      let ordem = (state.partidas || []).reduce((max, p) => Math.max(max, Number(p.ordem_jogo) || 0), 0) + 1;
+      const novosJogos = [];
+      const chavesOrdenadas = Object.keys(filasPorChave).sort();
+      let aindaTemJogo = true;
+
+      while (aindaTemJogo) {
+        aindaTemJogo = false;
+        for (const nomeGrupo of chavesOrdenadas) {
+          if (filasPorChave[nomeGrupo].length > 0) {
+            const jogo = filasPorChave[nomeGrupo].shift();
+            jogo.ordem_jogo = ordem++;
+            novosJogos.push(jogo);
+            aindaTemJogo = true;
+          }
+        }
+      }
+
       if (!novosJogos.length) {
         return toast('Todos os confrontos possíveis já estão gerados!', 'info');
       }
 
-     const msgConfirm = `Gerar ${novosJogos.length} confrontos (Todos contra Todos - ${chaveEscolhida})?`;
-
+      const msgConfirm = `Gerar ${novosJogos.length} confrontos intercalados (Todos contra Todos - ${chaveEscolhida})?`;
       if (!confirm(msgConfirm)) return;
 
       const { error } = await supabaseClient.from('partidas').insert(novosJogos);
       if (error) return toast('Erro ao gerar confrontos: ' + error.message, 'error');
 
-      toast(`${novosJogos.length} confrontos gerados com sucesso!`, 'success');
+      toast(`${novosJogos.length} confrontos gerados em ordem intercalada!`, 'success');
+      await loadCampData();
+    }
+
+    async function apagarTodosContraTodos() {
+      if (!state.campeonatoId) return toast('Selecione um campeonato primeiro.', 'error');
+      const chaveEscolhida = $('filtroChaveGerar') ? $('filtroChaveGerar').value : 'TODAS';
+
+      const jogosGrupo = (state.partidas || []).filter(p => {
+        if (p.campeonato_id != state.campeonatoId) return false;
+        const ehMataMata = p.origem_casa || p.origem_fora || /oitavas|quartas|semifinal|final|terceiro/i.test(p.fase || '');
+        if (ehMataMata) return false;
+        if (chaveEscolhida !== 'TODAS') {
+          return (p.chave || '') === chaveEscolhida || (p.fase || '').startsWith(chaveEscolhida);
+        }
+        return true;
+      });
+
+      if (!jogosGrupo.length) {
+        return toast(`Nenhum jogo de Todos contra Todos encontrado (${chaveEscolhida}).`, 'info');
+      }
+
+      if (!confirm(`Apagar ${jogosGrupo.length} jogo(s) de Todos contra Todos (${chaveEscolhida})? O Mata-Mata não será afetado.`)) return;
+
+      const { error } = await supabaseClient.from('partidas').delete().in('id', jogosGrupo.map(p => p.id));
+      if (error) return toast('Erro ao apagar jogos: ' + error.message, 'error');
+
+      toast(`${jogosGrupo.length} jogo(s) apagado(s)! Já pode gerar novamente.`, 'success');
       await loadCampData();
     }
     function editarPartida(id) {
