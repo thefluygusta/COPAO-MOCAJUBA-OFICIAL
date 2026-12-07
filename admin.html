@@ -949,9 +949,10 @@
             <div class="form-group">
               <label>Ordem dos confrontos iniciais</label>
               <select id="genOrdem">
-                <option value="cadastro">Pela ordem de cadastro</option>
-                <option value="sorteio">Sorteio aleatório</option>
-              </select>
+              <option value="top2_grupos">Top 2 de cada Grupo/Chave (Classificação)</option>
+              <option value="cadastro">Todos os times (ordem de cadastro)</option>
+              <option value="sorteio">Todos os times (sorteio aleatório)</option>
+            </select>
             </div>
             <div class="form-group">
               <label>Turno padrão</label>
@@ -2467,11 +2468,37 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       if (!state.campeonatoId) return toast('Selecione um campeonato primeiro!', 'error');
       if (state.equipes.length < 2) return toast('Cadastre pelo menos 2 equipes antes de gerar o mata-mata!', 'error');
 
-      const sortear = $('genOrdem').value === 'sorteio';
-      const turno = $('genTurno').value;
-      const local = $('genLocal').value.trim();
+   const ordem = $('genOrdem').value;
+    const turno = $('genTurno').value;
+    const local = $('genLocal').value.trim();
 
-      const teams = sortear ? embaralhar(state.equipes) : [...state.equipes];
+    let teams = [];
+    if (ordem === 'top2_grupos') {
+      if (!state.grupos.length) return toast('Crie os grupos/chaves primeiro!', 'error');
+      const stats = {};
+      state.equipes.forEach(e => { stats[e.id] = { team: e, pts: 0, v: 0, sg: 0, gp: 0 }; });
+      state.partidas
+        .filter(p => p.status === 'Finalizada' && (!p.fase || p.fase.toLowerCase().includes('classific') || p.fase.toLowerCase().includes('grupo')))
+        .forEach(p => {
+          const c = stats[p.equipe_casa_id], f = stats[p.equipe_fora_id];
+          const gc = Number(p.gols_casa) || 0, gf = Number(p.gols_fora) || 0;
+          if (c && f) {
+            c.gp += gc; f.gp += gf;
+            c.sg += (gc - gf); f.sg += (gf - gc);
+            if (gc > gf) { c.pts += 3; c.v++; }
+            else if (gf > gc) { f.pts += 3; f.v++; }
+            else { c.pts += 1; f.pts += 1; }
+          }
+        });
+      const ordenados = Object.values(stats).sort((a, b) => b.pts - a.pts || b.v - a.v || b.sg - a.sg || b.gp - a.gp);
+      state.grupos.forEach(g => {
+        const doGrupo = ordenados.filter(s => String(s.team.grupo_id) === String(g.id) || s.team.grupo === g.name);
+        teams.push(...doGrupo.slice(0, 2).map(s => s.team));
+      });
+      if (teams.length < 2) return toast('Vincule as equipes aos grupos antes de gerar!', 'error');
+    } else {
+      teams = ordem === 'sorteio' ? embaralhar(state.equipes) : [...state.equipes];
+    }
       const n = teams.length;
       let size = 1; while (size < n) size *= 2;
       const byes = size - n;
