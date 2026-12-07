@@ -951,7 +951,9 @@
             <div class="form-group">
               <label>Ordem dos confrontos iniciais</label>
               <select id="genOrdem">
-              <option value="top2_grupos">Top 2 de cada Grupo/Chave (Classificação)</option>
+              <option value="top2_cruzado">Top 2 de cada Chave — Cruzamento Olímpico (1ºA x 2ºB...)</option>
+              <option value="top4_cruzado">Top 4 de cada Chave — Oitavas Cruzadas (1ºA x 4ºB...)</option>
+              <option value="top1_grupos">Apenas o 1º Líder de cada Chave</option>
               <option value="cadastro">Todos os times (ordem de cadastro)</option>
               <option value="sorteio">Todos os times (sorteio aleatório)</option>
             </select>
@@ -2554,41 +2556,81 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
         : dist === 2 ? 'Quartas de final' : dist === 3 ? 'Oitavas de final' : 'Classificatória';
     }
 
-    async function gerarMataMata() {
+   async function gerarMataMata() {
       if (!state.campeonatoId) return toast('Selecione um campeonato primeiro!', 'error');
       if (state.equipes.length < 2) return toast('Cadastre pelo menos 2 equipes antes de gerar o mata-mata!', 'error');
 
-   const ordem = $('genOrdem').value;
-    const turno = $('genTurno').value;
-    const local = $('genLocal').value.trim();
+      const ordem = $('genOrdem').value;
+      const turno = $('genTurno').value;
+      const local = $('genLocal').value.trim();
 
-    let teams = [];
-    if (ordem === 'top2_grupos') {
-      if (!state.grupos.length) return toast('Crie os grupos/chaves primeiro!', 'error');
-      const stats = {};
-      state.equipes.forEach(e => { stats[e.id] = { team: e, pts: 0, v: 0, sg: 0, gp: 0 }; });
-      state.partidas
-        .filter(p => p.status === 'Finalizada' && (!p.fase || p.fase.toLowerCase().includes('classific') || p.fase.toLowerCase().includes('grupo')))
-        .forEach(p => {
-          const c = stats[p.equipe_casa_id], f = stats[p.equipe_fora_id];
-          const gc = Number(p.gols_casa) || 0, gf = Number(p.gols_fora) || 0;
-          if (c && f) {
-            c.gp += gc; f.gp += gf;
-            c.sg += (gc - gf); f.sg += (gf - gc);
-            if (gc > gf) { c.pts += 3; c.v++; }
-            else if (gf > gc) { f.pts += 3; f.v++; }
-            else { c.pts += 1; f.pts += 1; }
-          }
+      let teams = [];
+      if (ordem.startsWith('top')) {
+        if (!state.grupos.length) return toast('Crie os grupos/chaves primeiro!', 'error');
+        const vinculos = state.grupo_equipes || [];
+
+        const stats = {};
+        state.equipes.forEach(e => {
+          stats[e.id] = { team: e, pts: 0, v: 0, sg: 0, gp: 0, gc: 0 };
         });
-      const ordenados = Object.values(stats).sort((a, b) => b.pts - a.pts || b.v - a.v || b.sg - a.sg || b.gp - a.gp);
-      state.grupos.forEach(g => {
-        const doGrupo = ordenados.filter(s => String(s.team.grupo_id) === String(g.id) || s.team.grupo === g.name);
-        teams.push(...doGrupo.slice(0, 2).map(s => s.team));
-      });
-      if (teams.length < 2) return toast('Vincule as equipes aos grupos antes de gerar!', 'error');
-    } else {
-      teams = ordem === 'sorteio' ? embaralhar(state.equipes) : [...state.equipes];
-    }
+
+        state.partidas
+          .filter(p => String(p.status || '').toLowerCase() === 'finalizada' &&
+            (!p.fase || /classific|grupo|chave|rodada/i.test(p.fase)) &&
+            !p.origem_casa && !p.origem_fora)
+          .forEach(p => {
+            const c = stats[p.equipe_casa_id], f = stats[p.equipe_fora_id];
+            const gc = Number(p.gols_casa) || 0, gf = Number(p.gols_fora) || 0;
+            if (c && f) {
+              c.gp += gc; c.gc += gf;
+              f.gp += gf; f.gc += gc;
+              c.sg = c.gp - c.gc; f.sg = f.gp - f.gc;
+              if (gc > gf) { c.pts += 3; c.v++; }
+              else if (gf > gc) { f.pts += 3; f.v++; }
+              else { c.pts += 1; f.pts += 1; }
+            }
+          });
+
+        const gruposOrdenados = [...state.grupos].sort((a, b) =>
+          String(a.name || a.nome || '').localeCompare(String(b.name || b.nome || ''))
+        );
+
+        const qtdPorGrupo = ordem === 'top4_cruzado' ? 4 : ordem === 'top1_grupos' ? 1 : 2;
+        const classificadosPorGrupo = gruposOrdenados.map(g => {
+          const idsGrupo = vinculos.filter(v => String(v.grupo_id) === String(g.id)).map(v => String(v.equipe_id));
+          const doGrupo = Object.values(stats).filter(s =>
+            idsGrupo.includes(String(s.team.id)) || String(s.team.grupo_id) === String(g.id)
+          );
+          doGrupo.sort((a, b) => b.pts - a.pts || b.v - a.v || b.sg - a.sg || b.gp - a.gp || a.gc - b.gc);
+          return doGrupo.slice(0, qtdPorGrupo).map(s => s.team);
+        });
+
+        if (qtdPorGrupo > 1 && classificadosPorGrupo.length >= 2) {
+          for (let i = 0; i < classificadosPorGrupo.length; i += 2) {
+            const g1 = classificadosPorGrupo[i] || [];
+            const g2 = classificadosPorGrupo[i + 1];
+            if (!g2) {
+              teams.push(...g1);
+              continue;
+            }
+            if (qtdPorGrupo === 2) {
+              if (g1[0] && g2[1]) teams.push(g1[0], g2[1]);
+              if (g2[0] && g1[1]) teams.push(g2[0], g1[1]);
+            } else if (qtdPorGrupo === 4) {
+              if (g1[0] && g2[3]) teams.push(g1[0], g2[3]);
+              if (g2[1] && g1[2]) teams.push(g2[1], g1[2]);
+              if (g2[0] && g1[3]) teams.push(g2[0], g1[3]);
+              if (g1[1] && g2[2]) teams.push(g1[1], g2[2]);
+            }
+          }
+        } else {
+          classificadosPorGrupo.forEach(lista => teams.push(...lista));
+        }
+
+        if (teams.length < 2) return toast('Vincule as equipes aos grupos antes de gerar o mata-mata!', 'error');
+      } else {
+        teams = ordem === 'sorteio' ? embaralhar(state.equipes) : [...state.equipes];
+      }
       const n = teams.length;
       let size = 1; while (size < n) size *= 2;
       const byes = size - n;
