@@ -320,6 +320,34 @@
       color: var(--gold);
     }
 
+    .faltas-bar {
+      margin: 8px 0 10px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(12, 38, 26, 0.65);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      font-size: 0.74rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .faltas-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .estouro-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(239, 68, 68, 0.25);
+      border: 1px solid rgba(239, 68, 68, 0.6);
+      color: #fecaca;
+      font-weight: 800;
+      font-size: 0.68rem;
+    }
+
     .news-photo {
       width: 100%;
       height: 200px;
@@ -426,165 +454,212 @@
 <body>
 
 <header style="position: static !important;">
-<div class="container hero-bar" style="display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: nowrap;">
-      <!-- LADO ESQUERDO: Exatamente como estava antes -->
-      <div style="display: flex; flex-direction: column; gap: 14px;">
-        <div class="brand-box">
-          <div class="crest-badge"><img src="1001455339.jpeg" alt="Logo Copão" style="width:100%; height:100%; object-fit:cover; border-radius:inherit;" /></div>
-          <div>
-            <h1 class="site-title">8ª EDIÇÃO • COPÃO NOSSA SENHORA DA CONCEIÇÃO</h1>
-            <div class="school-sub">Futsal Masculino Adulto • Mocajuba - Pará</div>
-          </div>
+  <div class="container hero-bar" style="display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+    <!-- LADO ESQUERDO -->
+    <div style="display: flex; flex-direction: column; gap: 14px;">
+      <div class="brand-box">
+        <div class="crest-badge"><img src="1001455339.jpeg" alt="Logo Copão" style="width:100%; height:100%; object-fit:cover; border-radius:inherit;" /></div>
+        <div>
+          <h1 class="site-title">8ª EDIÇÃO • COPÃO NOSSA SENHORA DA CONCEIÇÃO</h1>
+          <div class="school-sub">Futsal Masculino Adulto • Mocajuba - Pará</div>
         </div>
+      </div>
 
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <select id="pubCampSelect" onchange="selecionarCamp(this.value)" style="padding:10px 14px; border-radius:12px; background:#040d09; color:#fff; border:1px solid var(--border); font-weight:700;"></select>
-          <a href="admin.html" style="padding:10px 14px; border-radius:12px; background:rgba(16,185,129,0.16); color:#6ee7b7; text-decoration:none; font-size:0.82rem; font-weight:700; border:1px solid var(--border);">🔐 ADM</a>
-        </div>
-      </div>
-    <!-- LADO DIREITO: Card de Premiação -->
-      <div style="position: relative; overflow: hidden; background: rgba(7, 23, 15, 0.92); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 16px; padding: 16px 24px; min-width: 245px; box-shadow: 0 10px 25px rgba(0,0,0,0.35);">
-        <div style="position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #10b981, #fbbf24);"></div>
-        <div style="font-size: 0.85rem; color: #94a3b8; font-weight: 600; display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
-          <span>💰</span> Premiação Total
-        </div>
-        <div style="font-family: 'Orbitron', 'Rajdhani', sans-serif; font-size: 1.75rem; font-weight: 900; color: #fbbf24; letter-spacing: 1px; line-height: 1.15;">
-          R$ 70 MIL
-        </div>
-        <div style="font-size: 0.82rem; color: #cbd5e1; margin-top: 6px; font-weight: 500;">
-          18, 19 e 20 Dez • Mocajuba
-        </div>
-      </div>
-  </div>
-  </header>
-    <!-- FAIXA OFICIAL DO EVENTO -->
-    <div class="event-banner">
-      <div>
-        <div style="font-size:0.74rem; color:var(--green-bright); font-weight:800; letter-spacing:0.6px; text-transform:uppercase;">Torneio Oficial de Futsal</div>
-        <div style="font-weight:800; font-size:1.05rem; color:#fff; margin-top:2px;">8ª Edição • Disputa Única • Futsal Masculino</div>
-      </div>
-      <div class="event-pills">
-        <span class="ev-tag ev-green">📅 18, 19 e 20 de Dezembro de 2026</span>
-        <span class="ev-tag ev-green">📍 Mocajuba - PA</span>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <select id="pubCampSelect" onchange="selecionarCamp(this.value)" style="padding:10px 14px; border-radius:12px; background:#040d09; color:#fff; border:1px solid var(--border); font-weight:700;"></select>
+        <a href="admin.html" style="padding:10px 14px; border-radius:12px; background:rgba(16,185,129,0.16); color:#6ee7b7; text-decoration:none; font-size:0.82rem; font-weight:700; border:1px solid var(--border);">🔐 ADM</a>
       </div>
     </div>
 
-   <!-- ABAS PRINCIPAIS DO PÚBLICO -->
+    <!-- LADO DIREITO: Card de Premiação -->
+    <div style="position: relative; overflow: hidden; background: rgba(7, 23, 15, 0.92); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 16px; padding: 16px 24px; min-width: 245px; box-shadow: 0 10px 25px rgba(0,0,0,0.35);">
+      <div style="position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #10b981, #fbbf24);"></div>
+      <div style="font-size: 0.85rem; color: #94a3b8; font-weight: 600; display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+        <span>💰</span> Premiação Total
+      </div>
+      <div style="font-family: 'Orbitron', 'Rajdhani', sans-serif; font-size: 1.75rem; font-weight: 900; color: #fbbf24; letter-spacing: 1px; line-height: 1.15;">
+        R$ 70 MIL
+      </div>
+      <div style="font-size: 0.82rem; color: #cbd5e1; margin-top: 6px; font-weight: 500;">
+        18, 19 e 20 Dez • Mocajuba
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- FAIXA OFICIAL DO EVENTO -->
+  <div class="event-banner">
+    <div>
+      <div style="font-size:0.74rem; color:var(--green-bright); font-weight:800; letter-spacing:0.6px; text-transform:uppercase;">Torneio Oficial de Futsal</div>
+      <div style="font-weight:800; font-size:1.05rem; color:#fff; margin-top:2px;">8ª Edição • Disputa Única • Futsal Masculino</div>
+    </div>
+    <div class="event-pills">
+      <span class="ev-tag ev-green">📅 18, 19 e 20 de Dezembro de 2026</span>
+      <span class="ev-tag ev-green">📍 Mocajuba - PA</span>
+    </div>
+  </div>
+
+  <!-- ABAS PRINCIPAIS DO PÚBLICO -->
   <div class="main-tabs">
     <button class="tab-btn active" onclick="openPane('classificacao', this)">📈 Classificação</button>
     <button class="tab-btn" onclick="openPane('jogos', this)">⚽ Jogos & Placares</button>
     <button class="tab-btn" onclick="openPane('chave', this)">🏆 Chaveamento (Mata-Mata)</button>
+    <button class="tab-btn" onclick="openPane('artilharia', this)">👟 Artilharia & Cartões</button>
     <button class="tab-btn" onclick="openPane('equipes', this)">🛡️ Equipes & Elencos</button>
     <button class="tab-btn" onclick="openPane('noticias', this)">📰 Notícias & Premiações</button>
     <button class="tab-btn" onclick="openPane('patrocinadores', this)">🤝 Patrocinadores</button>
   </div>
 
-    <!-- PANE 1: CLASSIFICAÇÃO -->
-    <section id="pane-classificacao" class="pane active">
-      <div class="card">
-        <div class="section-title">
-          <span>📈 Classificação Geral — <span style="color:var(--gold);">Futsal Masculino</span></span>
-        </div>
-        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">
-          Regras Oficiais do Futsal: Vitória = <strong>3 pts</strong> • Empate = <strong>1 pt</strong> • Derrota = <strong>0 pt</strong> | Critérios de desempate: Pontos, Vitórias, Saldo de Gols, Gols Pró e Menos Gols Sofridos.
-        </p>
-
-        <div id="filtroGruposClass" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;"></div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Pos</th>
-                <th>Equipe</th>
-                <th>Grupo</th>
-                <th>PTS</th>
-                <th>J</th>
-                <th>V</th>
-                <th>E</th>
-                <th>D</th>
-                <th>GP</th>
-                <th>GC</th>
-                <th>SG</th>
-              </tr>
-            </thead>
-            <tbody id="pubTbClass"></tbody>
-          </table>
-        </div>
+  <!-- PANE 1: CLASSIFICAÇÃO -->
+  <section id="pane-classificacao" class="pane active">
+    <div class="card">
+      <div class="section-title">
+        <span>📈 Classificação Geral — <span style="color:var(--gold);">Futsal Masculino</span></span>
       </div>
-    </section>
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">
+        Regras Oficiais do Futsal: Vitória = <strong>3 pts</strong> • Empate = <strong>1 pt</strong> • Derrota = <strong>0 pt</strong> | Critérios de desempate: Pontos, Vitórias, Saldo de Gols, Gols Pró e Menos Gols Sofridos.
+      </p>
 
-    <!-- PANE 2: JOGOS & PLACARES -->
-    <section id="pane-jogos" class="pane">
-      <div class="card">
-        <div class="section-title">
-          <span>⚽ Programação & Resultados Oficial</span>
-          <span class="badge b-green" id="badgeTotalJogos">0 jogos</span>
-        </div>
+      <div id="filtroGruposClass" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;"></div>
 
-        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;" id="jogosSubFilters">
-          <button class="pill-btn active" onclick="setFiltroJogos('TODOS', this)">Todos os Jogos</button>
-          <button class="pill-btn" onclick="setFiltroJogos('AO_VIVO', this)">🔴 Ao Vivo</button>
-          <button class="pill-btn" onclick="setFiltroJogos('AGENDADA', this)">📅 Próximos</button>
-          <button class="pill-btn" onclick="setFiltroJogos('FINALIZADA', this)">✅ Finalizados</button>
-        </div>
-
-        <div id="pubPartidasGrid" class="grid-cards"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pos</th>
+              <th>Equipe</th>
+              <th>Grupo</th>
+              <th>PTS</th>
+              <th>J</th>
+              <th>V</th>
+              <th>E</th>
+              <th>D</th>
+              <th>GP</th>
+              <th>GC</th>
+              <th>SG</th>
+            </tr>
+          </thead>
+          <tbody id="pubTbClass"></tbody>
+        </table>
       </div>
-    </section>
-
-    <!-- PANE 3: CHAVEAMENTO (MATA-MATA) -->
-    <section id="pane-chave" class="pane">
-      <div class="card final-card">
-        <div class="section-title" style="color:var(--gold);">🏆 Chaveamento Oficial — Mata-Mata</div>
-        <p style="font-size:0.83rem; color:var(--muted); margin-bottom:12px;">
-          Acompanhe o caminho até a Grande Final do 8º Copão Nossa Senhora da Conceição. Deslize para os lados para visualizar todas as fases.
-        </p>
-        <div id="pubChaveWrap"></div>
-      </div>
-    </section>
-
-    <!-- PANE 4: EQUIPES E ATLETAS -->
-    <section id="pane-equipes" class="pane">
-      <div class="card">
-        <div class="section-title">🛡️ Equipes & Elencos Inscritos</div>
-        <div id="pubEquipesGrid" class="grid-cards"></div>
-      </div>
-    </section>
-
-    <!-- PANE 5: NOTÍCIAS & PREMIAÇÕES -->
-    <section id="pane-noticias" class="pane">
-      <div class="card">
-        <div class="section-title" style="color:var(--gold);">🥇 Quadro de Premiações & Destaques</div>
-        <div id="pubPremGrid" class="grid-cards"></div>
-      </div>
-
-      <div class="card">
-        <div class="section-title">📰 Últimas Notícias & Regulamento</div>
-        <div id="pubNotGrid" class="grid-cards"></div>
-      </div>
-</section>
-
-    <!-- PANE 6: PATROCINADORES -->
-    <section id="pane-patrocinadores" class="pane">
-      <div class="card">
-        <div style="text-align:center; margin-bottom:22px;">
-          <span style="font-size:0.78rem; text-transform:uppercase; letter-spacing:2px; color:#fbbf24; font-weight:700;">Apoio Oficial</span>
-          <h2 style="font-size:1.45rem; margin-top:4px;">🤝 Patrocinadores do Copão</h2>
-        </div>
-        <div id="gridPatrocinadores"></div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container">
-<div style="font-size:2rem; margin-bottom:6px;"><img src="1001455339.jpeg" alt="Logo Copão" style="width:44px; height:44px; object-fit:cover; border-radius:10px; vertical-align:middle;" /> 🏆</div>
-      <div style="font-weight:800; font-size:1rem; color:#6ee7b7;">8ª EDIÇÃO • COPÃO NOSSA SENHORA DA CONCEIÇÃO</div>
-      <div style="color:var(--muted); font-size:0.84rem; margin-top:4px;">18, 19 e 20 de Dezembro de 2026 • Mocajuba - Pará • Futsal Masculino Adulto • R$ 70 mil em Premiação</div>
-      <div class="creator-sign">⚡ Plataforma criada por <strong>Gustavo Nunes</strong></div>
     </div>
-  </footer>
+  </section>
+
+  <!-- PANE 2: JOGOS & PLACARES -->
+  <section id="pane-jogos" class="pane">
+    <div class="card">
+      <div class="section-title">
+        <span>⚽ Programação & Resultados Oficial</span>
+        <span class="badge b-green" id="badgeTotalJogos">0 jogos</span>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;" id="jogosSubFilters">
+        <button class="pill-btn active" onclick="setFiltroJogos('TODOS', this)">Todos os Jogos</button>
+        <button class="pill-btn" onclick="setFiltroJogos('AO_VIVO', this)">🔴 Ao Vivo</button>
+        <button class="pill-btn" onclick="setFiltroJogos('AGENDADA', this)">📅 Próximos</button>
+        <button class="pill-btn" onclick="setFiltroJogos('FINALIZADA', this)">✅ Finalizados</button>
+      </div>
+
+      <div id="pubPartidasGrid" class="grid-cards"></div>
+    </div>
+  </section>
+
+  <!-- PANE 3: CHAVEAMENTO (MATA-MATA) -->
+  <section id="pane-chave" class="pane">
+    <div class="card final-card">
+      <div class="section-title" style="color:var(--gold);">🏆 Chaveamento Oficial — Mata-Mata</div>
+      <p style="font-size:0.83rem; color:var(--muted); margin-bottom:12px;">
+        Acompanhe o caminho até a Grande Final do 8º Copão Nossa Senhora da Conceição. Deslize para os lados para visualizar todas as fases.
+      </p>
+      <div id="pubChaveWrap"></div>
+    </div>
+  </section>
+
+  <!-- PANE 4: ARTILHARIA & DISCIPLINA (CARTÕES / SUSPENSÕES) -->
+  <section id="pane-artilharia" class="pane">
+    <div class="card">
+      <div class="section-title" style="color:var(--gold);">👟 Ranking de Artilharia — Futsal Masculino</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pos</th>
+              <th>Atleta</th>
+              <th>Equipe</th>
+              <th>Gols</th>
+              <th>Situação Disciplinar</th>
+            </tr>
+          </thead>
+          <tbody id="pubTbArtilharia"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">⚖️ Controle Disciplinar (Pendurados & Suspensos)</div>
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">
+        Regra do Campeonato: <strong>1 Cartão Amarelo</strong> = <span class="badge b-gold">⚠️ Pendurado</span> • <strong>2 Cartões Amarelos</strong> ou <strong>1 Cartão Vermelho</strong> = <span class="badge b-red">🚫 Suspenso</span> no próximo jogo.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Atleta</th>
+              <th>Equipe</th>
+              <th>🟨 Amarelos</th>
+              <th>🟥 Vermelhos</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="pubTbCartoes"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANE 5: EQUIPES E ATLETAS -->
+  <section id="pane-equipes" class="pane">
+    <div class="card">
+      <div class="section-title">🛡️ Equipes & Elencos Inscritos</div>
+      <div id="pubEquipesGrid" class="grid-cards"></div>
+    </div>
+  </section>
+
+  <!-- PANE 6: NOTÍCIAS & PREMIAÇÕES -->
+  <section id="pane-noticias" class="pane">
+    <div class="card">
+      <div class="section-title" style="color:var(--gold);">🥇 Quadro de Premiações & Destaques</div>
+      <div id="pubPremGrid" class="grid-cards"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">📰 Últimas Notícias & Regulamento</div>
+      <div id="pubNotGrid" class="grid-cards"></div>
+    </div>
+  </section>
+
+  <!-- PANE 7: PATROCINADORES -->
+  <section id="pane-patrocinadores" class="pane">
+    <div class="card">
+      <div style="text-align:center; margin-bottom:22px;">
+        <span style="font-size:0.78rem; text-transform:uppercase; letter-spacing:2px; color:#fbbf24; font-weight:700;">Apoio Oficial</span>
+        <h2 style="font-size:1.45rem; margin-top:4px;">🤝 Patrocinadores do Copão</h2>
+      </div>
+      <div id="gridPatrocinadores"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <div id="footerPatrocinadores" style="margin-bottom:18px;"></div>
+    <div style="font-size:2rem; margin-bottom:6px;"><img src="1001455339.jpeg" alt="Logo Copão" style="width:44px; height:44px; object-fit:cover; border-radius:10px; vertical-align:middle;" /> 🏆</div>
+    <div style="font-weight:800; font-size:1rem; color:#6ee7b7;">8ª EDIÇÃO • COPÃO NOSSA SENHORA DA CONCEIÇÃO</div>
+    <div style="color:var(--muted); font-size:0.84rem; margin-top:4px;">18, 19 e 20 de Dezembro de 2026 • Mocajuba - Pará • Futsal Masculino Adulto • R$ 70 mil em Premiação</div>
+    <div class="creator-sign">⚡ Plataforma criada por <strong>Gustavo Nunes</strong></div>
+  </div>
+</footer>
 
 <script>
     const SUPABASE_URL = 'https://rqbcqpewvyjplqnjbkxd.supabase.co';
@@ -605,8 +680,12 @@
       partidas: [],
       noticias: [],
       premiacoes: [],
-    patrocinadores: []
+      patrocinadores: []
     };
+
+    function getLocalMap(key) {
+      try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { return {}; }
+    }
 
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -650,6 +729,19 @@
       renderJogos();
     }
 
+    function statusDisciplinarAtleta(j) {
+      const am = Number(j.amarelos) || 0;
+      const vm = Number(j.vermelhos) || 0;
+      const cumprido = Boolean(j.suspenso_cumprido);
+      if ((am >= 2 || vm >= 1) && !cumprido) {
+        return { tipo: 'suspenso', badge: '<span class="badge b-red">🚫 Suspenso</span>' };
+      }
+      if (am === 1) {
+        return { tipo: 'pendurado', badge: '<span class="badge b-gold">⚠️ Pendurado</span>' };
+      }
+      return { tipo: 'livre', badge: '<span class="badge b-green">✅ Liberado</span>' };
+    }
+
     async function initPublico() {
       const { data: camps } = await db.from('campeonatos').select('*').order('created_at', { ascending: false });
       const sel = document.getElementById('pubCampSelect');
@@ -658,7 +750,6 @@
         return;
       }
       pubState.camps = camps;
-      // Prioriza automaticamente o campeonato do Copão se já existir
       const copao = camps.find(c => /cop[ãa]o|conceic|conceiç|mocajuba/i.test(c.nome || ''));
       const ordenados = copao ? [copao, ...camps.filter(c => c.id !== copao.id)] : camps;
       sel.innerHTML = ordenados.map(c => `<option value="${c.id}">${esc(c.nome)} (${c.ano || '2026'})</option>`).join('');
@@ -687,36 +778,57 @@
         db.from('premiacoes').select('*').eq('campeonato_id', cid).order('created_at', { ascending: false })
       ]);
 
+      const localJogs = getLocalMap('copao_sumula_jogadores');
+      const localParts = getLocalMap('copao_faltas_partidas');
+
       pubState.equipes = eqR.data || [];
-      pubState.jogadores = jogR.data || [];
+      pubState.jogadores = (jogR.data || []).map(j => {
+        const loc = localJogs[String(j.id)] || {};
+        return {
+          ...j,
+          gols: j.gols ?? loc.gols ?? 0,
+          amarelos: j.amarelos ?? loc.amarelos ?? 0,
+          vermelhos: j.vermelhos ?? loc.vermelhos ?? 0,
+          suspenso_cumprido: j.suspenso_cumprido ?? loc.suspenso_cumprido ?? false
+        };
+      });
       pubState.grupos = grpR.data || [];
       const gIds = new Set(pubState.grupos.map(g => String(g.id)));
       pubState.grupoEquipes = (geR.data || []).filter(ge => gIds.has(String(ge.grupo_id)));
-      pubState.partidas = partR.data || [];
+      pubState.partidas = (partR.data || []).map(p => {
+        const loc = localParts[String(p.id)] || {};
+        return {
+          ...p,
+          faltas_casa_1t: p.faltas_casa_1t ?? loc.faltas_casa_1t ?? 0,
+          faltas_fora_1t: p.faltas_fora_1t ?? loc.faltas_fora_1t ?? 0,
+          faltas_casa_2t: p.faltas_casa_2t ?? loc.faltas_casa_2t ?? 0,
+          faltas_fora_2t: p.faltas_fora_2t ?? loc.faltas_fora_2t ?? 0
+        };
+      });
       pubState.noticias = notR.data || [];
       pubState.premiacoes = premR.data || [];
       const { data: patData } = await db
-      .from('patrocinadores')
-      .select('*')
-      .eq('campeonato_id', cid)
-      .order('ordem', { ascending: true })
-      .order('id', { ascending: true });
-    pubState.patrocinadores = patData || [];
-    renderPatrocinadoresPublico();
+        .from('patrocinadores')
+        .select('*')
+        .eq('campeonato_id', cid)
+        .order('ordem', { ascending: true })
+        .order('id', { ascending: true });
+      pubState.patrocinadores = patData || [];
+      renderPatrocinadoresPublico();
       renderPublico();
     }
-function renderPatrocinadoresPublico() {
+
+    function renderPatrocinadoresPublico() {
       const grid = document.getElementById('gridPatrocinadores');
-  const footerGrid = document.getElementById('footerPatrocinadores');
+      const footerGrid = document.getElementById('footerPatrocinadores');
       if (!grid) return;
 
       if (!pubState.patrocinadores || !pubState.patrocinadores.length) {
-       if (footerGrid) footerGrid.innerHTML = '';
+        if (footerGrid) footerGrid.innerHTML = '';
         grid.innerHTML = '<p style="text-align:center; color:var(--muted); padding:20px;">Nenhum patrocinador cadastrado ainda.</p>';
         return;
       }
 
-      // Ordem 1 = Logo Grande (Destaque) | Ordem 2 ou maior = Logo Pequena (Normal)
       const grandes = pubState.patrocinadores.filter(p => Number(p.ordem) === 1);
       const pequenos = pubState.patrocinadores.filter(p => Number(p.ordem) !== 1);
 
@@ -749,7 +861,7 @@ function renderPatrocinadoresPublico() {
       }
 
       grid.innerHTML = html;
-  if (footerGrid) {
+      if (footerGrid) {
         const ordenados = [...pubState.patrocinadores].sort((a, b) => (Number(a.ordem) || 999) - (Number(b.ordem) || 999) || (a.id - b.id));
         footerGrid.innerHTML = `
           <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:2px; color:#fbbf24; font-weight:700; margin-bottom:12px;">🤝 Patrocinadores Oficiais</div>
@@ -763,6 +875,7 @@ function renderPatrocinadoresPublico() {
         `;
       }
     }
+
     function origemLabel(og) {
       if (!og) return '';
       const s = String(og);
@@ -844,7 +957,6 @@ function renderPatrocinadoresPublico() {
         });
 
       tabela.forEach(t => t.sg = t.gp - t.gc);
-      // Critérios oficiais do Futsal: Pontos -> Vitórias -> Saldo de Gols -> Gols Pró -> Menos Gols Sofridos
       tabela.sort((a, b) => b.pts - a.pts || b.v - a.v || b.sg - a.sg || b.gp - a.gp || a.gc - b.gc);
 
       document.getElementById('pubTbClass').innerHTML = tabela.map((t, i) => `
@@ -878,6 +990,27 @@ function renderPatrocinadoresPublico() {
       const placar = aguardando ? 'x' : `${p.gols_casa ?? 0} x ${p.gols_fora ?? 0}`;
       const isWO = p.status === 'finalizada' && ((Number(p.gols_casa) === 3 && Number(p.gols_fora) === 0) || (Number(p.gols_casa) === 0 && Number(p.gols_fora) === 3));
 
+      const c1 = Number(p.faltas_casa_1t) || 0;
+      const f1 = Number(p.faltas_fora_1t) || 0;
+      const c2 = Number(p.faltas_casa_2t) || 0;
+      const f2 = Number(p.faltas_fora_2t) || 0;
+      const temFaltas = (c1 + f1 + c2 + f2) > 0;
+      const estouro1T = c1 >= 6 || f1 >= 6;
+      const estouro2T = c2 >= 6 || f2 >= 6;
+
+      const faltasHtml = temFaltas ? `
+        <div class="faltas-bar">
+          <div class="faltas-row">
+            <span style="color:var(--muted);">⏱️ 1º Tempo Faltas:</span>
+            <span><strong style="color:${c1 >= 6 ? '#fca5a5' : '#e2e8f0'};">${c1}</strong> × <strong style="color:${f1 >= 6 ? '#fca5a5' : '#e2e8f0'};">${f1}</strong> ${estouro1T ? '<span class="estouro-pill">🚨 Tiro 10m</span>' : ''}</span>
+          </div>
+          <div class="faltas-row">
+            <span style="color:var(--muted);">⏱️ 2º Tempo Faltas:</span>
+            <span><strong style="color:${c2 >= 6 ? '#fca5a5' : '#e2e8f0'};">${c2}</strong> × <strong style="color:${f2 >= 6 ? '#fca5a5' : '#e2e8f0'};">${f2}</strong> ${estouro2T ? '<span class="estouro-pill">🚨 Tiro 10m</span>' : ''}</span>
+          </div>
+        </div>
+      ` : '';
+
       const lado = (x) => `
         <div class="team-col">
           <img src="${x.img}" class="${x.tbd ? 'tbd-img' : ''}" onerror="this.src='${DEFAULT_IMG}'">
@@ -904,6 +1037,7 @@ function renderPatrocinadoresPublico() {
             <div class="score-pill">${placar}</div>
             ${lado(f)}
           </div>
+          ${faltasHtml}
           <div style="text-align:center; font-size:0.78rem; color:var(--muted); line-height:1.6;">
             ${d ? `📅 ${esc(fmtDiaCurto(d))} • 🕒 <strong style="color:#e2e8f0; font-size:0.86rem;">${esc(fmtHora(d))}</strong>` : '📅 Data e horário a definir'}<br>
             📍 ${esc(p.local || 'Quadra Poliesportiva • Mocajuba')}
@@ -1049,7 +1183,6 @@ function renderPatrocinadoresPublico() {
         return `<div class="bk-box ${m.final ? 'bk-final' : ''}" style="left:${m.x}px; top:${m.top}px; width:${BW}px; height:${BH}px;"><div class="bk-tag">${esc(tag)}</div>${row('casa')}${row('fora')}</div>`;
       }).join('');
 
-      // Card do Campeão à direita da Final
       const finalMatch = Object.values(pos).find(m => m.final);
       let campeaoHtml = '';
       if (finalMatch) {
@@ -1073,12 +1206,68 @@ function renderPatrocinadoresPublico() {
         <svg class="bk-lines" width="${W}" height="${totalH}">${paths}</svg>${headers}${boxes}${campeaoHtml}</div></div>`;
     }
 
+    function renderArtilhariaECartoes(eqMap) {
+      const tbArt = document.getElementById('pubTbArtilharia');
+      const tbCar = document.getElementById('pubTbCartoes');
+      if (!tbArt || !tbCar) return;
+
+      const artilheiros = [...pubState.jogadores]
+        .filter(j => (Number(j.gols) || 0) > 0)
+        .sort((a, b) => (Number(b.gols) || 0) - (Number(a.gols) || 0) || a.nome.localeCompare(b.nome));
+
+      tbArt.innerHTML = artilheiros.map((j, i) => {
+        const eq = eqMap[j.equipe_id];
+        const disc = statusDisciplinarAtleta(j);
+        return `
+          <tr>
+            <td><strong style="color:${i === 0 ? 'var(--gold)' : '#fff'};">${i + 1}º</strong></td>
+            <td>
+              <div style="display:flex; align-items:center; gap:9px;">
+                <img src="${esc(j.foto_url || DEFAULT_IMG)}" class="avatar-sm" onerror="this.src='${DEFAULT_IMG}'">
+                <strong>${esc(j.nome)}${j.numero ? ' (#' + esc(j.numero) + ')' : ''}</strong>
+              </div>
+            </td>
+            <td>${eq ? esc(eq.nome) : '—'}</td>
+            <td><strong style="font-family:'Orbitron',sans-serif; font-size:1.1rem; color:var(--gold);">⚽ ${Number(j.gols) || 0}</strong></td>
+            <td>${disc.badge}</td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="5">Nenhum gol individual registrado ainda.</td></tr>';
+
+      const disciplinados = [...pubState.jogadores]
+        .filter(j => (Number(j.amarelos) || 0) > 0 || (Number(j.vermelhos) || 0) > 0)
+        .sort((a, b) => {
+          const sa = statusDisciplinarAtleta(a).tipo === 'suspenso' ? 2 : 1;
+          const sb = statusDisciplinarAtleta(b).tipo === 'suspenso' ? 2 : 1;
+          return sb - sa || (Number(b.vermelhos) || 0) - (Number(a.vermelhos) || 0) || (Number(b.amarelos) || 0) - (Number(a.amarelos) || 0);
+        });
+
+      tbCar.innerHTML = disciplinados.map(j => {
+        const eq = eqMap[j.equipe_id];
+        const disc = statusDisciplinarAtleta(j);
+        return `
+          <tr>
+            <td>
+              <div style="display:flex; align-items:center; gap:9px;">
+                <img src="${esc(j.foto_url || DEFAULT_IMG)}" class="avatar-sm" onerror="this.src='${DEFAULT_IMG}'">
+                <strong>${esc(j.nome)}${j.numero ? ' (#' + esc(j.numero) + ')' : ''}</strong>
+              </div>
+            </td>
+            <td>${eq ? esc(eq.nome) : '—'}</td>
+            <td><strong style="color:var(--gold);">🟨 ${Number(j.amarelos) || 0}</strong></td>
+            <td><strong style="color:#fca5a5;">🟥 ${Number(j.vermelhos) || 0}</strong></td>
+            <td>${disc.badge}</td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="5">Nenhum cartão registrado até o momento.</td></tr>';
+    }
+
     function renderPublico() {
+      const eqMap = Object.fromEntries(pubState.equipes.map(e => [e.id, e]));
       renderClassificacao();
       renderJogos();
       renderChavePublica();
-
-      const eqMap = Object.fromEntries(pubState.equipes.map(e => [e.id, e]));
+      renderArtilhariaECartoes(eqMap);
 
       document.getElementById('pubEquipesGrid').innerHTML = pubState.equipes.map(e => {
         const jogs = pubState.jogadores.filter(j => String(j.equipe_id) === String(e.id));
@@ -1093,12 +1282,29 @@ function renderPatrocinadoresPublico() {
             </div>
             <div style="font-size:0.8rem; color:var(--gold); font-weight:700; margin-bottom:8px;">Elenco Inscrito (${jogs.length}):</div>
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              ${jogs.map(j => `
-                <div style="display:inline-flex; align-items:center; gap:7px; padding:4px 10px 4px 5px; border-radius:999px; background:rgba(16,185,129,0.16); border:1px solid rgba(52,211,153,0.35);">
-                  <img src="${esc(j.foto_url || DEFAULT_IMG)}" class="avatar-sm" style="width:26px; height:26px;" onerror="this.src='${DEFAULT_IMG}'">
-                  <span style="font-size:0.78rem; font-weight:700; color:#e2e8f0;">${j.numero ? '#' + esc(j.numero) + ' ' : ''}${esc(j.nome)}${j.posicao ? ' (' + esc(j.posicao) + ')' : ''}</span>
-                </div>
-              `).join('') || '<span style="color:var(--muted); font-size:0.8rem;">Atletas em atualização</span>'}
+              ${jogs.map(j => {
+                const disc = statusDisciplinarAtleta(j);
+                const gols = Number(j.gols) || 0;
+                const am = Number(j.amarelos) || 0;
+                const vm = Number(j.vermelhos) || 0;
+                const tagDisc = disc.tipo === 'suspenso'
+                  ? '<span style="background:rgba(239,68,68,0.28); color:#fca5a5; padding:1px 6px; border-radius:6px; font-size:0.68rem; font-weight:800;">🚫 Suspenso</span>'
+                  : disc.tipo === 'pendurado'
+                    ? '<span style="background:rgba(251,191,36,0.25); color:#fde68a; padding:1px 6px; border-radius:6px; font-size:0.68rem; font-weight:800;">⚠️ Pendurado</span>'
+                    : '';
+                return `
+                  <div style="display:inline-flex; align-items:center; gap:7px; padding:4px 10px 4px 5px; border-radius:999px; background:rgba(16,185,129,0.16); border:1px solid ${disc.tipo === 'suspenso' ? 'rgba(239,68,68,0.55)' : 'rgba(52,211,153,0.35)'};">
+                    <img src="${esc(j.foto_url || DEFAULT_IMG)}" class="avatar-sm" style="width:26px; height:26px;" onerror="this.src='${DEFAULT_IMG}'">
+                    <span style="font-size:0.78rem; font-weight:700; color:#e2e8f0;">
+                      ${j.numero ? '#' + esc(j.numero) + ' ' : ''}${esc(j.nome)}${j.posicao ? ' (' + esc(j.posicao) + ')' : ''}
+                      ${gols > 0 ? ` • ⚽${gols}` : ''}
+                      ${am > 0 ? ` • 🟨${am}` : ''}
+                      ${vm > 0 ? ` • 🟥${vm}` : ''}
+                    </span>
+                    ${tagDisc}
+                  </div>
+                `;
+              }).join('') || '<span style="color:var(--muted); font-size:0.8rem;">Atletas em atualização</span>'}
             </div>
           </div>
         `;
