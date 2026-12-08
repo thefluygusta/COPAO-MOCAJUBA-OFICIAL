@@ -416,6 +416,79 @@
       box-shadow: 0 25px 60px rgba(0,0,0,0.75);
     }
 
+    /* FALTAS COLETIVAS NO MODAL DE PLACAR */
+    .faltas-panel {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(5, 18, 12, 0.85);
+      border: 1px solid var(--border);
+    }
+    .tempo-tabs {
+      display: flex;
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+    .tempo-btn {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .tempo-btn.active {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--green-bright);
+      color: #fff;
+    }
+    .faltas-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .falta-box {
+      background: rgba(12, 38, 26, 0.7);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .falta-box.limite {
+      border-color: var(--yellow);
+      background: rgba(245, 158, 11, 0.14);
+    }
+    .falta-box.estouro {
+      border-color: var(--red);
+      background: rgba(239, 68, 68, 0.2);
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.28);
+    }
+    .falta-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 900;
+      margin: 4px 0;
+    }
+    .estouro-banner {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.22);
+      border: 1px solid rgba(239, 68, 68, 0.65);
+      color: #fecaca;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-align: center;
+      animation: pulseAlert 1.4s infinite;
+    }
+    @keyframes pulseAlert {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+
     /* TOAST */
     #toastBox {
       position: fixed;
@@ -498,7 +571,7 @@
   <!-- TELA DE LOGIN -->
   <div id="loginScreen">
     <div class="login-card">
-<div class="login-badge"><img src="1001455339.jpeg" alt="Logo Copão" style="width:100%; height:100%; object-fit:cover; border-radius:inherit;" /></div>
+      <div class="login-badge"><img src="1001455339.jpeg" alt="Logo Copão" style="width:100%; height:100%; object-fit:cover; border-radius:inherit;" /></div>
       <h1 class="brand-title">8º COPÃO NOSSA SENHORA DA CONCEIÇÃO</h1>
       <p style="color:var(--muted); font-size:0.85rem; margin:6px 0 22px;">
         Futsal Masculino Adulto • Mocajuba - PA • Painel Administrativo
@@ -526,7 +599,7 @@
   <div id="appShell">
     <aside class="sidebar" id="sidebar">
       <div class="side-header">
-   <div class="side-icon"><img src="1001455339.jpeg" alt="Logo Copão" style="width:100%; height:100%; object-fit:cover; border-radius:inherit;" /></div>
+        <div class="side-icon"><img src="1001455339.jpeg" alt="Logo Copão" style="width:100%; height:100%; object-fit:cover; border-radius:inherit;" /></div>
         <div>
           <div class="brand-title" style="font-size:0.96rem;">8º COPÃO 2026</div>
           <div style="font-size:0.72rem; color:#a7f3d0; line-height:1.25;">Nossa Senhora da Conceição • Mocajuba-PA</div>
@@ -605,8 +678,8 @@
           <h3 style="margin-bottom:10px; color:var(--gold);">📋 Como começar o 8º Copão Nossa Senhora da Conceição</h3>
           <p style="color:#d1fae5; font-size:0.92rem; line-height:1.65;">
             1. Na aba <strong>Campeonato / Edição</strong>, crie o torneio <strong>8º Copão Nossa Senhora da Conceição 2026</strong> (e deixe selecionado no topo).<br>
-            2. Cadastre todas as equipes na aba <strong>Equipes</strong> (ou várias de uma vez na aba <strong>Importar Equipes em Lote</strong>) e os jogadores na aba <strong>Atletas</strong>.<br>
-            3. Organize os grupos na aba <strong>Grupos / Chaves</strong> ou gere o mata-mata automático na aba <strong>Chaveamento</strong> — ao lançar o placar, o vencedor avança sozinho até a Grande Final!
+            2. Cadastre todas as equipes na aba <strong>Equipes</strong> (ou várias de uma vez na aba <strong>Importar Equipes em Lote</strong>) e os jogadores na aba <strong>Atletas</strong> (com controle de gols, cartões e suspensão automática).<br>
+            3. Organize os grupos na aba <strong>Grupos / Chaves</strong> ou gere o mata-mata automático na aba <strong>Chaveamento</strong> — ao lançar o placar, você também controla as faltas coletivas por tempo e avança o vencedor até a Grande Final!
           </p>
         </div>
       </section>
@@ -773,14 +846,18 @@
         </div>
 
         <div class="card table-wrap">
+          <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
+            ⚖️ <strong>Regra Disciplinar do Futsal:</strong> 1 Cartão Amarelo = <span class="badge b-gold">⚠️ Pendurado</span> • 2 Cartões Amarelos ou 1 Cartão Vermelho = <span class="badge b-red">🚫 Suspenso</span>. Clique em <strong>📋 Súmula</strong> para lançar gols ou cartões.
+          </p>
           <table>
             <thead>
               <tr>
                 <th>Foto</th>
-                <th>Nome</th>
+                <th>Nome & Status</th>
                 <th>Nº</th>
                 <th>Posição</th>
                 <th>Equipe</th>
+                <th>Gols / Cartões</th>
                 <th>Ações</th>
               </tr>
             </thead>
@@ -951,12 +1028,12 @@
             <div class="form-group">
               <label>Ordem dos confrontos iniciais</label>
               <select id="genOrdem">
-              <option value="top2_cruzado">Top 2 de cada Chave — Cruzamento Olímpico (1ºA x 2ºB...)</option>
-              <option value="top4_cruzado">Top 4 de cada Chave — Oitavas Cruzadas (1ºA x 4ºB...)</option>
-              <option value="top1_grupos">Apenas o 1º Líder de cada Chave</option>
-              <option value="cadastro">Todos os times (ordem de cadastro)</option>
-              <option value="sorteio">Todos os times (sorteio aleatório)</option>
-            </select>
+                <option value="top2_cruzado">Top 2 de cada Chave — Cruzamento Olímpico (1ºA x 2ºB...)</option>
+                <option value="top4_cruzado">Top 4 de cada Chave — Oitavas Cruzadas (1ºA x 4ºB...)</option>
+                <option value="top1_grupos">Apenas o 1º Líder de cada Chave</option>
+                <option value="cadastro">Todos os times (ordem de cadastro)</option>
+                <option value="sorteio">Todos os times (sorteio aleatório)</option>
+              </select>
             </div>
             <div class="form-group">
               <label>Turno padrão</label>
@@ -1098,6 +1175,7 @@
         </div>
         <div id="listaPremiacoes" class="form-grid"></div>
       </section>
+
       <!-- TAB: PATROCINADORES -->
       <section id="tab-patrocinadores" class="tab-pane">
         <div class="card">
@@ -1109,7 +1187,7 @@
                 <label>Nome do Patrocinador / Empresa *</label>
                 <input type="text" id="patNome" required placeholder="Ex: Supermercado Central" />
               </div>
-           <div class="form-group">
+              <div class="form-group">
                 <label>Tamanho da Logo na Aba</label>
                 <select id="patOrdem">
                   <option value="1">⭐ Logo Grande (Destaque no Topo)</option>
@@ -1149,6 +1227,7 @@
           </table>
         </div>
       </section>
+
       <!-- TAB 11: IMPORTADOR EM LOTE -->
       <section id="tab-importar" class="tab-pane">
         <div class="card" style="border-color:rgba(251,191,36,0.4);">
@@ -1177,7 +1256,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
     </main>
   </div>
 
-  <!-- MODAL PLACAR DA PARTIDA -->
+  <!-- MODAL PLACAR DA PARTIDA + FALTAS COLETIVAS -->
   <div class="modal" id="modalPlacar">
     <div class="modal-card">
       <h3 style="margin-bottom:14px;">⚽ Lançar Placar — Futsal Masculino</h3>
@@ -1212,9 +1291,93 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
           </select>
         </div>
       </div>
-      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:14px;">
+
+      <!-- CONTADOR DE FALTAS COLETIVAS (1º E 2º TEMPO) -->
+      <div class="faltas-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <strong style="font-size:0.84rem; color:var(--green-bright);">⚖️ Faltas Coletivas (Estouro na 6ª Falta)</strong>
+          <span style="font-size:0.72rem; color:var(--muted);">Zera no 2º tempo</span>
+        </div>
+        <div class="tempo-tabs">
+          <button type="button" id="btnTempo1" class="tempo-btn active" onclick="selecionarTempoFalta(1)">⏱️ 1º Tempo</button>
+          <button type="button" id="btnTempo2" class="tempo-btn" onclick="selecionarTempoFalta(2)">⏱️ 2º Tempo</button>
+        </div>
+        <div class="faltas-grid">
+          <div class="falta-box" id="boxFaltaCasa">
+            <div style="font-size:0.75rem; font-weight:700; color:#d1fae5; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" id="lblFaltaCasa">Mandante</div>
+            <div class="falta-num" id="numFaltaCasa">0</div>
+            <div style="font-size:0.7rem; color:var(--muted); margin-bottom:6px;" id="statusFaltaCasa">0 / 5 faltas</div>
+            <div style="display:flex; gap:6px; justify-content:center;">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="alterarFalta('casa', -1)">-1</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="alterarFalta('casa', 1)">+1 Falta</button>
+            </div>
+          </div>
+          <div class="falta-box" id="boxFaltaFora">
+            <div style="font-size:0.75rem; font-weight:700; color:#d1fae5; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" id="lblFaltaFora">Visitante</div>
+            <div class="falta-num" id="numFaltaFora">0</div>
+            <div style="font-size:0.7rem; color:var(--muted); margin-bottom:6px;" id="statusFaltaFora">0 / 5 faltas</div>
+            <div style="display:flex; gap:6px; justify-content:center;">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="alterarFalta('fora', -1)">-1</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="alterarFalta('fora', 1)">+1 Falta</button>
+            </div>
+          </div>
+        </div>
+        <div id="alertaEstouroFaltas" class="estouro-banner" style="display:none;"></div>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
         <button class="btn btn-ghost" onclick="closeModal('modalPlacar')">Cancelar</button>
         <button class="btn btn-success" onclick="salvarPlacar()">💾 Salvar Resultado</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SÚMULA INDIVIDUAL DO ATLETA (GOLS, CARTÕES & SUSPENSÃO) -->
+  <div class="modal" id="modalSumulaAtleta">
+    <div class="modal-card" style="max-width:460px;">
+      <h3 style="margin-bottom:4px;">📋 Súmula do Atleta</h3>
+      <p id="sumulaAtletaSub" style="font-size:0.84rem; color:var(--green-bright); font-weight:700; margin-bottom:14px;"></p>
+      <input type="hidden" id="sumulaJogId" />
+
+      <div id="sumulaStatusBanner" style="padding:10px 12px; border-radius:12px; margin-bottom:14px; font-size:0.84rem; font-weight:700;"></div>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-radius:12px; background:rgba(5,18,12,0.85); border:1px solid var(--border);">
+          <span>⚽ <strong>Gols Marcados</strong></span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="alterarStatAtleta('gols', -1)">-1</button>
+            <strong id="valAtletaGols" style="font-family:'Orbitron',sans-serif; font-size:1.1rem; min-width:24px; text-align:center;">0</strong>
+            <button type="button" class="btn btn-success btn-sm" onclick="alterarStatAtleta('gols', 1)">+1</button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-radius:12px; background:rgba(5,18,12,0.85); border:1px solid rgba(251,191,36,0.35);">
+          <span>🟨 <strong>Cartões Amarelos</strong> <small style="color:var(--muted); display:block;">1 = Pendurado • 2 = Suspenso</small></span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="alterarStatAtleta('amarelos', -1)">-1</button>
+            <strong id="valAtletaAmarelos" style="font-family:'Orbitron',sans-serif; font-size:1.1rem; color:var(--gold); min-width:24px; text-align:center;">0</strong>
+            <button type="button" class="btn btn-gold btn-sm" onclick="alterarStatAtleta('amarelos', 1)">+1</button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-radius:12px; background:rgba(5,18,12,0.85); border:1px solid rgba(239,68,68,0.35);">
+          <span>🟥 <strong>Cartões Vermelhos</strong> <small style="color:var(--muted); display:block;">1 = Suspensão automática</small></span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="alterarStatAtleta('vermelhos', -1)">-1</button>
+            <strong id="valAtletaVermelhos" style="font-family:'Orbitron',sans-serif; font-size:1.1rem; color:#fca5a5; min-width:24px; text-align:center;">0</strong>
+            <button type="button" class="btn btn-danger btn-sm" onclick="alterarStatAtleta('vermelhos', 1)">+1</button>
+          </div>
+        </div>
+
+        <label style="display:flex; align-items:center; gap:8px; margin-top:4px; padding:10px; border-radius:10px; background:rgba(255,255,255,0.04); cursor:pointer;">
+          <input type="checkbox" id="chkSuspensoCumprido" style="width:auto;" onchange="atualizarPreviewSumulaAtleta()" />
+          <span style="font-size:0.82rem; color:#d1fae5;">✅ Atleta já cumpriu a suspensão automática (liberar para jogar)</span>
+        </label>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('modalSumulaAtleta')">Fechar</button>
+        <button type="button" class="btn btn-primary" onclick="salvarSumulaAtleta()">💾 Salvar Súmula</button>
       </div>
     </div>
   </div>
@@ -1255,6 +1418,18 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       noticias: [],
       premiacoes: []
     };
+
+    // CACHE LOCAL AUXILIAR PARA FALTAS E SÚMULA DO ATLETA (FUNCIONA MESMO SEM ALTERAR TABELA NO SUPABASE)
+    function getLocalMap(key) {
+      try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { return {}; }
+    }
+    function setLocalItem(key, id, val) {
+      try {
+        const map = getLocalMap(key);
+        map[String(id)] = val;
+        localStorage.setItem(key, JSON.stringify(map));
+      } catch (e) {}
+    }
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1422,13 +1597,34 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
         supabaseClient.from('premiacoes').select('*').eq('campeonato_id', cid).order('created_at', { ascending: false })
       ]);
 
+      const localJogs = getLocalMap('copao_sumula_jogadores');
+      const localParts = getLocalMap('copao_faltas_partidas');
+
       state.equipes = eqR.data || [];
-      state.jogadores = jogR.data || [];
+      state.jogadores = (jogR.data || []).map(j => {
+        const loc = localJogs[String(j.id)] || {};
+        return {
+          ...j,
+          gols: j.gols ?? loc.gols ?? 0,
+          amarelos: j.amarelos ?? loc.amarelos ?? 0,
+          vermelhos: j.vermelhos ?? loc.vermelhos ?? 0,
+          suspenso_cumprido: j.suspenso_cumprido ?? loc.suspenso_cumprido ?? false
+        };
+      });
       state.grupos = grpR.data || [];
       state.grupo_equipes = geR.data || [];
       const gIds = new Set(state.grupos.map(g => String(g.id)));
       state.grupoEquipes = (geR.data || []).filter(ge => gIds.has(String(ge.grupo_id)));
-      state.partidas = partR.data || [];
+      state.partidas = (partR.data || []).map(p => {
+        const loc = localParts[String(p.id)] || {};
+        return {
+          ...p,
+          faltas_casa_1t: p.faltas_casa_1t ?? loc.faltas_casa_1t ?? 0,
+          faltas_fora_1t: p.faltas_fora_1t ?? loc.faltas_fora_1t ?? 0,
+          faltas_casa_2t: p.faltas_casa_2t ?? loc.faltas_casa_2t ?? 0,
+          faltas_fora_2t: p.faltas_fora_2t ?? loc.faltas_fora_2t ?? 0
+        };
+      });
       state.noticias = notR.data || [];
       state.premiacoes = premR.data || [];
       await loadPatrocinadores();
@@ -1718,7 +1914,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       `).join('') || '<tr><td colspan="5">Nenhuma equipe cadastrada ainda.</td></tr>';
     }
 
-    // JOGADORES CRUD
+    // JOGADORES CRUD + SÚMULA DISCIPLINAR (2 AMARELOS OU 1 VERMELHO = SUSPENSO)
     $('formJogador').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!state.campeonatoId) return toast('Selecione um campeonato!', 'error');
@@ -1762,27 +1958,136 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       setEditMode('btnSalvarJog', 'btnCancelJog', false, '', '+ Cadastrar Atleta');
     }
 
+    function statusDisciplinarAtleta(j) {
+      const am = Number(j.amarelos) || 0;
+      const vm = Number(j.vermelhos) || 0;
+      const cumprido = Boolean(j.suspenso_cumprido);
+      if ((am >= 2 || vm >= 1) && !cumprido) {
+        return { tipo: 'suspenso', badge: '<span class="badge b-red">🚫 Suspenso</span>' };
+      }
+      if (am === 1) {
+        return { tipo: 'pendurado', badge: '<span class="badge b-gold">⚠️ Pendurado</span>' };
+      }
+      return { tipo: 'livre', badge: '' };
+    }
+
+    let sumulaAtletaTemp = { gols: 0, amarelos: 0, vermelhos: 0 };
+
+    function abrirSumulaAtleta(id) {
+      const j = state.jogadores.find(x => x.id == id);
+      if (!j) return;
+      const eq = state.equipes.find(e => String(e.id) === String(j.equipe_id));
+      $('sumulaJogId').value = j.id;
+      $('sumulaAtletaSub').textContent = `${j.nome}${j.numero ? ' (#' + j.numero + ')' : ''} • ${eq ? eq.nome : 'Sem equipe'}`;
+      sumulaAtletaTemp = {
+        gols: Number(j.gols) || 0,
+        amarelos: Number(j.amarelos) || 0,
+        vermelhos: Number(j.vermelhos) || 0
+      };
+      $('chkSuspensoCumprido').checked = Boolean(j.suspenso_cumprido);
+      atualizarPreviewSumulaAtleta();
+      openModal('modalSumulaAtleta');
+    }
+
+    function alterarStatAtleta(campo, delta) {
+      const prevAm = sumulaAtletaTemp.amarelos;
+      const prevVm = sumulaAtletaTemp.vermelhos;
+      sumulaAtletaTemp[campo] = Math.max(0, (sumulaAtletaTemp[campo] || 0) + delta);
+      // Se recebeu novo cartão que gera suspensão, desmarca "suspensão já cumprida" automaticamente
+      if ((campo === 'amarelos' && sumulaAtletaTemp.amarelos > prevAm && sumulaAtletaTemp.amarelos >= 2) ||
+          (campo === 'vermelhos' && sumulaAtletaTemp.vermelhos > prevVm && sumulaAtletaTemp.vermelhos >= 1)) {
+        $('chkSuspensoCumprido').checked = false;
+      }
+      atualizarPreviewSumulaAtleta();
+    }
+
+    function atualizarPreviewSumulaAtleta() {
+      $('valAtletaGols').textContent = sumulaAtletaTemp.gols;
+      $('valAtletaAmarelos').textContent = sumulaAtletaTemp.amarelos;
+      $('valAtletaVermelhos').textContent = sumulaAtletaTemp.vermelhos;
+
+      const banner = $('sumulaStatusBanner');
+      const st = statusDisciplinarAtleta({
+        ...sumulaAtletaTemp,
+        suspenso_cumprido: $('chkSuspensoCumprido').checked
+      });
+
+      if (st.tipo === 'suspenso') {
+        banner.style.background = 'rgba(239, 68, 68, 0.22)';
+        banner.style.border = '1px solid rgba(239, 68, 68, 0.6)';
+        banner.style.color = '#fecaca';
+        banner.textContent = '🚫 ATLETA SUSPENSO — Atingiu 2 cartões amarelos ou 1 vermelho direto.';
+      } else if (st.tipo === 'pendurado') {
+        banner.style.background = 'rgba(245, 158, 11, 0.2)';
+        banner.style.border = '1px solid rgba(251, 191, 36, 0.55)';
+        banner.style.color = '#fde68a';
+        banner.textContent = '⚠️ ATLETA PENDURADO — Possui 1 cartão amarelo (próximo amarelo suspende).';
+      } else {
+        banner.style.background = 'rgba(16, 185, 129, 0.16)';
+        banner.style.border = '1px solid rgba(52, 211, 153, 0.45)';
+        banner.style.color = '#a7f3d0';
+        banner.textContent = '✅ CONDIÇÃO DE JOGO LIBERADA — Nenhuma suspensão pendente.';
+      }
+    }
+
+    async function salvarSumulaAtleta() {
+      const id = $('sumulaJogId').value;
+      const dados = {
+        gols: sumulaAtletaTemp.gols,
+        amarelos: sumulaAtletaTemp.amarelos,
+        vermelhos: sumulaAtletaTemp.vermelhos,
+        suspenso_cumprido: $('chkSuspensoCumprido').checked
+      };
+
+      // Salva localmente para garantir funcionamento imediato
+      setLocalItem('copao_sumula_jogadores', id, dados);
+
+      // Tenta persistir também no Supabase caso as colunas existam
+      await supabaseClient.from('jogadores').update(dados).eq('id', id);
+
+      const j = state.jogadores.find(x => String(x.id) === String(id));
+      if (j) Object.assign(j, dados);
+
+      toast('Súmula do atleta atualizada!');
+      closeModal('modalSumulaAtleta');
+      renderJogadoresTable();
+    }
+
     function renderJogadoresTable() {
       const eqMap = Object.fromEntries(state.equipes.map(e => [e.id, e]));
       $('tbJogadores').innerHTML = state.jogadores.map(j => {
         const eq = eqMap[j.equipe_id];
+        const disc = statusDisciplinarAtleta(j);
+        const gols = Number(j.gols) || 0;
+        const am = Number(j.amarelos) || 0;
+        const vm = Number(j.vermelhos) || 0;
         return `
           <tr>
             <td><img src="${j.foto_url || DEFAULT_IMG}" class="avatar-sm" onerror="this.src='${DEFAULT_IMG}'"></td>
-            <td><strong>${esc(j.nome)}</strong></td>
+            <td>
+              <strong>${esc(j.nome)}</strong>
+              ${disc.badge ? `<div style="margin-top:4px;">${disc.badge}</div>` : ''}
+            </td>
             <td>${j.numero ? '#' + j.numero : '-'}</td>
             <td>${esc(j.posicao || '-')}</td>
             <td>${eq ? esc(eq.nome) : '-'}</td>
+            <td style="font-size:0.82rem; white-space:nowrap;">
+              <span title="Gols">⚽ <strong>${gols}</strong></span> •
+              <span title="Cartões Amarelos" style="color:var(--gold);">🟨 <strong>${am}</strong></span> •
+              <span title="Cartões Vermelhos" style="color:#fca5a5;">🟥 <strong>${vm}</strong></span>
+            </td>
             <td>
               <div class="acoes-cell">
+                <button class="btn btn-gold btn-sm" onclick="abrirSumulaAtleta('${j.id}')">📋 Súmula</button>
                 <button class="btn btn-ghost btn-sm" onclick="editarJogador('${j.id}')">✏️ Editar</button>
                 <button class="btn btn-danger btn-sm" onclick="deletarItem('jogadores', '${j.id}')">Excluir</button>
               </div>
             </td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="6">Nenhum atleta cadastrado.</td></tr>';
+      }).join('') || '<tr><td colspan="7">Nenhum atleta cadastrado.</td></tr>';
     }
+
     // PATROCINADORES CRUD
     state.patrocinadores = [];
 
@@ -1844,7 +2149,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
         <tr>
           <td><img src="${p.logo_url || DEFAULT_IMG}" class="avatar-sm" style="object-fit:contain; background:#fff;" onerror="this.src='${DEFAULT_IMG}'"></td>
           <td><strong>${esc(p.nome)}</strong></td>
-        <td>${Number(p.ordem) === 1 ? '<span class="badge b-gold">⭐ Logo Grande</span>' : '<span class="badge">🤝 Logo Pequena</span>'}</td>
+          <td>${Number(p.ordem) === 1 ? '<span class="badge b-gold">⭐ Logo Grande</span>' : '<span class="badge">🤝 Logo Pequena</span>'}</td>
           <td>
             <div class="acoes-cell">
               <button class="btn btn-ghost btn-sm" onclick="editarPatrocinador('${p.id}')">✏️ Editar</button>
@@ -1854,6 +2159,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
         </tr>
       `).join('') || '<tr><td colspan="4">Nenhum patrocinador cadastrado ainda.</td></tr>';
     }
+
     // GRUPOS
     $('formGrupo').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -2033,6 +2339,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       await loadCampData();
       await sincronizarChaveamento(true);
     });
+
     async function gerarTodosContraTodos() {
       if (!state.campeonatoId) return toast('Selecione um campeonato primeiro.', 'error');
       const equipes = (state.equipes || []).filter(e => e.campeonato_id == state.campeonatoId);
@@ -2057,7 +2364,6 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
           .map(p => [p.equipe_casa_id, p.equipe_fora_id].sort().join('-'))
       );
 
-      // Gera os confrontos por chave e intercala: 1º Jogo Chave A, 2º Chave B, 3º Chave C...
       const filasPorChave = {};
       Object.keys(grupos).sort().forEach(nomeGrupo => {
         const times = [...grupos[nomeGrupo]];
@@ -2157,6 +2463,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       toast(`${jogosGrupo.length} jogo(s) apagado(s)! Já pode gerar novamente.`, 'success');
       await loadCampData();
     }
+
     function editarPartida(id) {
       const p = state.partidas.find(x => x.id == id);
       if (!p) return;
@@ -2229,6 +2536,9 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       }).join('') || '<tr><td colspan="7">Nenhuma partida agendada.</td></tr>';
     }
 
+    // MODAL PLACAR + CONTADOR DE FALTAS COLETIVAS (1ºT / 2ºT + ESTOURO 6ª FALTA)
+    let faltasModalTemp = { tempo: 1, c1: 0, f1: 0, c2: 0, f2: 0 };
+
     function abrirPlacar(id) {
       const p = state.partidas.find(x => x.id == id);
       if (!p) return;
@@ -2241,14 +2551,85 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       $('editPartId').value = p.id;
       $('lblCasa').textContent = nc;
       $('lblFora').textContent = nf;
+      $('lblFaltaCasa').textContent = nc;
+      $('lblFaltaFora').textContent = nf;
       $('optPenCasa').textContent = nc;
       $('optPenFora').textContent = nf;
       $('editPenVencedor').value = '';
       $('editGolsCasa').value = p.gols_casa ?? 0;
       $('editGolsFora').value = p.gols_fora ?? 0;
       $('editPartStatus').value = p.status || 'finalizada';
+
+      faltasModalTemp = {
+        tempo: 1,
+        c1: Number(p.faltas_casa_1t) || 0,
+        f1: Number(p.faltas_fora_1t) || 0,
+        c2: Number(p.faltas_casa_2t) || 0,
+        f2: Number(p.faltas_fora_2t) || 0
+      };
+      selecionarTempoFalta(1);
       togglePenaltis();
       openModal('modalPlacar');
+    }
+
+    function selecionarTempoFalta(t) {
+      faltasModalTemp.tempo = t;
+      $('btnTempo1').classList.toggle('active', t === 1);
+      $('btnTempo2').classList.toggle('active', t === 2);
+      renderFaltasModal();
+    }
+
+    function alterarFalta(lado, delta) {
+      const t = faltasModalTemp.tempo;
+      const key = (lado === 'casa' ? 'c' : 'f') + t;
+      faltasModalTemp[key] = Math.max(0, (faltasModalTemp[key] || 0) + delta);
+      renderFaltasModal();
+    }
+
+    function renderFaltasModal() {
+      const t = faltasModalTemp.tempo;
+      const fc = faltasModalTemp['c' + t] || 0;
+      const ff = faltasModalTemp['f' + t] || 0;
+
+      $('numFaltaCasa').textContent = fc;
+      $('numFaltaFora').textContent = ff;
+
+      const atualizaBox = (boxId, statusId, qtd) => {
+        const box = $(boxId);
+        const st = $(statusId);
+        box.classList.remove('limite', 'estouro');
+        if (qtd >= 6) {
+          box.classList.add('estouro');
+          st.textContent = '🚨 ESTOUROU (Tiro 10m)';
+          st.style.color = '#fca5a5';
+        } else if (qtd === 5) {
+          box.classList.add('limite');
+          st.textContent = '⚠️ No limite (5 / 5)';
+          st.style.color = '#fde68a';
+        } else {
+          st.textContent = `${qtd} / 5 faltas`;
+          st.style.color = 'var(--muted)';
+        }
+      };
+
+      atualizaBox('boxFaltaCasa', 'statusFaltaCasa', fc);
+      atualizaBox('boxFaltaFora', 'statusFaltaFora', ff);
+
+      const banner = $('alertaEstouroFaltas');
+      const nc = $('lblFaltaCasa').textContent;
+      const nf = $('lblFaltaFora').textContent;
+      if (fc >= 6 && ff >= 6) {
+        banner.style.display = 'block';
+        banner.textContent = `🚨 ESTOURO DUPLO (${t}ºT): ${nc} e ${nf} estouraram as 5 faltas — TIRO LIVRE DIRETO (10m) SEM BARREIRA!`;
+      } else if (fc >= 6) {
+        banner.style.display = 'block';
+        banner.textContent = `🚨 ESTOURO DE FALTAS (${t}ºT): ${nc} (${fc} faltas) — TIRO LIVRE DIRETO (10m) PARA ${nf.toUpperCase()}!`;
+      } else if (ff >= 6) {
+        banner.style.display = 'block';
+        banner.textContent = `🚨 ESTOURO DE FALTAS (${t}ºT): ${nf} (${ff} faltas) — TIRO LIVRE DIRETO (10m) PARA ${nc.toUpperCase()}!`;
+      } else {
+        banner.style.display = 'none';
+      }
     }
 
     function aplicarWO(lado) {
@@ -2316,6 +2697,14 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       const gf = parseInt($('editGolsFora').value) || 0;
       const status = $('editPartStatus').value;
 
+      const dadosFaltas = {
+        faltas_casa_1t: faltasModalTemp.c1,
+        faltas_fora_1t: faltasModalTemp.f1,
+        faltas_casa_2t: faltasModalTemp.c2,
+        faltas_fora_2t: faltasModalTemp.f2
+      };
+      setLocalItem('copao_faltas_partidas', id, dadosFaltas);
+
       const { error } = await supabaseClient.from('partidas').update({
         gols_casa: gc,
         gols_fora: gf,
@@ -2324,9 +2713,12 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
 
       if (error) return toast('Erro: ' + error.message, 'error');
 
+      // Tenta salvar também as colunas de faltas no Supabase caso já existam na tabela
+      await supabaseClient.from('partidas').update(dadosFaltas).eq('id', id);
+
       if (p) await propagarVencedor(p, gc, gf, status, $('editPenVencedor').value);
 
-      toast('Placar atualizado!');
+      toast('Placar e faltas atualizados!');
       closeModal('modalPlacar');
       loadCampData();
     }
@@ -2372,7 +2764,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       }
     }
 
-   function renderChave() {
+    function renderChave() {
       const wrap = $('chaveWrap');
       if (!wrap) return;
       const eqMap = Object.fromEntries(state.equipes.map(e => [e.id, e]));
@@ -2390,7 +2782,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
             </div>
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:14px;">
         `;
-    const vinculos = state.grupo_equipes || [];
+        const vinculos = state.grupo_equipes || [];
         state.grupos.forEach(g => {
           const nomeG = g.name || g.nome;
           const idsGrupo = new Set(vinculos.filter(v => String(v.grupo_id) === String(g.id)).map(v => String(v.equipe_id)));
@@ -2545,7 +2937,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
         </div>`;
       }
 
-     wrap.innerHTML = `${gruposHtml}<div style="font-weight:800; font-size:13px; color:#facc15; text-transform:uppercase; letter-spacing:.06em; margin-bottom:12px;">🏆 2ª Fase — Mata-Mata Oficial</div><div class="bk-scroll"><div class="bk-canvas" style="width:${W}px; height:${totalH}px;">
+      wrap.innerHTML = `${gruposHtml}<div style="font-weight:800; font-size:13px; color:#facc15; text-transform:uppercase; letter-spacing:.06em; margin-bottom:12px;">🏆 2ª Fase — Mata-Mata Oficial</div><div class="bk-scroll"><div class="bk-canvas" style="width:${W}px; height:${totalH}px;">
         <svg class="bk-lines" width="${W}" height="${totalH}">${paths}</svg>${headers}${boxes}${campeaoHtml}</div></div>`;
     }
 
@@ -2563,7 +2955,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
         : dist === 2 ? 'Quartas de final' : dist === 3 ? 'Oitavas de final' : 'Classificatória';
     }
 
-   async function gerarMataMata() {
+    async function gerarMataMata() {
       if (!state.campeonatoId) return toast('Selecione um campeonato primeiro!', 'error');
       if (state.equipes.length < 2) return toast('Cadastre pelo menos 2 equipes antes de gerar o mata-mata!', 'error');
 
@@ -2638,6 +3030,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       } else {
         teams = ordem === 'sorteio' ? embaralhar(state.equipes) : [...state.equipes];
       }
+
       const n = teams.length;
       let size = 1; while (size < n) size *= 2;
       const byes = size - n;
