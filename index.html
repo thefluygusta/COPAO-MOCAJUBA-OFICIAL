@@ -70,18 +70,21 @@
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       padding: 18px 0;
-      position: sticky;
-      top: 0;
+      position: static !important;
       z-index: 30;
       box-shadow: 0 12px 35px rgba(0,0,0,0.6);
     }
 
     .hero-bar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 20px;
+      flex-wrap: nowrap;
+    }
+
+    @media (max-width: 820px) {
+      .hero-bar { flex-wrap: wrap; }
     }
 
     .brand-box {
@@ -106,7 +109,7 @@
     .site-title {
       font-family: 'Orbitron', sans-serif;
       font-weight: 900;
-      font-size: clamp(1.1rem, 2.8vw, 1.75rem);
+      font-size: clamp(1.1rem, 2.5vw, 1.65rem);
       letter-spacing: 0.8px;
       background: linear-gradient(90deg, #6ee7b7, #10b981, #fbbf24);
       -webkit-background-clip: text;
@@ -163,20 +166,20 @@
 
     .main-tabs {
       display: flex;
-      gap: 10px;
-      overflow-x: auto;
+      flex-wrap: wrap;
+      gap: 8px;
       padding-bottom: 6px;
       margin-bottom: 22px;
     }
 
     .tab-btn {
-      padding: 12px 18px;
+      padding: 11px 14px;
       border-radius: 13px;
       border: 1px solid var(--border);
       background: rgba(8, 26, 18, 0.92);
       color: #cbd5e1;
       font-weight: 800;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       cursor: pointer;
       white-space: nowrap;
       transition: all 0.2s;
@@ -453,8 +456,8 @@
 </head>
 <body>
 
-<header style="position: static !important;">
-  <div class="container hero-bar" style="display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+<header>
+  <div class="container hero-bar">
     <!-- LADO ESQUERDO -->
     <div style="display: flex; flex-direction: column; gap: 14px;">
       <div class="brand-box">
@@ -472,7 +475,7 @@
     </div>
 
     <!-- LADO DIREITO: Card de Premiação -->
-    <div style="position: relative; overflow: hidden; background: rgba(7, 23, 15, 0.92); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 16px; padding: 16px 24px; min-width: 245px; box-shadow: 0 10px 25px rgba(0,0,0,0.35);">
+    <div style="position: relative; overflow: hidden; background: rgba(7, 23, 15, 0.92); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 16px; padding: 16px 24px; min-width: 245px; flex-shrink: 0; box-shadow: 0 10px 25px rgba(0,0,0,0.35);">
       <div style="position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #10b981, #fbbf24);"></div>
       <div style="font-size: 0.85rem; color: #94a3b8; font-weight: 600; display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
         <span>💰</span> Premiação Total
@@ -653,7 +656,6 @@
 
 <footer>
   <div class="container">
-    <div id="footerPatrocinadores" style="margin-bottom:18px;"></div>
     <div style="font-size:2rem; margin-bottom:6px;"><img src="1001455339.jpeg" alt="Logo Copão" style="width:44px; height:44px; object-fit:cover; border-radius:10px; vertical-align:middle;" /> 🏆</div>
     <div style="font-weight:800; font-size:1rem; color:#6ee7b7;">8ª EDIÇÃO • COPÃO NOSSA SENHORA DA CONCEIÇÃO</div>
     <div style="color:var(--muted); font-size:0.84rem; margin-top:4px;">18, 19 e 20 de Dezembro de 2026 • Mocajuba - Pará • Futsal Masculino Adulto • R$ 70 mil em Premiação</div>
@@ -820,11 +822,9 @@
 
     function renderPatrocinadoresPublico() {
       const grid = document.getElementById('gridPatrocinadores');
-      const footerGrid = document.getElementById('footerPatrocinadores');
       if (!grid) return;
 
       if (!pubState.patrocinadores || !pubState.patrocinadores.length) {
-        if (footerGrid) footerGrid.innerHTML = '';
         grid.innerHTML = '<p style="text-align:center; color:var(--muted); padding:20px;">Nenhum patrocinador cadastrado ainda.</p>';
         return;
       }
@@ -861,19 +861,6 @@
       }
 
       grid.innerHTML = html;
-      if (footerGrid) {
-        const ordenados = [...pubState.patrocinadores].sort((a, b) => (Number(a.ordem) || 999) - (Number(b.ordem) || 999) || (a.id - b.id));
-        footerGrid.innerHTML = `
-          <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:2px; color:#fbbf24; font-weight:700; margin-bottom:12px;">🤝 Patrocinadores Oficiais</div>
-          <div style="display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:14px;">
-            ${ordenados.map(p => {
-              const isDestaque = Number(p.ordem) === 1;
-              const imgTag = `<img src="${esc(p.logo_url || DEFAULT_IMG)}" alt="${esc(p.nome || 'Patrocinador')}" style="height:${isDestaque ? '52px' : '38px'}; max-width:140px; object-fit:contain; border-radius:8px; background:rgba(255,255,255,0.04); padding:6px 10px; border:1px solid rgba(255,255,255,0.08);">`;
-              return p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener" title="${esc(p.nome || '')}">${imgTag}</a>` : `<span title="${esc(p.nome || '')}">${imgTag}</span>`;
-            }).join('')}
-          </div>
-        `;
-      }
     }
 
     function origemLabel(og) {
