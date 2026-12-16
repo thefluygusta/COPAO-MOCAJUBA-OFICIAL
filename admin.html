@@ -606,10 +606,10 @@
         </div>
       </div>
       <nav class="nav-list">
-        <button class="nav-btn active" data-tab="dashboard">📊 Visão Geral</button>
+        <button class="nav-btn active" data-tab="dashboard">📊 Visão Geral & Live</button>
         <button class="nav-btn" data-tab="campeonatos">🏆 Campeonato / Edição</button>
-        <button class="nav-btn" data-tab="equipes">🛡️ Equipes</button>
-        <button class="nav-btn" data-tab="jogadores">🏃 Atletas</button>
+        <button class="nav-btn" data-tab="equipes">🛡️ Equipes & Cidades</button>
+        <button class="nav-btn" data-tab="jogadores">🏃 Atletas & Súmula</button>
         <button class="nav-btn" data-tab="grupos">🗂️ Grupos / Chaves</button>
         <button class="nav-btn" data-tab="partidas">⚽ Jogos & Resultados</button>
         <button class="nav-btn" data-tab="chaveamento">🏆 Chaveamento (Mata-Mata)</button>
@@ -649,7 +649,7 @@
         </div>
       </div>
 
-      <!-- TAB 1: DASHBOARD -->
+      <!-- TAB 1: DASHBOARD & LIVE -->
       <section id="tab-dashboard" class="tab-pane active">
         <div class="stats-grid">
           <div class="stat-box">
@@ -674,12 +674,37 @@
           </div>
         </div>
 
+        <!-- CONTROLE RÁPIDO DA LIVE (TRANSMISSÃO AO VIVO) -->
+        <div class="card" style="border-color: rgba(239, 68, 68, 0.55);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <h3 style="color:#fca5a5;">📺 Transmissão Ao Vivo (Link da Live no Site Público)</h3>
+            <span id="badgeLiveStatus" class="badge b-blue">⚪ Live Offline</span>
+          </div>
+          <p style="color:var(--muted); font-size:0.84rem; margin-bottom:14px;">
+            Cole abaixo o link da transmissão ao vivo (YouTube, Instagram Live, Facebook, etc.). Assim que salvar, a aba <strong>📺 Ao Vivo (Live)</strong> e o botão de assistir aparecerão automaticamente para o público!
+          </p>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Título da Transmissão (opcional)</label>
+              <input type="text" id="liveTituloInput" placeholder="Ex: Transmissão Oficial • 1º Dia de Jogos (Noite)" />
+            </div>
+            <div class="form-group">
+              <label>Link da Live (URL completa) *</label>
+              <input type="url" id="liveUrlInput" placeholder="https://www.youtube.com/watch?v=... ou link do Instagram" />
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+            <button type="button" class="btn btn-danger" onclick="salvarLinkLive()">🔴 Salvar & Ativar Live no Público</button>
+            <button type="button" class="btn btn-ghost" onclick="encerrarLinkLive()">⏹️ Encerrar / Remover Link</button>
+          </div>
+        </div>
+
         <div class="card">
-          <h3 style="margin-bottom:10px; color:var(--gold);">📋 Como começar o 8º Copão Nossa Senhora da Conceição</h3>
+          <h3 style="margin-bottom:10px; color:var(--gold);">📋 Roteiro Rápido do 8º Copão Nossa Senhora da Conceição</h3>
           <p style="color:#d1fae5; font-size:0.92rem; line-height:1.65;">
-            1. Na aba <strong>Campeonato / Edição</strong>, crie o torneio <strong>8º Copão Nossa Senhora da Conceição 2026</strong> (e deixe selecionado no topo).<br>
-            2. Cadastre todas as equipes na aba <strong>Equipes</strong> (ou várias de uma vez na aba <strong>Importar Equipes em Lote</strong>) e os jogadores na aba <strong>Atletas</strong> (com controle de gols, cartões e suspensão automática).<br>
-            3. Organize os grupos na aba <strong>Grupos / Chaves</strong> ou gere o mata-mata automático na aba <strong>Chaveamento</strong> — ao lançar o placar, você também controla as faltas coletivas por tempo e avança o vencedor até a Grande Final!
+            1. Na aba <strong>Equipes & Cidades</strong>, cadastre os times com a cidade de origem (Mocajuba, Cametá, Baião, etc.) e o escudo.<br>
+            2. Na aba <strong>Atletas & Súmula</strong>, lance os jogadores, gols marcados e cartões (1 amarelo = Pendurado; 2 amarelos ou 1 vermelho = Suspenso).<br>
+            3. Na aba <strong>Jogos & Resultados</strong>, atualize os placares e faltas coletivas — quando marcar um jogo como <strong>🔴 AO VIVO</strong>, ele sobe em destaque no topo do site público!
           </p>
         </div>
       </section>
@@ -760,6 +785,10 @@
                 <input type="text" id="eqNome" required placeholder="Ex: Marina Fácil Solar Fisioforma" />
               </div>
               <div class="form-group">
+                <label>Cidade / Município *</label>
+                <input type="text" id="eqCidade" placeholder="Ex: Mocajuba - PA ou Cametá - PA" />
+              </div>
+              <div class="form-group">
                 <label>Sigla (até 4 letras)</label>
                 <input type="text" id="eqSigla" maxlength="4" placeholder="Ex: MFS" />
               </div>
@@ -788,8 +817,8 @@
               <tr>
                 <th>Escudo</th>
                 <th>Equipe</th>
+                <th>Cidade</th>
                 <th>Sigla</th>
-                <th>Modalidade</th>
                 <th>Ações</th>
               </tr>
             </thead>
@@ -846,6 +875,12 @@
         </div>
 
         <div class="card table-wrap">
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <select id="filtroJogEquipe" onchange="renderJogadoresTable()" style="width:auto; min-width:210px;">
+              <option value="">Todas as Equipes</option>
+            </select>
+            <input type="text" id="filtroJogBusca" oninput="renderJogadoresTable()" placeholder="🔍 Buscar atleta por nome ou nº..." style="width:auto; min-width:230px; flex:1;" />
+          </div>
           <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
             ⚖️ <strong>Regra Disciplinar do Futsal:</strong> 1 Cartão Amarelo = <span class="badge b-gold">⚠️ Pendurado</span> • 2 Cartões Amarelos ou 1 Cartão Vermelho = <span class="badge b-red">🚫 Suspenso</span>. Clique em <strong>📋 Súmula</strong> para lançar gols ou cartões.
           </p>
@@ -874,7 +909,7 @@
             <input type="hidden" id="grpEditId" />
             <div class="form-group">
               <label>Nome do Grupo</label>
-              <input type="text" id="grpNome" required placeholder="Ex: Grupo A" />
+              <input type="text" id="grpNome" required placeholder="Ex: Chave A" />
             </div>
             <div class="form-group" style="justify-content:flex-end;">
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -987,7 +1022,7 @@
 
         <div class="card">
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
-            <select id="fpFase" onchange="renderPartidasTable()" style="width:auto; min-width:190px;">
+            <select id="fpFase" onchange="renderPartidasTable()" style="width:auto; min-width:180px;">
               <option value="">Todas as Fases</option>
               <option value="Classificatória">Classificatória</option>
               <option value="Oitavas de final">Oitavas de final</option>
@@ -995,6 +1030,15 @@
               <option value="Semifinal">Semifinal</option>
               <option value="Disputa de 3º Lugar">Disputa de 3º Lugar</option>
               <option value="Final">Grande Final</option>
+            </select>
+            <select id="fpChave" onchange="renderPartidasTable()" style="width:auto; min-width:160px;">
+              <option value="">Todas as Chaves</option>
+            </select>
+            <select id="fpStatus" onchange="renderPartidasTable()" style="width:auto; min-width:160px;">
+              <option value="">Todos os Status</option>
+              <option value="agendada">Agendada</option>
+              <option value="ao_vivo">🔴 Ao Vivo</option>
+              <option value="finalizada">✅ Finalizada</option>
             </select>
           </div>
           <div class="table-wrap">
@@ -1233,14 +1277,14 @@
         <div class="card" style="border-color:rgba(251,191,36,0.4);">
           <h3 style="color:var(--gold); margin-bottom:8px;">📥 Cadastrar Várias Equipes e Atletas de Uma Vez</h3>
           <p style="color:#d1fae5; font-size:0.9rem; line-height:1.6; margin-bottom:16px;">
-            Cole abaixo a lista de equipes e atletas no formato <code>Nome da Equipe | Atleta 1, Atleta 2, Atleta 3</code> (uma equipe por linha) para cadastrar tudo de uma vez!
+            Cole abaixo a lista de equipes e atletas no formato <code>Nome da Equipe (Cidade) | Atleta 1, Atleta 2</code> ou <code>Nome da Equipe | Atleta 1, Atleta 2</code> (uma equipe por linha):
           </p>
 
           <div class="form-group">
             <label>Lista de Equipes e Atletas:</label>
-            <textarea id="impTexto" rows="9" placeholder="Marina Fácil Solar Fisioforma | João, Pedro, Lucas
-Atlético Cametá 2022 | Carlos, Mateus, Gabriel
-Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
+            <textarea id="impTexto" rows="9" placeholder="Marina Fácil Solar Fisioforma (Mocajuba - PA) | João, Pedro, Lucas
+Atlético Cametá 2022 (Cametá - PA) | Carlos, Mateus, Gabriel
+Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
           </div>
 
           <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
@@ -1419,7 +1463,6 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       premiacoes: []
     };
 
-    // CACHE LOCAL AUXILIAR PARA FALTAS E SÚMULA DO ATLETA (FUNCIONA MESMO SEM ALTERAR TABELA NO SUPABASE)
     function getLocalMap(key) {
       try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { return {}; }
     }
@@ -1464,7 +1507,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       el.className = `toast ${type}`;
       el.textContent = msg;
       box.appendChild(el);
-      setTimeout(() => el.remove(), 4000);
+      setTimeout(() => el.remove(), 4200);
     }
 
     function openModal(id) { $(id).classList.add('open'); }
@@ -1549,7 +1592,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       });
     });
 
-    // CARREGAMENTO DE DADOS (ISOLADO POR CAMPEONATO)
+    // CARREGAMENTO DE DADOS
     async function loadAllData() {
       const { data: camps, error } = await supabaseClient
         .from('campeonatos')
@@ -1578,8 +1621,64 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       loadCampData();
     }
 
+    function preencherPainelLive() {
+      const camp = state.campeonatos.find(c => String(c.id) === String(state.campeonatoId));
+      const locLive = getLocalMap('copao_live_config')[String(state.campeonatoId)] || {};
+      const url = (camp && camp.live_url) || locLive.live_url || '';
+      const titulo = (camp && camp.live_titulo) || locLive.live_titulo || '';
+      if ($('liveUrlInput')) $('liveUrlInput').value = url;
+      if ($('liveTituloInput')) $('liveTituloInput').value = titulo;
+      const badge = $('badgeLiveStatus');
+      if (badge) {
+        if (url) {
+          badge.className = 'badge b-red';
+          badge.textContent = '🔴 LIVE ATIVA NO SITE';
+        } else {
+          badge.className = 'badge b-blue';
+          badge.textContent = '⚪ Live Offline';
+        }
+      }
+    }
+
+    async function salvarLinkLive() {
+      if (!state.campeonatoId) return toast('Selecione um campeonato primeiro!', 'error');
+      const url = $('liveUrlInput').value.trim();
+      const titulo = $('liveTituloInput').value.trim();
+      if (!url) return toast('Cole o link da Live antes de ativar!', 'error');
+
+      setLocalItem('copao_live_config', state.campeonatoId, { live_url: url, live_titulo: titulo });
+
+      const { error } = await supabaseClient
+        .from('campeonatos')
+        .update({ live_url: url, live_titulo: titulo || null })
+        .eq('id', state.campeonatoId);
+
+      if (error) {
+        toast('Aviso: rode o ALTER TABLE no Supabase para o link aparecer em todos os celulares (' + error.message + ')', 'error');
+      } else {
+        toast('🔴 Link da Live publicado no site público!');
+      }
+      await loadAllData();
+    }
+
+    async function encerrarLinkLive() {
+      if (!state.campeonatoId) return;
+      setLocalItem('copao_live_config', state.campeonatoId, { live_url: '', live_titulo: '' });
+      $('liveUrlInput').value = '';
+      $('liveTituloInput').value = '';
+
+      await supabaseClient
+        .from('campeonatos')
+        .update({ live_url: null, live_titulo: null })
+        .eq('id', state.campeonatoId);
+
+      toast('⏹️ Link da Live removido do site público.');
+      await loadAllData();
+    }
+
     async function loadCampData() {
       const cid = state.campeonatoId;
+      preencherPainelLive();
       if (!cid) {
         state.equipes = []; state.jogadores = []; state.grupos = [];
         state.grupoEquipes = []; state.partidas = []; state.noticias = []; state.premiacoes = [];
@@ -1599,8 +1698,12 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
 
       const localJogs = getLocalMap('copao_sumula_jogadores');
       const localParts = getLocalMap('copao_faltas_partidas');
+      const localEqCidades = getLocalMap('copao_equipes_cidades');
 
-      state.equipes = eqR.data || [];
+      state.equipes = (eqR.data || []).map(e => ({
+        ...e,
+        cidade: e.cidade || localEqCidades[String(e.id)] || ''
+      }));
       state.jogadores = (jogR.data || []).map(j => {
         const loc = localJogs[String(j.id)] || {};
         return {
@@ -1664,17 +1767,20 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
     function populateSelects() {
       popularLocais();
       const curJog = $('jogEquipe').value;
+      const curFiltroJog = $('filtroJogEquipe') ? $('filtroJogEquipe').value : '';
       const curVinc = $('vincEquipeId').value;
       const curPrem = $('premEquipe').value;
       const curGrupo = $('vincGrupoId').value;
       const curChave = $('partChave').value;
+      const curFpChave = $('fpChave') ? $('fpChave').value : '';
       const curClassGrp = $('classGrupo').value;
 
       const eqOpts = state.equipes.map(e =>
-        `<option value="${e.id}">${esc(e.nome)}${e.sigla ? ' (' + esc(e.sigla) + ')' : ''}</option>`
+        `<option value="${e.id}">${esc(e.nome)}${e.cidade ? ' — ' + esc(e.cidade) : e.sigla ? ' (' + esc(e.sigla) + ')' : ''}</option>`
       ).join('');
 
       $('jogEquipe').innerHTML = eqOpts || '<option value="">Cadastre uma equipe primeiro</option>';
+      if ($('filtroJogEquipe')) $('filtroJogEquipe').innerHTML = '<option value="">Todas as Equipes</option>' + eqOpts;
       $('vincEquipeId').innerHTML = eqOpts;
       $('premEquipe').innerHTML = '<option value="">Nenhuma / Geral</option>' + eqOpts;
       $('vincGrupoId').innerHTML = state.grupos.map(g => `<option value="${g.id}">${esc(g.nome)}</option>`).join('');
@@ -1683,16 +1789,14 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
 
       const chavesDinamicas = state.grupos.map(g => `<option value="${esc(g.nome)}">${esc(g.nome)}</option>`);
       if ($('filtroChaveGerar')) $('filtroChaveGerar').innerHTML = '<option value="TODAS">Todas as Chaves</option>' + chavesDinamicas.join('');
-      const nomesExistentes = new Set(state.grupos.map(g => g.nome));
-      const chavesPadrao = []
-        .filter(c => !nomesExistentes.has(c))
-        .map(c => `<option value="${c}">${c}</option>`);
-      $('partChave').innerHTML = '<option value="">– sem grupo/chave –</option>' + chavesDinamicas.join('') + chavesPadrao.join('');
+      if ($('fpChave')) $('fpChave').innerHTML = '<option value="">Todas as Chaves</option>' + chavesDinamicas.join('');
+      $('partChave').innerHTML = '<option value="">– sem grupo/chave –</option>' + chavesDinamicas.join('');
 
-      const manter = (id, val) => { if (val && [...$(id).options].some(o => o.value === val)) $(id).value = val; };
-      manter('jogEquipe', curJog); manter('vincEquipeId', curVinc);
-      manter('premEquipe', curPrem); manter('vincGrupoId', curGrupo);
-      manter('partChave', curChave); manter('classGrupo', curClassGrp);
+      const manter = (id, val) => { if ($(id) && val && [...$(id).options].some(o => o.value === val)) $(id).value = val; };
+      manter('jogEquipe', curJog); manter('filtroJogEquipe', curFiltroJog);
+      manter('vincEquipeId', curVinc); manter('premEquipe', curPrem);
+      manter('vincGrupoId', curGrupo); manter('partChave', curChave);
+      manter('fpChave', curFpChave); manter('classGrupo', curClassGrp);
     }
 
     // LOCAIS
@@ -1851,25 +1955,41 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       `).join('') || '<tr><td colspan="6">Nenhum campeonato cadastrado.</td></tr>';
     }
 
-    // EQUIPES CRUD
+    // EQUIPES CRUD (COM CIDADE / MUNICÍPIO)
     $('formEquipe').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!state.campeonatoId) return toast('Crie ou selecione o campeonato do Copão primeiro!', 'error');
 
       const editId = $('eqEditId').value;
+      const cidadeVal = $('eqCidade').value.trim();
       const payload = {
         campeonato_id: state.campeonatoId,
-        escola: 'Copão Mocajuba',
+        escola: cidadeVal || 'Mocajuba - PA',
         nome: $('eqNome').value.trim(),
+        cidade: cidadeVal || null,
         sigla: $('eqSigla').value.trim().toUpperCase(),
         modalidade: 'Futsal',
         categoria: 'Masculino',
         escudo_url: $('eqEscudoUrl').value || null
       };
 
-      const res = editId
-        ? await supabaseClient.from('equipes').update(payload).eq('id', editId)
-        : await supabaseClient.from('equipes').insert([payload]);
+      let res = editId
+        ? await supabaseClient.from('equipes').update(payload).eq('id', editId).select()
+        : await supabaseClient.from('equipes').insert([payload]).select();
+
+      // Fallback seguro caso a coluna cidade ainda não tenha sido criada no Supabase
+      if (res.error && /cidade/i.test(res.error.message)) {
+        const semCidade = { ...payload };
+        delete semCidade.cidade;
+        res = editId
+          ? await supabaseClient.from('equipes').update(semCidade).eq('id', editId).select()
+          : await supabaseClient.from('equipes').insert([semCidade]).select();
+        if (!res.error && res.data && res.data[0]) {
+          setLocalItem('copao_equipes_cidades', res.data[0].id, cidadeVal);
+        }
+      } else if (!res.error && res.data && res.data[0]) {
+        setLocalItem('copao_equipes_cidades', res.data[0].id, cidadeVal);
+      }
 
       if (res.error) return toast('Erro ao salvar equipe: ' + res.error.message, 'error');
       toast(editId ? 'Equipe atualizada!' : 'Equipe cadastrada!');
@@ -1882,6 +2002,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       if (!eq) return;
       $('eqEditId').value = eq.id;
       $('eqNome').value = eq.nome || '';
+      $('eqCidade').value = eq.cidade || '';
       $('eqSigla').value = eq.sigla || '';
       $('eqEscudoUrl').value = eq.escudo_url || '';
       $('prevEqEscudo').src = eq.escudo_url || DEFAULT_IMG;
@@ -1892,6 +2013,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
     function resetFormEquipe() {
       $('formEquipe').reset();
       $('eqEditId').value = '';
+      $('eqCidade').value = '';
       $('eqEscudoUrl').value = '';
       $('prevEqEscudo').src = DEFAULT_IMG;
       $('btnSalvarEquipe').textContent = '💾 Salvar Equipe';
@@ -1902,8 +2024,8 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
         <tr>
           <td><img src="${e.escudo_url || DEFAULT_IMG}" class="avatar-sm" onerror="this.src='${DEFAULT_IMG}'"></td>
           <td><strong>${esc(e.nome)}</strong></td>
+          <td><span class="badge b-blue">📍 ${esc(e.cidade || 'Mocajuba - PA')}</span></td>
           <td><span class="badge b-gold">${esc(e.sigla || '—')}</span></td>
-          <td><span class="badge b-green">Futsal Masculino</span></td>
           <td>
             <div class="acoes-cell">
               <button class="btn btn-ghost btn-sm" onclick="editarEquipe('${e.id}')">✏️ Editar</button>
@@ -1914,7 +2036,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       `).join('') || '<tr><td colspan="5">Nenhuma equipe cadastrada ainda.</td></tr>';
     }
 
-    // JOGADORES CRUD + SÚMULA DISCIPLINAR (2 AMARELOS OU 1 VERMELHO = SUSPENSO)
+    // JOGADORES CRUD + SÚMULA DISCIPLINAR
     $('formJogador').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!state.campeonatoId) return toast('Selecione um campeonato!', 'error');
@@ -1993,7 +2115,6 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       const prevAm = sumulaAtletaTemp.amarelos;
       const prevVm = sumulaAtletaTemp.vermelhos;
       sumulaAtletaTemp[campo] = Math.max(0, (sumulaAtletaTemp[campo] || 0) + delta);
-      // Se recebeu novo cartão que gera suspensão, desmarca "suspensão já cumprida" automaticamente
       if ((campo === 'amarelos' && sumulaAtletaTemp.amarelos > prevAm && sumulaAtletaTemp.amarelos >= 2) ||
           (campo === 'vermelhos' && sumulaAtletaTemp.vermelhos > prevVm && sumulaAtletaTemp.vermelhos >= 1)) {
         $('chkSuspensoCumprido').checked = false;
@@ -2039,23 +2160,37 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
         suspenso_cumprido: $('chkSuspensoCumprido').checked
       };
 
-      // Salva localmente para garantir funcionamento imediato
       setLocalItem('copao_sumula_jogadores', id, dados);
 
-      // Tenta persistir também no Supabase caso as colunas existam
-      await supabaseClient.from('jogadores').update(dados).eq('id', id);
+      const { error } = await supabaseClient.from('jogadores').update(dados).eq('id', id);
+      if (error) {
+        toast('Aviso ao sincronizar súmula no Supabase: ' + error.message, 'error');
+      } else {
+        toast('Súmula do atleta salva no banco!');
+      }
 
       const j = state.jogadores.find(x => String(x.id) === String(id));
       if (j) Object.assign(j, dados);
 
-      toast('Súmula do atleta atualizada!');
       closeModal('modalSumulaAtleta');
       renderJogadoresTable();
     }
 
     function renderJogadoresTable() {
       const eqMap = Object.fromEntries(state.equipes.map(e => [e.id, e]));
-      $('tbJogadores').innerHTML = state.jogadores.map(j => {
+      const fEq = $('filtroJogEquipe') ? $('filtroJogEquipe').value : '';
+      const fBusca = ($('filtroJogBusca') ? $('filtroJogBusca').value : '').trim().toLowerCase();
+
+      const lista = state.jogadores.filter(j => {
+        if (fEq && String(j.equipe_id) !== String(fEq)) return false;
+        if (fBusca) {
+          const texto = `${j.nome || ''} ${j.numero || ''} ${j.posicao || ''}`.toLowerCase();
+          if (!texto.includes(fBusca)) return false;
+        }
+        return true;
+      });
+
+      $('tbJogadores').innerHTML = lista.map(j => {
         const eq = eqMap[j.equipe_id];
         const disc = statusDisciplinarAtleta(j);
         const gols = Number(j.gols) || 0;
@@ -2085,7 +2220,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
             </td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="7">Nenhum atleta cadastrado.</td></tr>';
+      }).join('') || '<tr><td colspan="7">Nenhum atleta encontrado.</td></tr>';
     }
 
     // PATROCINADORES CRUD
@@ -2217,7 +2352,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
             ${vinculadas.map(v => {
               const eq = eqMap[v.equipe_id];
               return `<div style="padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.06); display:flex; justify-content:space-between; align-items:center;">
-                <span>${eq ? esc(eq.nome) : 'Equipe'}</span>
+                <span>${eq ? esc(eq.nome) + (eq.cidade ? ` <small style="color:var(--muted);">(${esc(eq.cidade)})</small>` : '') : 'Equipe'}</span>
                 <button class="btn btn-ghost btn-sm" onclick="deletarItem('grupo_equipes', '${v.id}')">✕</button>
               </div>`;
             }).join('') || '<p style="color:var(--muted); font-size:0.82rem;">Nenhuma equipe neste grupo.</p>'}
@@ -2259,7 +2394,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
 
       const grpEq = state.equipes.length
         ? `<optgroup label="Equipes Inscritas">${state.equipes.map(e =>
-            `<option value="${e.id}">${esc(e.nome)}${e.sigla ? ' (' + esc(e.sigla) + ')' : ''}</option>`
+            `<option value="${e.id}">${esc(e.nome)}${e.cidade ? ' — ' + esc(e.cidade) : e.sigla ? ' (' + esc(e.sigla) + ')' : ''}</option>`
           ).join('')}</optgroup>`
         : '';
 
@@ -2355,7 +2490,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
         grupos[nomeG] = ids.map(id => equipes.find(e => e.id == id)).filter(Boolean);
       });
 
-      const localPadrao = ($('partLocal') && $('partLocal').value.trim()) || 'Ginásio Municipal';
+      const localPadrao = ($('partLocal') && $('partLocal').value.trim()) || 'Ginásio Poliesportivo de Mocajuba';
       const turnoPadrao = ($('partTurno') && $('partTurno').value) || 'Noite';
 
       const existentes = new Set(
@@ -2503,8 +2638,15 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
 
     function renderPartidasTable() {
       const ff = $('fpFase').value;
+      const fc = $('fpChave') ? $('fpChave').value : '';
+      const fs = $('fpStatus') ? $('fpStatus').value : '';
       const eqMap = Object.fromEntries(state.equipes.map(e => [e.id, e]));
-      const list = ordenarPartidas(state.partidas.filter(p => !ff || (p.fase || '') === ff));
+      const list = ordenarPartidas(state.partidas.filter(p => {
+        if (ff && (p.fase || '') !== ff) return false;
+        if (fc && (p.chave || '') !== fc) return false;
+        if (fs && (p.status || 'agendada') !== fs) return false;
+        return true;
+      }));
 
       $('tbPartidas').innerHTML = list.map(p => {
         const c = ladoNome(p, 'casa', eqMap);
@@ -2523,7 +2665,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
             </td>
             <td><strong>${esc(c)}</strong> <span style="color:var(--gold); font-weight:900; padding:0 8px;">${p.gols_casa ?? 0} x ${p.gols_fora ?? 0}</span> <strong>${esc(f)}</strong></td>
             <td style="font-size:0.82rem; color:var(--muted);">${esc(p.local || '')}</td>
-            <td><span class="badge ${p.status === 'finalizada' ? 'b-green' : p.status === 'ao_vivo' ? 'b-red' : 'b-blue'}">${esc(p.status)}</span></td>
+            <td><span class="badge ${p.status === 'finalizada' ? 'b-green' : p.status === 'ao_vivo' ? 'b-red' : 'b-blue'}">${esc(p.status === 'ao_vivo' ? '🔴 AO VIVO' : p.status)}</span></td>
             <td>
               <div class="acoes-cell">
                 <button class="btn btn-gold btn-sm" onclick="abrirPlacar('${p.id}')">⚽ Placar</button>
@@ -2533,10 +2675,10 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
             </td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="7">Nenhuma partida agendada.</td></tr>';
+      }).join('') || '<tr><td colspan="7">Nenhuma partida encontrada.</td></tr>';
     }
 
-    // MODAL PLACAR + CONTADOR DE FALTAS COLETIVAS (1ºT / 2ºT + ESTOURO 6ª FALTA)
+    // MODAL PLACAR + CONTADOR DE FALTAS COLETIVAS
     let faltasModalTemp = { tempo: 1, c1: 0, f1: 0, c2: 0, f2: 0 };
 
     function abrirPlacar(id) {
@@ -2555,7 +2697,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       $('lblFaltaFora').textContent = nf;
       $('optPenCasa').textContent = nc;
       $('optPenFora').textContent = nf;
-      $('editPenVencedor').value = '';
+      $('editPenVencedor').value = p.vencedor_penaltis || '';
       $('editGolsCasa').value = p.gols_casa ?? 0;
       $('editGolsFora').value = p.gols_fora ?? 0;
       $('editPartStatus').value = p.status || 'finalizada';
@@ -2649,11 +2791,13 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       const gc = parseInt($('editGolsCasa').value) || 0;
       const gf = parseInt($('editGolsFora').value) || 0;
       const id = $('editPartId').value;
-      const temSeguinte = state.partidas.some(p =>
-        p.origem_casa === 'venc:' + id || p.origem_fora === 'venc:' + id ||
-        p.origem_casa === 'perd:' + id || p.origem_fora === 'perd:' + id
+      const p = state.partidas.find(x => String(x.id) === String(id));
+      const temSeguinte = state.partidas.some(x =>
+        x.origem_casa === 'venc:' + id || x.origem_fora === 'venc:' + id ||
+        x.origem_casa === 'perd:' + id || x.origem_fora === 'perd:' + id
       );
-      const mostrar = $('editPartStatus').value === 'finalizada' && gc === gf && temSeguinte;
+      const ehFinal = p && /final/i.test(p.fase || '') && !/semifinal/i.test(p.fase || '');
+      const mostrar = $('editPartStatus').value === 'finalizada' && gc === gf && (temSeguinte || ehFinal);
       $('grpPen').style.display = mostrar ? 'flex' : 'none';
     }
 
@@ -2696,6 +2840,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       const gc = parseInt($('editGolsCasa').value) || 0;
       const gf = parseInt($('editGolsFora').value) || 0;
       const status = $('editPartStatus').value;
+      const pen = gc === gf && status === 'finalizada' ? ($('editPenVencedor').value || null) : null;
 
       const dadosFaltas = {
         faltas_casa_1t: faltasModalTemp.c1,
@@ -2713,10 +2858,12 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
 
       if (error) return toast('Erro: ' + error.message, 'error');
 
-      // Tenta salvar também as colunas de faltas no Supabase caso já existam na tabela
-      await supabaseClient.from('partidas').update(dadosFaltas).eq('id', id);
+      await supabaseClient.from('partidas').update({
+        ...dadosFaltas,
+        vencedor_penaltis: pen
+      }).eq('id', id);
 
-      if (p) await propagarVencedor(p, gc, gf, status, $('editPenVencedor').value);
+      if (p) await propagarVencedor(p, gc, gf, status, pen);
 
       toast('Placar e faltas atualizados!');
       closeModal('modalPlacar');
@@ -2738,6 +2885,8 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
           if (src.status !== 'finalizada') alvo = null;
           else if ((src.gols_casa ?? 0) > (src.gols_fora ?? 0)) alvo = isPerd ? src.equipe_fora_id : src.equipe_casa_id;
           else if ((src.gols_fora ?? 0) > (src.gols_casa ?? 0)) alvo = isPerd ? src.equipe_casa_id : src.equipe_fora_id;
+          else if (src.vencedor_penaltis === 'casa') alvo = isPerd ? src.equipe_fora_id : src.equipe_casa_id;
+          else if (src.vencedor_penaltis === 'fora') alvo = isPerd ? src.equipe_casa_id : src.equipe_fora_id;
           else continue;
           if ((p[campo] || null) !== (alvo || null)) upd[campo] = alvo || null;
         }
@@ -2755,7 +2904,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       await loadCampData();
     }
 
-    // CHAVEAMENTO: CLIQUE CORRIGIDO + DESENHO UNIFICADO + GERADOR AUTOMÁTICO
+    // CHAVEAMENTO VISUAL UNIFICADO
     function clicarChave(id) {
       if (cenario.ativo) {
         abrirCenario(id);
@@ -2771,14 +2920,13 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       const base = cenario.ativo ? cenario.partidas : state.partidas;
       const cleanRef = (o) => String(o).replace(/^(venc|perd):/, '');
 
-      // 1. Monta o bloco visual da Fase Classificatória (Todos contra Todos por Chave)
       let gruposHtml = '';
       if (state.grupos && state.grupos.length) {
-        const jogosGrupos = base.filter(p => !p.fase || /classific|grupo/i.test(p.fase));
+        const jogosGrupos = base.filter(p => !/oitavas|quartas|semifinal|final|terceiro|mata/i.test(String(p.fase || '')));
         gruposHtml += `
           <div style="margin-bottom:26px;">
             <div style="font-weight:800; font-size:13px; color:#facc15; text-transform:uppercase; letter-spacing:.06em; margin-bottom:12px;">
-              📋 1ª Fase — Classificatória (Todos contra Todos • Avançam os 2 melhores de cada chave)
+              📋 1ª Fase — Classificatória (Todos contra Todos • Avançam os melhores de cada chave)
             </div>
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:14px;">
         `;
@@ -2801,9 +2949,9 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
                 const placar = fin ? `${p.gols_casa ?? 0} × ${p.gols_fora ?? 0}` : (p.ordem_jogo ? `${p.ordem_jogo}º Jogo` : 'VS');
                 return `
                   <div onclick="abrirPlacar('${p.id}')" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; border-top:1px solid rgba(255,255,255,.07); font-size:12px;">
-                    <span style="flex:1; font-weight:600; color:#f8fafc;">${c}</span>
+                    <span style="flex:1; font-weight:600; color:#f8fafc;">${esc(c)}</span>
                     <span style="background:rgba(250,204,21,.15); color:#facc15; padding:2px 8px; border-radius:6px; font-weight:700; white-space:nowrap;">${placar}</span>
-                    <span style="flex:1; text-align:right; font-weight:600; color:#f8fafc;">${f}</span>
+                    <span style="flex:1; text-align:right; font-weight:600; color:#f8fafc;">${esc(f)}</span>
                   </div>`;
               }).join('')
             : `<div style="padding:12px; font-size:12px; color:var(--muted);">Nenhum confronto gerado para esta chave ainda. Vá em <b>Jogos & Resultados</b> e clique em <b>Gerar Todos contra Todos</b>.</div>`;
@@ -2811,7 +2959,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
           gruposHtml += `
             <div style="background:rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.1); border-radius:12px; overflow:hidden;">
               <div style="background:rgba(22,101,52,.45); padding:10px 12px; font-weight:800; font-size:13px; color:#86efac; display:flex; justify-content:space-between;">
-                <span>${nomeG}</span>
+                <span>${esc(nomeG)}</span>
                 <span style="font-size:11px; color:#d1fae5;">${timesGrupo.length} equipes • ${partidasGrupo.length} jogos</span>
               </div>
               ${rows}
@@ -2830,7 +2978,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       );
 
       if (!all.length) {
-        wrap.innerHTML = gruposHtml + '<p style="color:var(--muted); padding:16px;">Nenhum jogo de mata-mata criado ainda. Selecione <b>Top 2 de cada Grupo/Chave</b> e clique em <b>Gerar Mata-Mata</b>.</p>';
+        wrap.innerHTML = gruposHtml + '<p style="color:var(--muted); padding:16px;">Nenhum jogo de mata-mata criado ainda. Selecione <b>Top 2 de cada Chave</b> e clique em <b>Gerar Mata-Mata</b>.</p>';
         return;
       }
 
@@ -2863,7 +3011,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       ordered.forEach(visit);
 
       const maxR = Math.max(1, ...Object.values(info).map(i => i.round));
-      const BW = 250, BH = 74, GAP = 56, COLW = BW + GAP, SLOT = BH + 38, TOP = 62;
+      const BW = 255, BH = 74, GAP = 56, COLW = BW + GAP, SLOT = BH + 38, TOP = 62;
       const H = Math.max(1, leaf) * SLOT;
       const W = maxR * COLW + 220;
       const totalH = TOP + H + 30;
@@ -2906,12 +3054,30 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
         const p = m.p;
         const fin = p.status === 'finalizada';
         const gc = p.gols_casa ?? 0, gf = p.gols_fora ?? 0;
-        const win = fin ? (gc > gf ? 'casa' : gf > gc ? 'fora' : '') : '';
+        let win = '';
+        let pen = false;
+        if (fin) {
+          if (gc > gf) win = 'casa';
+          else if (gf > gc) win = 'fora';
+          else if (p.vencedor_penaltis === 'casa' || p.vencedor_penaltis === 'fora') {
+            win = p.vencedor_penaltis;
+            pen = true;
+          } else {
+            const next = base.find(x =>
+              (x.origem_casa === 'venc:' + p.id && x.equipe_casa_id) ||
+              (x.origem_fora === 'venc:' + p.id && x.equipe_fora_id)
+            );
+            const advId = next ? (next.origem_casa === 'venc:' + p.id ? next.equipe_casa_id : next.equipe_fora_id) : null;
+            if (advId && String(advId) === String(p.equipe_casa_id)) { win = 'casa'; pen = true; }
+            else if (advId && String(advId) === String(p.equipe_fora_id)) { win = 'fora'; pen = true; }
+          }
+        }
         const row = (lado) => {
           const id = lado === 'casa' ? p.equipe_casa_id : p.equipe_fora_id;
           const nome = ladoNome(p, lado, eqMap);
           const sc = (fin || p.status === 'ao_vivo') ? (lado === 'casa' ? gc : gf) : '';
-          return `<div class="bk-row ${id ? '' : 'bk-tbd'} ${win === lado ? 'bk-win' : ''}"><span class="bk-n" title="${esc(nome)}">${esc(nome)}</span><b class="bk-s">${sc}</b></div>`;
+          const penTag = pen && win === lado ? ' <small style="color:var(--gold); font-size:0.68rem;">(Pên.)</small>' : '';
+          return `<div class="bk-row ${id ? '' : 'bk-tbd'} ${win === lado ? 'bk-win' : ''}"><span class="bk-n" title="${esc(nome)}">${esc(nome)}${penTag}</span><b class="bk-s">${sc}</b></div>`;
         };
         const d = toBelemDate(p.data_hora);
         const tag = `${p.ordem_jogo ? p.ordem_jogo + 'º Jogo' : 'Jogo'}${d ? ' • ' + fmtDia(d) + ' ' + fmtHora(d) : ''}`;
@@ -2925,7 +3091,9 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
         const fp = finalMatch.p;
         if (fp.status === 'finalizada') {
           const wid = (fp.gols_casa ?? 0) > (fp.gols_fora ?? 0) ? fp.equipe_casa_id
-            : (fp.gols_fora ?? 0) > (fp.gols_casa ?? 0) ? fp.equipe_fora_id : null;
+            : (fp.gols_fora ?? 0) > (fp.gols_casa ?? 0) ? fp.equipe_fora_id
+            : fp.vencedor_penaltis === 'casa' ? fp.equipe_casa_id
+            : fp.vencedor_penaltis === 'fora' ? fp.equipe_fora_id : null;
           if (wid && eqMap[wid]) nomeCamp = eqMap[wid].nome;
         }
         const tx = (maxR - 1) * COLW + BW + 28;
@@ -2975,7 +3143,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
 
         state.partidas
           .filter(p => String(p.status || '').toLowerCase() === 'finalizada' &&
-            (!p.fase || /classific|grupo|chave|rodada/i.test(p.fase)) &&
+            !/oitavas|quartas|semifinal|final|terceiro|mata/i.test(String(p.fase || '')) &&
             !p.origem_casa && !p.origem_fora)
           .forEach(p => {
             const c = stats[p.equipe_casa_id], f = stats[p.equipe_fora_id];
@@ -3213,7 +3381,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       }
     }
 
-    // IMPRESSÕES PDF (BOLETIM E CHAVEAMENTO)
+    // IMPRESSÕES PDF
     function gerarBoletimPDF() {
       const lista = ordenarPartidas(state.partidas);
       if (!lista.length) return toast('Nenhuma partida para gerar o boletim.', 'error');
@@ -3276,7 +3444,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       w.document.close();
     }
 
-    // CLASSIFICAÇÃO FUTSAL
+    // CLASSIFICAÇÃO FUTSAL (CORRIGIDA PARA QUALQUER NOME DE CHAVE/GRUPO)
     function renderClassificacao() {
       const grpFiltro = $('classGrupo').value;
       const grpMap = Object.fromEntries(state.grupos.map(g => [String(g.id), g.nome]));
@@ -3298,14 +3466,14 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
 
       const map = Object.fromEntries(tabela.map(t => [String(t.id), t]));
       state.partidas
-        .filter(p => p.status === 'finalizada')
-        .filter(p => !p.fase || /classificat|grupo/i.test(p.fase))
+        .filter(p => String(p.status || '').trim().toLowerCase() === 'finalizada')
+        .filter(p => !/oitavas|quartas|semifinal|final|terceiro|mata/i.test(String(p.fase || '')) && !p.origem_casa && !p.origem_fora)
         .forEach(p => {
           const c = map[String(p.equipe_casa_id)];
           const f = map[String(p.equipe_fora_id)];
           if (!c || !f) return;
-          const gc = p.gols_casa ?? 0;
-          const gf = p.gols_fora ?? 0;
+          const gc = Number(p.gols_casa ?? 0);
+          const gf = Number(p.gols_fora ?? 0);
           c.j++; f.j++;
           c.gp += gc; c.gc += gf;
           f.gp += gf; f.gc += gc;
@@ -3323,7 +3491,10 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
           <td>
             <div style="display:flex; align-items:center; gap:8px;">
               <img src="${t.escudo_url || DEFAULT_IMG}" class="avatar-sm" onerror="this.src='${DEFAULT_IMG}'">
-              <strong>${esc(t.nome)}</strong>
+              <div>
+                <strong>${esc(t.nome)}</strong>
+                ${t.cidade ? `<div style="font-size:0.74rem; color:var(--muted);">📍 ${esc(t.cidade)}</div>` : ''}
+              </div>
             </div>
           </td>
           <td><span class="badge b-green">${esc(t.grupoNome)}</span></td>
@@ -3460,7 +3631,7 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
       reloadAll ? loadAllData() : loadCampData();
     }
 
-    // IMPORTADOR EM LOTE
+    // IMPORTADOR EM LOTE (SUPORTA CIDADE ENTRE PARÊNTESES)
     async function executarImportacao() {
       if (!state.campeonatoId) return toast('Selecione um campeonato no topo primeiro!', 'error');
       const raw = $('impTexto').value.trim();
@@ -3476,22 +3647,38 @@ Bregafó Esporte Clube | Rafael, Bruno, Tiago"></textarea>
 
         for (const linha of linhas) {
           const partes = linha.includes('|') ? linha.split('|') : linha.split(';');
-          const nomeTime = partes[0].trim();
-          if (!nomeTime) continue;
-          const listaJogs = partes[1] ? partes[1].split(',').map(j => j.trim()).filter(Boolean) : [];
+          let brutoTime = partes[0].trim();
+          if (!brutoTime) continue;
 
-          const { data: eqIns, error: errEq } = await supabaseClient.from('equipes').insert([{
+          let cidadeTime = '';
+          const matchCidade = brutoTime.match(/\(([^)]+)\)\s*$/);
+          if (matchCidade) {
+            cidadeTime = matchCidade[1].trim();
+            brutoTime = brutoTime.replace(/\(([^)]+)\)\s*$/, '').trim();
+          }
+
+          const listaJogs = partes[1] ? partes[1].split(',').map(j => j.trim()).filter(Boolean) : [];
+          const baseEq = {
             campeonato_id: state.campeonatoId,
-            escola: 'Copão Mocajuba',
-            nome: nomeTime,
-            sigla: nomeTime.replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase(),
+            escola: cidadeTime || 'Mocajuba - PA',
+            nome: brutoTime,
+            cidade: cidadeTime || null,
+            sigla: brutoTime.replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase(),
             modalidade: 'Futsal',
             categoria: 'Masculino'
-          }]).select();
+          };
+
+          let { data: eqIns, error: errEq } = await supabaseClient.from('equipes').insert([baseEq]).select();
+          if (errEq && /cidade/i.test(errEq.message)) {
+            delete baseEq.cidade;
+            const retry = await supabaseClient.from('equipes').insert([baseEq]).select();
+            eqIns = retry.data; errEq = retry.error;
+          }
 
           if (!errEq && eqIns && eqIns[0]) {
             totalEq++;
             const eqId = eqIns[0].id;
+            if (cidadeTime) setLocalItem('copao_equipes_cidades', eqId, cidadeTime);
             if (listaJogs.length) {
               const jogRows = listaJogs.map((j, idx) => ({
                 campeonato_id: state.campeonatoId,
