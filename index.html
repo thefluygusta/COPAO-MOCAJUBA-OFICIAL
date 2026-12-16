@@ -128,7 +128,7 @@
       border: 1px solid rgba(251, 191, 36, 0.45);
       border-radius: 18px;
       padding: 16px 20px;
-      margin: 20px 0;
+      margin: 20px 0 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -158,10 +158,28 @@
       border: 1px solid rgba(52, 211, 153, 0.45);
       color: #6ee7b7;
     }
-    .ev-gold {
-      background: linear-gradient(135deg, rgba(217, 119, 6, 0.35), rgba(251, 191, 36, 0.25));
-      border: 1px solid rgba(251, 191, 36, 0.55);
-      color: #fde68a;
+
+    /* DESTAQUE AO VIVO NO TOPO */
+    .live-hero-banner {
+      background: linear-gradient(135deg, rgba(127, 29, 29, 0.52), rgba(8, 26, 18, 0.96));
+      border: 1.5px solid rgba(239, 68, 68, 0.65);
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 32px rgba(239, 68, 68, 0.16);
+    }
+    .live-pulse-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 10px #ef4444;
+      animation: blinkLive 1.2s infinite;
+    }
+    @keyframes blinkLive {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
     }
 
     .main-tabs {
@@ -183,6 +201,9 @@
       cursor: pointer;
       white-space: nowrap;
       transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .tab-btn:hover {
@@ -195,6 +216,15 @@
       border-color: var(--green-bright);
       color: #fff;
       box-shadow: 0 6px 20px rgba(16, 185, 129, 0.28);
+    }
+
+    .tab-btn.live-tab {
+      border-color: rgba(239, 68, 68, 0.48);
+    }
+    .tab-btn.live-tab.active {
+      background: linear-gradient(135deg, rgba(185, 28, 28, 0.65), rgba(239, 68, 68, 0.38));
+      border-color: #f87171;
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.28);
     }
 
     .card {
@@ -298,7 +328,7 @@
       text-align: center;
     }
 
-    .team-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .team-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; }
     .team-col img {
       width: 50px; height: 50px; border-radius: 50%; object-fit: cover;
       border: 2px solid var(--border); background: #0c261a;
@@ -311,6 +341,11 @@
       border-color: var(--gold);
     }
     .team-col .tbd-name { color: var(--gold); }
+    .team-city-tag {
+      font-size: 0.71rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
 
     .score-pill {
       font-family: 'Orbitron', sans-serif;
@@ -363,6 +398,42 @@
     .avatar-sm {
       width: 34px; height: 34px; border-radius: 50%; object-fit: cover;
       border: 1px solid var(--border); background: #040d09;
+    }
+
+    /* LIVE VIDEO BOX */
+    .live-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 26px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      text-decoration: none;
+      box-shadow: 0 10px 28px rgba(239, 68, 68, 0.4);
+      transition: transform 0.15s;
+    }
+    .live-cta-btn:hover { transform: translateY(-2px); }
+
+    .video-embed-wrap {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      margin-top: 20px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      background: #000;
+    }
+    .video-embed-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
     }
 
     /* CHAVEAMENTO MATA-MATA VISUAL */
@@ -420,6 +491,18 @@
       color: #fff;
       border-color: transparent;
       box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .filter-select {
+      padding: 8px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(4, 13, 9, 0.92);
+      color: #f8fafc;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.82rem;
+      outline: none;
     }
 
     .pdf-link {
@@ -503,10 +586,14 @@
     </div>
   </div>
 
+  <!-- DESTAQUE AO VIVO NO TOPO (APARECE QUANDO HÁ JOGO AO VIVO OU LINK DE LIVE) -->
+  <div id="liveHeroBox" style="display:none;"></div>
+
   <!-- ABAS PRINCIPAIS DO PÚBLICO -->
   <div class="main-tabs">
     <button class="tab-btn active" onclick="openPane('classificacao', this)">📈 Classificação</button>
     <button class="tab-btn" onclick="openPane('jogos', this)">⚽ Jogos & Placares</button>
+    <button class="tab-btn live-tab" id="btnTabLive" onclick="openPane('live', this)">📺 Ao Vivo (Live)</button>
     <button class="tab-btn" onclick="openPane('chave', this)">🏆 Chaveamento (Mata-Mata)</button>
     <button class="tab-btn" onclick="openPane('artilharia', this)">👟 Artilharia & Cartões</button>
     <button class="tab-btn" onclick="openPane('equipes', this)">🛡️ Equipes & Elencos</button>
@@ -557,14 +644,34 @@
         <span class="badge b-green" id="badgeTotalJogos">0 jogos</span>
       </div>
 
-      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;" id="jogosSubFilters">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;" id="jogosSubFilters">
         <button class="pill-btn active" onclick="setFiltroJogos('TODOS', this)">Todos os Jogos</button>
         <button class="pill-btn" onclick="setFiltroJogos('AO_VIVO', this)">🔴 Ao Vivo</button>
         <button class="pill-btn" onclick="setFiltroJogos('AGENDADA', this)">📅 Próximos</button>
         <button class="pill-btn" onclick="setFiltroJogos('FINALIZADA', this)">✅ Finalizados</button>
       </div>
 
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+        <select id="filtroJogosDia" class="filter-select" onchange="setFiltroDiaJogos(this.value)">
+          <option value="TODOS">📅 Todos os Dias</option>
+        </select>
+        <select id="filtroJogosEquipe" class="filter-select" onchange="setFiltroEquipeJogos(this.value)">
+          <option value="TODOS">🛡️ Todas as Equipes</option>
+        </select>
+      </div>
+
       <div id="pubPartidasGrid" class="grid-cards"></div>
+    </div>
+  </section>
+
+  <!-- PANE: AO VIVO (LIVE POR VÍDEO) -->
+  <section id="pane-live" class="pane">
+    <div class="card" style="border-color: rgba(239, 68, 68, 0.55);">
+      <div class="section-title" style="color:#fca5a5;">
+        <span class="live-pulse-dot"></span>
+        <span>📺 Transmissão Oficial Ao Vivo — 8º Copão</span>
+      </div>
+      <div id="livePaneContent"></div>
     </div>
   </section>
 
@@ -579,7 +686,7 @@
     </div>
   </section>
 
-  <!-- PANE 4: ARTILHARIA & DISCIPLINA (CARTÕES / SUSPENSÕES) -->
+  <!-- PANE 4: ARTILHARIA & DISCIPLINA -->
   <section id="pane-artilharia" class="pane">
     <div class="card">
       <div class="section-title" style="color:var(--gold);">👟 Ranking de Artilharia — Futsal Masculino</div>
@@ -664,661 +771,884 @@
 </footer>
 
 <script>
-    const SUPABASE_URL = 'https://rqbcqpewvyjplqnjbkxd.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_Y2OWwCA0x1kpJRPezdgrCw_YvShp5BJ';
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    const TZ = 'America/Belem';
-    const DEFAULT_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><rect width='100%' height='100%' rx='30' fill='%230c261a'/><text x='50%' y='56%' font-size='28' text-anchor='middle' fill='%2310b981'>⚽</text></svg>";
+  const SUPABASE_URL = 'https://rqbcqpewvyjplqnjbkxd.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_Y2OWwCA0x1kpJRPezdgrCw_YvShp5BJ';
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const TZ = 'America/Belem';
+  const DEFAULT_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><rect width='100%' height='100%' rx='30' fill='%230c261a'/><text x='50%' y='56%' font-size='28' text-anchor='middle' fill='%2310b981'>⚽</text></svg>";
+  const TBD_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><rect width='100%' height='100%' rx='30' fill='%23081a12'/><text x='50%' y='58%' font-size='26' text-anchor='middle' fill='%23fbbf24'>?</text></svg>";
 
-    let pubState = {
-      campId: '',
-      camps: [],
-      grupoFiltro: 'TODOS',
-      filtroJogos: 'TODOS',
-      equipes: [],
-      jogadores: [],
-      grupos: [],
-      grupoEquipes: [],
-      partidas: [],
-      noticias: [],
-      premiacoes: [],
-      patrocinadores: []
+  function getLocalMap(key) {
+    try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { return {}; }
+  }
+
+  let pub = {
+    campId: '',
+    camps: [],
+    equipes: [],
+    jogadores: [],
+    grupos: [],
+    grupoEquipes: [],
+    partidas: [],
+    noticias: [],
+    premiacoes: [],
+    patrocinadores: [],
+    filtroGrupo: 'TODOS',
+    filtroJogos: 'TODOS',
+    filtroDiaJogos: 'TODOS',
+    filtroEquipeJogos: 'TODOS'
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function toBelemDate(s) {
+    if (!s) return null;
+    const str = String(s).replace(' ', 'T');
+    const t = str.split('T')[1] || '';
+    const temFuso = /[zZ+-]/.test(t);
+    const d = new Date(temFuso ? str : str + '-03:00');
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function fmtDia(d) {
+    return d.toLocaleDateString('pt-BR', { timeZone: TZ, weekday: 'short', day: '2-digit', month: '2-digit' });
+  }
+  function fmtDiaCompleto(d) {
+    return d.toLocaleDateString('pt-BR', { timeZone: TZ, weekday: 'long', day: '2-digit', month: 'long' });
+  }
+  function fmtHora(d) {
+    return d.toLocaleTimeString('pt-BR', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  }
+  function diaKey(d) {
+    return d ? d.toLocaleDateString('en-CA', { timeZone: TZ }) : 'sem-data';
+  }
+  function ordenarPartidas(list) {
+    return [...list].sort((a, b) =>
+      (a.ordem_jogo ?? 9999) - (b.ordem_jogo ?? 9999) ||
+      (toBelemDate(a.data_hora)?.getTime() ?? 0) - (toBelemDate(b.data_hora)?.getTime() ?? 0)
+    );
+  }
+
+  function openPane(name, btnEl) {
+    document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    $('pane-' + name).classList.add('active');
+    if (btnEl) {
+      btnEl.classList.add('active');
+    } else {
+      const targetBtn = document.querySelector(`.tab-btn[onclick*="'${name}'"]`);
+      if (targetBtn) targetBtn.classList.add('active');
+    }
+  }
+
+  function getActiveCamp() {
+    const c = pub.camps.find(x => String(x.id) === String(pub.campId));
+    const locLive = getLocalMap('copao_live_config')[String(pub.campId)] || {};
+    if (!c) return { live_url: locLive.live_url || '', live_titulo: locLive.live_titulo || '' };
+    return {
+      ...c,
+      live_url: c.live_url || locLive.live_url || '',
+      live_titulo: c.live_titulo || locLive.live_titulo || ''
+    };
+  }
+
+  function extrairYoutubeEmbed(url) {
+    if (!url) return null;
+    try {
+      const u = new URL(url);
+      let vid = '';
+      if (u.hostname.includes('youtu.be')) {
+        vid = u.pathname.replace('/', '').split('/')[0];
+      } else if (u.hostname.includes('youtube.com')) {
+        if (u.searchParams.get('v')) vid = u.searchParams.get('v');
+        else if (u.pathname.includes('/live/')) vid = u.pathname.split('/live/')[1].split('/')[0];
+        else if (u.pathname.includes('/embed/')) vid = u.pathname.split('/embed/')[1].split('/')[0];
+      }
+      return vid ? `https://www.youtube.com/embed/${vid}` : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function copiarLinkLive(url) {
+    try {
+      await navigator.clipboard.writeText(url);
+      alert('✅ Link da Live copiado! Agora é só colar no WhatsApp para a galera assistir.');
+    } catch (e) {
+      prompt('Copie o link da transmissão abaixo:', url);
+    }
+  }
+
+  async function initPublic() {
+    const { data: camps } = await supabaseClient
+      .from('campeonatos')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    pub.camps = camps || [];
+    const sel = $('pubCampSelect');
+    if (!pub.camps.length) {
+      sel.innerHTML = '<option>8º Copão Nossa Senhora da Conceição 2026</option>';
+      return;
+    }
+
+    sel.innerHTML = pub.camps.map(c => `<option value="${c.id}">${esc(c.nome)} (${c.ano || '2026'})</option>`).join('');
+    const copao = pub.camps.find(c => /cop[ãa]o|conceic|conceiç|mocajuba/i.test(c.nome || ''));
+    pub.campId = copao ? copao.id : pub.camps[0].id;
+    sel.value = pub.campId;
+    await carregarDadosPublicos();
+  }
+
+  async function selecionarCamp(id) {
+    pub.campId = id;
+    pub.filtroGrupo = 'TODOS';
+    pub.filtroJogos = 'TODOS';
+    pub.filtroDiaJogos = 'TODOS';
+    pub.filtroEquipeJogos = 'TODOS';
+    await carregarDadosPublicos();
+  }
+
+  async function carregarDadosPublicos() {
+    const cid = pub.campId;
+    const [eqR, jogR, grpR, geR, partR, notR, premR, patR] = await Promise.all([
+      supabaseClient.from('equipes').select('*').eq('campeonato_id', cid).order('nome'),
+      supabaseClient.from('jogadores').select('*').eq('campeonato_id', cid).order('nome'),
+      supabaseClient.from('grupos').select('*').eq('campeonato_id', cid).order('nome'),
+      supabaseClient.from('grupo_equipes').select('*'),
+      supabaseClient.from('partidas').select('*').eq('campeonato_id', cid).order('data_hora', { ascending: true }),
+      supabaseClient.from('noticias').select('*').eq('campeonato_id', cid).order('created_at', { ascending: false }),
+      supabaseClient.from('premiacoes').select('*').eq('campeonato_id', cid).order('created_at', { ascending: false }),
+      supabaseClient.from('patrocinadores').select('*').eq('campeonato_id', cid).order('ordem', { ascending: true }).order('id', { ascending: true })
+    ]);
+
+    const localJogs = getLocalMap('copao_sumula_jogadores');
+    const localParts = getLocalMap('copao_faltas_partidas');
+    const localEqCidades = getLocalMap('copao_equipes_cidades');
+
+    pub.equipes = (eqR.data || []).map(e => ({
+      ...e,
+      cidade: e.cidade || localEqCidades[String(e.id)] || ''
+    }));
+    pub.jogadores = (jogR.data || []).map(j => {
+      const loc = localJogs[String(j.id)] || {};
+      return {
+        ...j,
+        gols: j.gols ?? loc.gols ?? 0,
+        amarelos: j.amarelos ?? loc.amarelos ?? 0,
+        vermelhos: j.vermelhos ?? loc.vermelhos ?? 0,
+        suspenso_cumprido: j.suspenso_cumprido ?? loc.suspenso_cumprido ?? false
+      };
+    });
+    pub.grupos = grpR.data || [];
+    const gIds = new Set(pub.grupos.map(g => String(g.id)));
+    pub.grupoEquipes = (geR.data || []).filter(ge => gIds.has(String(ge.grupo_id)));
+    pub.partidas = (partR.data || []).map(p => {
+      const loc = localParts[String(p.id)] || {};
+      return {
+        ...p,
+        faltas_casa_1t: p.faltas_casa_1t ?? loc.faltas_casa_1t ?? 0,
+        faltas_fora_1t: p.faltas_fora_1t ?? loc.faltas_fora_1t ?? 0,
+        faltas_casa_2t: p.faltas_casa_2t ?? loc.faltas_casa_2t ?? 0,
+        faltas_fora_2t: p.faltas_fora_2t ?? loc.faltas_fora_2t ?? 0
+      };
+    });
+    pub.noticias = notR.data || [];
+    pub.premiacoes = premR.data || [];
+    pub.patrocinadores = patR.data || [];
+
+    renderLiveHeroAndPane();
+    popularFiltrosJogos();
+    renderFiltroGruposClass();
+    renderClassificacaoPublica();
+    renderPartidasPublicas();
+    renderChavePublica();
+    renderArtilhariaEDisciplina();
+    renderEquipesPublicas();
+    renderNoticiasEPremiacoes();
+    renderPatrocinadoresPublico();
+  }
+
+  // DESTAQUE AO VIVO NO TOPO + ABA AO VIVO (LIVE)
+  function renderLiveHeroAndPane() {
+    const camp = getActiveCamp();
+    const liveUrl = (camp.live_url || '').trim();
+    const liveTitulo = (camp.live_titulo || '').trim() || 'Transmissão Oficial • 8º Copão Nossa Senhora da Conceição';
+    const eqMap = Object.fromEntries(pub.equipes.map(e => [e.id, e]));
+    const aoVivoJogos = ordenarPartidas(pub.partidas.filter(p => p.status === 'ao_vivo'));
+
+    const btnTab = $('btnTabLive');
+    if (btnTab) {
+      btnTab.innerHTML = (liveUrl || aoVivoJogos.length)
+        ? '<span class="live-pulse-dot"></span> 📺 Ao Vivo (Live)'
+        : '📺 Ao Vivo (Live)';
+    }
+
+    // Banner de Destaque no Topo
+    const heroBox = $('liveHeroBox');
+    if (heroBox) {
+      if (!aoVivoJogos.length && !liveUrl) {
+        heroBox.style.display = 'none';
+        heroBox.innerHTML = '';
+      } else {
+        heroBox.style.display = 'block';
+        const jogosHtml = aoVivoJogos.map(p => {
+          const c = ladoInfo(p, 'casa', eqMap);
+          const f = ladoInfo(p, 'fora', eqMap);
+          return `
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:rgba(4,13,9,0.88); border:1px solid rgba(239,68,68,0.45); border-radius:14px; padding:12px 16px; margin-top:10px;">
+              <div>
+                <span class="badge b-red">🔴 JOGO EM ANDAMENTO</span>
+                <span style="font-size:0.78rem; color:var(--gold); font-weight:700; margin-left:6px;">${esc(p.fase || 'Classificatória')}</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:12px; font-weight:800; font-size:1rem;">
+                <span>${esc(c.nome)}</span>
+                <span class="score-pill" style="font-size:1.1rem; padding:5px 12px;">${p.gols_casa ?? 0} × ${p.gols_fora ?? 0}</span>
+                <span>${esc(f.nome)}</span>
+              </div>
+              <div style="font-size:0.76rem; color:var(--muted);">📍 ${esc(p.local || 'Mocajuba - PA')}</div>
+            </div>
+          `;
+        }).join('');
+
+        heroBox.innerHTML = `
+          <div class="live-hero-banner">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span class="live-pulse-dot"></span>
+                <div>
+                  <div style="font-size:0.75rem; font-weight:800; color:#fca5a5; text-transform:uppercase; letter-spacing:0.6px;">
+                    ${liveUrl ? 'Transmissão em Vídeo Disponível' : 'Placar em Tempo Real'}
+                  </div>
+                  <div style="font-weight:800; font-size:1rem; color:#fff;">${esc(liveTitulo)}</div>
+                </div>
+              </div>
+              ${liveUrl ? `
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <a href="${esc(liveUrl)}" target="_blank" rel="noopener" class="live-cta-btn" style="padding:10px 18px; font-size:0.86rem;">
+                    ▶️ Assistir Live Agora
+                  </a>
+                  <button type="button" class="pill-btn" onclick="openPane('live')">📺 Abrir Aba da Live</button>
+                </div>
+              ` : ''}
+            </div>
+            ${jogosHtml}
+          </div>
+        `;
+      }
+    }
+
+    // Conteúdo da Aba Ao Vivo (Live)
+    const paneEl = $('livePaneContent');
+    if (paneEl) {
+      if (!liveUrl) {
+        paneEl.innerHTML = `
+          <div style="text-align:center; padding:28px 14px;">
+            <div style="font-size:3rem; margin-bottom:10px;">📡</div>
+            <h3 style="color:#fff; margin-bottom:8px;">Transmissão ao vivo ainda não iniciada</h3>
+            <p style="color:var(--muted); max-width:520px; margin:0 auto 18px; line-height:1.6;">
+              Assim que a equipe de transmissão entrar ao vivo com os jogos do <strong>8º Copão Nossa Senhora da Conceição</strong>, o botão e o player aparecerão aqui para você assistir de casa!
+            </p>
+            <button type="button" class="pill-btn active" onclick="carregarDadosPublicos()">🔄 Verificar Transmissão Agora</button>
+          </div>
+        `;
+      } else {
+        const ytEmbed = extrairYoutubeEmbed(liveUrl);
+        paneEl.innerHTML = `
+          <div style="background:rgba(4,13,9,0.85); border:1px solid rgba(239,68,68,0.4); border-radius:16px; padding:20px; text-align:center;">
+            <span class="badge b-red" style="margin-bottom:10px;">🔴 AO VIVO AGORA</span>
+            <h3 style="font-size:1.2rem; color:#fff; margin-bottom:6px;">${esc(liveTitulo)}</h3>
+            <p style="color:var(--muted); font-size:0.88rem; margin-bottom:18px;">
+              Acompanhe os lances do 8º Copão Nossa Senhora da Conceição direto da sua casa!
+            </p>
+            <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+              <a href="${esc(liveUrl)}" target="_blank" rel="noopener" class="live-cta-btn">
+                ▶️ Assistir Transmissão ao Vivo
+              </a>
+              <button type="button" class="pill-btn" style="padding:14px 18px; font-size:0.9rem;" onclick="copiarLinkLive('${esc(liveUrl)}')">
+                📋 Copiar Link da Live
+              </button>
+            </div>
+            ${ytEmbed ? `
+              <div class="video-embed-wrap">
+                <iframe src="${esc(ytEmbed)}" title="Transmissão Ao Vivo Copão" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+              </div>
+            ` : `
+              <div style="margin-top:16px; font-size:0.8rem; color:#a7f3d0;">
+                🔗 Link direto: <a href="${esc(liveUrl)}" target="_blank" rel="noopener" style="color:var(--gold); word-break:break-all;">${esc(liveUrl)}</a>
+              </div>
+            `}
+          </div>
+        `;
+      }
+    }
+  }
+
+  // CLASSIFICAÇÃO PÚBLICA
+  function renderFiltroGruposClass() {
+    const wrap = $('filtroGruposClass');
+    if (!pub.grupos.length) { wrap.innerHTML = ''; return; }
+    wrap.innerHTML = [
+      `<button class="pill-btn ${pub.filtroGrupo === 'TODOS' ? 'active' : ''}" onclick="setFiltroGrupo('TODOS')">Todos os Grupos</button>`,
+      ...pub.grupos.map(g =>
+        `<button class="pill-btn ${String(pub.filtroGrupo) === String(g.id) ? 'active' : ''}" onclick="setFiltroGrupo('${g.id}')">${esc(g.nome)}</button>`
+      )
+    ].join('');
+  }
+
+  function setFiltroGrupo(gid) {
+    pub.filtroGrupo = gid;
+    renderFiltroGruposClass();
+    renderClassificacaoPublica();
+  }
+
+  function renderClassificacaoPublica() {
+    const grpMap = Object.fromEntries(pub.grupos.map(g => [String(g.id), g.nome]));
+    const eqGrupoMap = {};
+    pub.grupoEquipes.forEach(ge => {
+      eqGrupoMap[String(ge.equipe_id)] = { id: String(ge.grupo_id), nome: grpMap[String(ge.grupo_id)] || '' };
+    });
+
+    let eqs = [...pub.equipes];
+    if (pub.filtroGrupo !== 'TODOS') {
+      eqs = eqs.filter(e => eqGrupoMap[String(e.id)]?.id === String(pub.filtroGrupo));
+    }
+
+    const tabela = eqs.map(e => ({
+      ...e,
+      grupoNome: eqGrupoMap[String(e.id)]?.nome || 'Único',
+      pts: 0, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0, sg: 0
+    }));
+
+    const map = Object.fromEntries(tabela.map(t => [String(t.id), t]));
+    pub.partidas
+      .filter(p => String(p.status || '').trim().toLowerCase() === 'finalizada')
+      .filter(p => !/oitavas|quartas|semifinal|final|terceiro|mata/i.test(String(p.fase || '')) && !p.origem_casa && !p.origem_fora)
+      .forEach(p => {
+        const c = map[String(p.equipe_casa_id)];
+        const f = map[String(p.equipe_fora_id)];
+        if (!c || !f) return;
+        const gc = Number(p.gols_casa ?? 0);
+        const gf = Number(p.gols_fora ?? 0);
+        c.j++; f.j++;
+        c.gp += gc; c.gc += gf;
+        f.gp += gf; f.gc += gc;
+        if (gc > gf) { c.v++; c.pts += 3; f.d++; }
+        else if (gf > gc) { f.v++; f.pts += 3; c.d++; }
+        else { c.e++; f.e++; c.pts += 1; f.pts += 1; }
+      });
+
+    tabela.forEach(t => t.sg = t.gp - t.gc);
+    tabela.sort((a, b) => b.pts - a.pts || b.v - a.v || b.sg - a.sg || b.gp - a.gp || a.gc - b.gc);
+
+    $('pubTbClass').innerHTML = tabela.map((t, i) => `
+      <tr>
+        <td><strong style="color:${i < 2 ? 'var(--gold)' : '#fff'};">${i + 1}º</strong></td>
+        <td>
+          <div style="display:flex; align-items:center; gap:9px;">
+            <img src="${t.escudo_url || DEFAULT_IMG}" class="avatar-sm" onerror="this.src='${DEFAULT_IMG}'">
+            <div>
+              <strong>${esc(t.nome)}</strong>
+              ${t.cidade ? `<div style="font-size:0.74rem; color:var(--muted);">📍 ${esc(t.cidade)}</div>` : ''}
+            </div>
+          </div>
+        </td>
+        <td><span class="badge b-emerald">${esc(t.grupoNome)}</span></td>
+        <td><strong style="color:var(--gold); font-size:1.08rem;">${t.pts}</strong></td>
+        <td>${t.j}</td>
+        <td>${t.v}</td>
+        <td>${t.e}</td>
+        <td>${t.d}</td>
+        <td>${t.gp}</td>
+        <td>${t.gc}</td>
+        <td>${t.sg}</td>
+      </tr>
+    `).join('') || '<tr><td colspan="11">Nenhuma equipe cadastrada ainda.</td></tr>';
+  }
+
+  // JOGOS PÚBLICOS COM FILTROS DE STATUS, DIA E EQUIPE
+  function popularFiltrosJogos() {
+    const selDia = $('filtroJogosDia');
+    const selEq = $('filtroJogosEquipe');
+    if (selDia) {
+      const diasMap = new Map();
+      ordenarPartidas(pub.partidas).forEach(p => {
+        const d = toBelemDate(p.data_hora);
+        if (d) {
+          const k = diaKey(d);
+          if (!diasMap.has(k)) diasMap.set(k, fmtDia(d));
+        }
+      });
+      selDia.innerHTML = '<option value="TODOS">📅 Todos os Dias</option>' +
+        [...diasMap.entries()].map(([k, label]) => `<option value="${k}">📅 ${esc(label)}</option>`).join('');
+      selDia.value = pub.filtroDiaJogos;
+    }
+    if (selEq) {
+      selEq.innerHTML = '<option value="TODOS">🛡️ Todas as Equipes</option>' +
+        pub.equipes.map(e => `<option value="${e.id}">${esc(e.nome)}${e.cidade ? ' (' + esc(e.cidade) + ')' : ''}</option>`).join('');
+      selEq.value = pub.filtroEquipeJogos;
+    }
+  }
+
+  function setFiltroJogos(tipo, btn) {
+    pub.filtroJogos = tipo;
+    document.querySelectorAll('#jogosSubFilters .pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderPartidasPublicas();
+  }
+
+  function setFiltroDiaJogos(val) {
+    pub.filtroDiaJogos = val;
+    renderPartidasPublicas();
+  }
+
+  function setFiltroEquipeJogos(val) {
+    pub.filtroEquipeJogos = val;
+    renderPartidasPublicas();
+  }
+
+  function origemLabel(origem) {
+    if (!origem) return null;
+    const s = String(origem);
+    const isPerd = s.startsWith('perd:');
+    const id = s.replace(/^(venc|perd):/, '');
+    const src = pub.partidas.find(x => String(x.id) === id);
+    const prefixo = isPerd ? 'Perdedor do ' : 'Vencedor do ';
+    return src ? `${prefixo}${src.ordem_jogo ? src.ordem_jogo + 'º' : '?'} Jogo` : `${prefixo}jogo anterior`;
+  }
+
+  function ladoInfo(p, lado, eqMap) {
+    const id = lado === 'casa' ? p.equipe_casa_id : p.equipe_fora_id;
+    const og = lado === 'casa' ? p.origem_casa : p.origem_fora;
+    if (id && eqMap[id]) return { nome: eqMap[id].nome, cidade: eqMap[id].cidade || '', img: eqMap[id].escudo_url || DEFAULT_IMG, tbd: false };
+    return { nome: origemLabel(og) || (lado === 'casa' ? 'A definir' : 'A definir'), cidade: '', img: TBD_IMG, tbd: true };
+  }
+
+  function renderPartidasPublicas() {
+    const eqMap = Object.fromEntries(pub.equipes.map(e => [e.id, e]));
+    let lista = ordenarPartidas(pub.partidas);
+
+    if (pub.filtroJogos === 'AO_VIVO') lista = lista.filter(p => p.status === 'ao_vivo');
+    else if (pub.filtroJogos === 'AGENDADA') lista = lista.filter(p => p.status === 'agendada');
+    else if (pub.filtroJogos === 'FINALIZADA') lista = lista.filter(p => p.status === 'finalizada');
+
+    if (pub.filtroDiaJogos !== 'TODOS') {
+      lista = lista.filter(p => diaKey(toBelemDate(p.data_hora)) === pub.filtroDiaJogos);
+    }
+
+    if (pub.filtroEquipeJogos !== 'TODOS') {
+      lista = lista.filter(p =>
+        String(p.equipe_casa_id) === String(pub.filtroEquipeJogos) ||
+        String(p.equipe_fora_id) === String(pub.filtroEquipeJogos)
+      );
+    }
+
+    $('badgeTotalJogos').textContent = `${lista.length} jogo(s)`;
+
+    if (!lista.length) {
+      $('pubPartidasGrid').innerHTML = '<p style="color:var(--muted);">Nenhuma partida encontrada neste filtro.</p>';
+      return;
+    }
+
+    const grupos = new Map();
+    lista.forEach(p => {
+      const d = toBelemDate(p.data_hora);
+      const k = d ? d.toLocaleDateString('en-CA', { timeZone: TZ }) : 'sem-data';
+      if (!grupos.has(k)) grupos.set(k, { titulo: d ? '📅 ' + fmtDiaCompleto(d) : '📅 Data e horário a definir', itens: [] });
+      grupos.get(k).itens.push(p);
+    });
+
+    $('pubPartidasGrid').innerHTML = [...grupos.values()].map(g => {
+      const cards = g.itens.map(p => {
+        const c = ladoInfo(p, 'casa', eqMap);
+        const f = ladoInfo(p, 'fora', eqMap);
+        const d = toBelemDate(p.data_hora);
+        const stBadge = p.status === 'finalizada'
+          ? '<span class="badge b-green">Finalizada</span>'
+          : p.status === 'ao_vivo'
+            ? '<span class="badge b-red">🔴 AO VIVO</span>'
+            : '<span class="badge b-gold">Agendada</span>';
+
+        const c1 = Number(p.faltas_casa_1t) || 0;
+        const f1 = Number(p.faltas_fora_1t) || 0;
+        const c2 = Number(p.faltas_casa_2t) || 0;
+        const f2 = Number(p.faltas_fora_2t) || 0;
+        const temFaltas = (c1 + f1 + c2 + f2) > 0;
+
+        let faltasHtml = '';
+        if (temFaltas) {
+          const estouro1 = (c1 >= 6 || f1 >= 6) ? ' <span class="estouro-pill">🚨 Tiro 10m</span>' : '';
+          const estouro2 = (c2 >= 6 || f2 >= 6) ? ' <span class="estouro-pill">🚨 Tiro 10m</span>' : '';
+          faltasHtml = `
+            <div class="faltas-bar">
+              <div class="faltas-row">
+                <span style="color:var(--muted);">⚖️ Faltas 1ºT:</span>
+                <span><strong>${c1}</strong> × <strong>${f1}</strong>${estouro1}</span>
+              </div>
+              <div class="faltas-row">
+                <span style="color:var(--muted);">⚖️ Faltas 2ºT:</span>
+                <span><strong>${c2}</strong> × <strong>${f2}</strong>${estouro2}</span>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="match-card">
+            <div class="match-top">
+              <div>
+                <strong style="color:var(--gold); font-size:0.84rem;">${p.ordem_jogo ? p.ordem_jogo + 'º Jogo' : 'Partida'}</strong>
+                ${p.turno ? `<span class="badge b-emerald" style="margin-left:5px;">${esc(p.turno)}</span>` : ''}
+                ${p.chave ? `<span class="badge b-blue" style="margin-left:5px;">${esc(p.chave)}</span>` : ''}
+              </div>
+              ${stBadge}
+            </div>
+            <div style="font-size:0.74rem; color:var(--green-bright); margin-top:4px; font-weight:700;">${esc(p.fase || 'Classificatória')}</div>
+            <div class="scoreboard">
+              <div class="team-col">
+                <img src="${c.img}" class="${c.tbd ? 'tbd-img' : ''}" onerror="this.src='${DEFAULT_IMG}'">
+                <strong class="${c.tbd ? 'tbd-name' : ''}" style="font-size:0.84rem;">${esc(c.nome)}</strong>
+                ${c.cidade ? `<span class="team-city-tag">📍 ${esc(c.cidade)}</span>` : ''}
+              </div>
+              <div class="score-pill">${p.gols_casa ?? 0} × ${p.gols_fora ?? 0}</div>
+              <div class="team-col">
+                <img src="${f.img}" class="${f.tbd ? 'tbd-img' : ''}" onerror="this.src='${DEFAULT_IMG}'">
+                <strong class="${f.tbd ? 'tbd-name' : ''}" style="font-size:0.84rem;">${esc(f.nome)}</strong>
+                ${f.cidade ? `<span class="team-city-tag">📍 ${esc(f.cidade)}</span>` : ''}
+              </div>
+            </div>
+            ${faltasHtml}
+            <div style="text-align:center; font-size:0.78rem; color:var(--muted);">
+              ${d ? `🕒 ${esc(fmtHora(d))} • ` : ''}📍 ${esc(p.local || 'Mocajuba - PA')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `<div class="day-head"><span>${esc(g.titulo)}</span><span style="font-size:0.78rem; color:var(--muted);">${g.itens.length} jogo(s)</span></div>${cards}`;
+    }).join('');
+  }
+
+  // CHAVEAMENTO PÚBLICO MATA-MATA (COM INDICAÇÃO DE PÊNALTIS)
+  function renderChavePublica() {
+    const wrap = $('pubChaveWrap');
+    if (!wrap) return;
+    const eqMap = Object.fromEntries(pub.equipes.map(e => [e.id, e]));
+    const cleanRef = (o) => String(o).replace(/^(venc|perd):/, '');
+    const all = pub.partidas.filter(p =>
+      p.origem_casa || p.origem_fora ||
+      pub.partidas.some(x =>
+        (x.origem_casa && cleanRef(x.origem_casa) === String(p.id)) ||
+        (x.origem_fora && cleanRef(x.origem_fora) === String(p.id))
+      ) ||
+      /oitavas|quartas|semifinal|final|terceiro/i.test(p.fase || '')
+    );
+
+    if (!all.length) {
+      wrap.innerHTML = '<p style="color:var(--muted);">O chaveamento do mata-mata será divulgado em breve.</p>';
+      return;
+    }
+
+    const byId = {};
+    all.forEach(p => { byId[String(p.id)] = p; });
+    const ids = new Set(all.map(p => String(p.id)));
+    const srcIds = (p) => [p.origem_casa, p.origem_fora].filter(Boolean).map(cleanRef).filter(id => ids.has(id));
+
+    const info = {};
+    const visiting = new Set();
+    let leaf = 0;
+
+    function visit(p) {
+      const k = String(p.id);
+      if (info[k]) return info[k];
+      if (visiting.has(k)) return { round: 1, y: 0 };
+      visiting.add(k);
+      const ss = srcIds(p).map(id => visit(byId[id]));
+      let r, y;
+      if (!ss.length) { r = 1; y = leaf++; }
+      else { r = 1 + Math.max(...ss.map(s => s.round)); y = ss.reduce((a, s) => a + s.y, 0) / ss.length; }
+      visiting.delete(k);
+      return (info[k] = { p, round: r, y });
+    }
+
+    const referenced = new Set();
+    all.forEach(p => srcIds(p).forEach(s => referenced.add(s)));
+    const ordered = ordenarPartidas(all);
+    ordered.filter(p => !referenced.has(String(p.id))).forEach(visit);
+    ordered.forEach(visit);
+
+    const maxR = Math.max(1, ...Object.values(info).map(i => i.round));
+    const BW = 250, BH = 74, GAP = 54, COLW = BW + GAP, SLOT = BH + 38, TOP = 62;
+    const H = Math.max(1, leaf) * SLOT;
+    const W = maxR * COLW + 215;
+    const totalH = TOP + H + 30;
+
+    const nomeRodada = (r) => {
+      const dist = maxR - r;
+      if (dist === 0) return '🏆 Grande Final';
+      if (dist === 1) return '🔥 Semifinal';
+      if (dist === 2) return '⚡ Quartas de Final';
+      if (dist === 3) return '📋 Oitavas de Final';
+      return `${r}ª Fase`;
     };
 
-    function getLocalMap(key) {
-      try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { return {}; }
-    }
+    const pos = {};
+    Object.values(info).forEach(i => {
+      const x = (i.round - 1) * COLW;
+      const cy = TOP + (i.y + 0.5) * SLOT;
+      pos[String(i.p.id)] = { x, top: cy - BH / 2, p: i.p, final: i.round === maxR };
+    });
 
-    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-    function toBelemDate(s) {
-      if (!s) return null;
-      const str = String(s).replace(' ', 'T');
-      const t = str.split('T')[1] || '';
-      const temFuso = /[zZ+-]/.test(t);
-      const d = new Date(temFuso ? str : str + '-03:00');
-      return isNaN(d.getTime()) ? null : d;
-    }
-    function fmtDiaCurto(d) {
-      return d.toLocaleDateString('pt-BR', { timeZone: TZ, weekday: 'short', day: '2-digit', month: '2-digit' });
-    }
-    function fmtDiaLongo(d) {
-      return d.toLocaleDateString('pt-BR', { timeZone: TZ, weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
-    }
-    function fmtHora(d) {
-      return d.toLocaleTimeString('pt-BR', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-    }
-    function chaveDia(d) { return d.toLocaleDateString('en-CA', { timeZone: TZ }); }
-
-    function openPane(name, btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('pane-' + name).classList.add('active');
-    }
-
-    function setGrupoFiltro(gid, btn) {
-      pubState.grupoFiltro = gid;
-      document.querySelectorAll('#filtroGruposClass .pill-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      renderClassificacao();
-    }
-
-    function setFiltroJogos(filtro, btn) {
-      pubState.filtroJogos = filtro;
-      document.querySelectorAll('#jogosSubFilters .pill-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      renderJogos();
-    }
-
-    function statusDisciplinarAtleta(j) {
-      const am = Number(j.amarelos) || 0;
-      const vm = Number(j.vermelhos) || 0;
-      const cumprido = Boolean(j.suspenso_cumprido);
-      if ((am >= 2 || vm >= 1) && !cumprido) {
-        return { tipo: 'suspenso', badge: '<span class="badge b-red">🚫 Suspenso</span>' };
-      }
-      if (am === 1) {
-        return { tipo: 'pendurado', badge: '<span class="badge b-gold">⚠️ Pendurado</span>' };
-      }
-      return { tipo: 'livre', badge: '<span class="badge b-green">✅ Liberado</span>' };
-    }
-
-    async function initPublico() {
-      const { data: camps } = await db.from('campeonatos').select('*').order('created_at', { ascending: false });
-      const sel = document.getElementById('pubCampSelect');
-      if (!camps || !camps.length) {
-        sel.innerHTML = '<option>Aguardando cadastro no ADM</option>';
-        return;
-      }
-      pubState.camps = camps;
-      const copao = camps.find(c => /cop[ãa]o|conceic|conceiç|mocajuba/i.test(c.nome || ''));
-      const ordenados = copao ? [copao, ...camps.filter(c => c.id !== copao.id)] : camps;
-      sel.innerHTML = ordenados.map(c => `<option value="${c.id}">${esc(c.nome)} (${c.ano || '2026'})</option>`).join('');
-      pubState.campId = ordenados[0].id;
-      sel.value = pubState.campId;
-      await carregarDadosPublicos();
-    }
-
-    async function selecionarCamp(id) {
-      pubState.campId = id;
-      pubState.grupoFiltro = 'TODOS';
-      await carregarDadosPublicos();
-    }
-
-    async function carregarDadosPublicos() {
-      const cid = pubState.campId;
-      if (!cid) return;
-
-      const [eqR, jogR, grpR, geR, partR, notR, premR] = await Promise.all([
-        db.from('equipes').select('*').eq('campeonato_id', cid).order('nome'),
-        db.from('jogadores').select('*').eq('campeonato_id', cid).order('nome'),
-        db.from('grupos').select('*').eq('campeonato_id', cid).order('nome'),
-        db.from('grupo_equipes').select('*'),
-        db.from('partidas').select('*').eq('campeonato_id', cid).order('data_hora', { ascending: true }),
-        db.from('noticias').select('*').eq('campeonato_id', cid).order('created_at', { ascending: false }),
-        db.from('premiacoes').select('*').eq('campeonato_id', cid).order('created_at', { ascending: false })
-      ]);
-
-      const localJogs = getLocalMap('copao_sumula_jogadores');
-      const localParts = getLocalMap('copao_faltas_partidas');
-
-      pubState.equipes = eqR.data || [];
-      pubState.jogadores = (jogR.data || []).map(j => {
-        const loc = localJogs[String(j.id)] || {};
-        return {
-          ...j,
-          gols: j.gols ?? loc.gols ?? 0,
-          amarelos: j.amarelos ?? loc.amarelos ?? 0,
-          vermelhos: j.vermelhos ?? loc.vermelhos ?? 0,
-          suspenso_cumprido: j.suspenso_cumprido ?? loc.suspenso_cumprido ?? false
-        };
+    let paths = '';
+    Object.values(pos).forEach(m => {
+      [[m.p.origem_casa, 0.25], [m.p.origem_fora, 0.75]].forEach(([og, frac]) => {
+        if (!og) return;
+        const s = pos[cleanRef(og)];
+        if (!s) return;
+        const x1 = s.x + BW, y1 = s.top + BH / 2;
+        const x2 = m.x, y2 = m.top + BH * frac;
+        const xm = (x1 + x2) / 2;
+        paths += `<path d="M${x1} ${y1} H${xm} V${y2} H${x2}" />`;
       });
-      pubState.grupos = grpR.data || [];
-      const gIds = new Set(pubState.grupos.map(g => String(g.id)));
-      pubState.grupoEquipes = (geR.data || []).filter(ge => gIds.has(String(ge.grupo_id)));
-      pubState.partidas = (partR.data || []).map(p => {
-        const loc = localParts[String(p.id)] || {};
-        return {
-          ...p,
-          faltas_casa_1t: p.faltas_casa_1t ?? loc.faltas_casa_1t ?? 0,
-          faltas_fora_1t: p.faltas_fora_1t ?? loc.faltas_fora_1t ?? 0,
-          faltas_casa_2t: p.faltas_casa_2t ?? loc.faltas_casa_2t ?? 0,
-          faltas_fora_2t: p.faltas_fora_2t ?? loc.faltas_fora_2t ?? 0
-        };
-      });
-      pubState.noticias = notR.data || [];
-      pubState.premiacoes = premR.data || [];
-      const { data: patData } = await db
-        .from('patrocinadores')
-        .select('*')
-        .eq('campeonato_id', cid)
-        .order('ordem', { ascending: true })
-        .order('id', { ascending: true });
-      pubState.patrocinadores = patData || [];
-      renderPatrocinadoresPublico();
-      renderPublico();
+    });
+
+    let headers = '';
+    for (let r = 1; r <= maxR; r++) {
+      headers += `<div class="bk-col-title" style="left:${(r - 1) * COLW}px; width:${BW}px;">${nomeRodada(r)}</div>`;
     }
 
-    function renderPatrocinadoresPublico() {
-      const grid = document.getElementById('gridPatrocinadores');
-      if (!grid) return;
-
-      if (!pubState.patrocinadores || !pubState.patrocinadores.length) {
-        grid.innerHTML = '<p style="text-align:center; color:var(--muted); padding:20px;">Nenhum patrocinador cadastrado ainda.</p>';
-        return;
+    const boxes = Object.values(pos).map(m => {
+      const p = m.p;
+      const fin = p.status === 'finalizada';
+      const gc = p.gols_casa ?? 0, gf = p.gols_fora ?? 0;
+      let win = '';
+      let pen = false;
+      if (fin) {
+        if (gc > gf) win = 'casa';
+        else if (gf > gc) win = 'fora';
+        else if (p.vencedor_penaltis === 'casa' || p.vencedor_penaltis === 'fora') {
+          win = p.vencedor_penaltis;
+          pen = true;
+        } else {
+          const next = pub.partidas.find(x =>
+            (x.origem_casa === 'venc:' + p.id && x.equipe_casa_id) ||
+            (x.origem_fora === 'venc:' + p.id && x.equipe_fora_id)
+          );
+          const advId = next ? (next.origem_casa === 'venc:' + p.id ? next.equipe_casa_id : next.equipe_fora_id) : null;
+          if (advId && String(advId) === String(p.equipe_casa_id)) { win = 'casa'; pen = true; }
+          else if (advId && String(advId) === String(p.equipe_fora_id)) { win = 'fora'; pen = true; }
+        }
       }
+      const row = (lado) => {
+        const id = lado === 'casa' ? p.equipe_casa_id : p.equipe_fora_id;
+        const nome = ladoInfo(p, lado, eqMap).nome;
+        const sc = (fin || p.status === 'ao_vivo') ? (lado === 'casa' ? gc : gf) : '';
+        const penTag = pen && win === lado ? ' <small style="color:var(--gold); font-size:0.68rem;">(Pên.)</small>' : '';
+        return `<div class="bk-row ${id ? '' : 'bk-tbd'} ${win === lado ? 'bk-win' : ''}"><span class="bk-n" title="${esc(nome)}">${esc(nome)}${penTag}</span><b class="bk-s">${sc}</b></div>`;
+      };
+      const d = toBelemDate(p.data_hora);
+      const tag = `${p.ordem_jogo ? p.ordem_jogo + 'º Jogo' : 'Jogo'}${d ? ' • ' + fmtDia(d) + ' ' + fmtHora(d) : ''}`;
+      return `<div class="bk-box ${m.final ? 'bk-final' : ''}" style="left:${m.x}px; top:${m.top}px; width:${BW}px; height:${BH}px;"><div class="bk-tag">${esc(tag)}</div>${row('casa')}${row('fora')}</div>`;
+    }).join('');
 
-      const grandes = pubState.patrocinadores.filter(p => Number(p.ordem) === 1);
-      const pequenos = pubState.patrocinadores.filter(p => Number(p.ordem) !== 1);
-
-      let html = '';
-
-      if (grandes.length) {
-        html += `
-          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:22px; margin-bottom:${pequenos.length ? '32px' : '0'};">
-            ${grandes.map(p => `
-              <div style="background:linear-gradient(145deg, rgba(251,191,36,0.12), rgba(16,185,129,0.08)); border:1.5px solid rgba(251,191,36,0.45); border-radius:16px; padding:22px 28px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; min-width:240px; max-width:340px; flex:1 1 260px; box-shadow:0 8px 24px rgba(0,0,0,0.25);">
-                ${p.logo_url ? `<img src="${p.logo_url}" alt="${esc(p.nome)}" style="width:100%; max-width:220px; height:125px; object-fit:contain; border-radius:10px; background:#fff; padding:8px;" />` : ''}
-                <span style="font-size:1.05rem; font-weight:800; color:#fde68a; text-align:center;">${esc(p.nome)}</span>
-              </div>
-            `).join('')}
-          </div>
-        `;
+    const finalMatch = Object.values(pos).find(m => m.final);
+    let campeaoHtml = '';
+    if (finalMatch) {
+      let nomeCamp = 'A definir';
+      const fp = finalMatch.p;
+      if (fp.status === 'finalizada') {
+        const wid = (fp.gols_casa ?? 0) > (fp.gols_fora ?? 0) ? fp.equipe_casa_id
+          : (fp.gols_fora ?? 0) > (fp.gols_casa ?? 0) ? fp.equipe_fora_id
+          : fp.vencedor_penaltis === 'casa' ? fp.equipe_casa_id
+          : fp.vencedor_penaltis === 'fora' ? fp.equipe_fora_id : null;
+        if (wid && eqMap[wid]) nomeCamp = eqMap[wid].nome;
       }
-
-      if (pequenos.length) {
-        html += `
-          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:14px; align-items:stretch;">
-            ${pequenos.map(p => `
-              <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:14px 18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-width:140px; max-width:180px;">
-                ${p.logo_url ? `<img src="${p.logo_url}" alt="${esc(p.nome)}" style="width:105px; height:68px; object-fit:contain; border-radius:8px; background:#fff; padding:5px;" />` : ''}
-                <span style="font-size:0.84rem; font-weight:700; color:#f8fafc; text-align:center;">${esc(p.nome)}</span>
-              </div>
-            `).join('')}
-          </div>
-        `;
-      }
-
-      grid.innerHTML = html;
+      const tx = (maxR - 1) * COLW + BW + 26;
+      const ty = finalMatch.top - 10;
+      campeaoHtml = `<div class="bk-trofeu" style="left:${tx}px; top:${ty}px; width:180px;">
+        <div style="font-size:2.3rem;">🏆</div>
+        <div style="font-size:0.72rem; color:var(--gold); font-weight:800; letter-spacing:0.5px;">CAMPEÃO 2026</div>
+        <div style="font-size:0.92rem; color:#fff; font-weight:800; margin-top:4px;">${esc(nomeCamp)}</div>
+      </div>`;
     }
 
-    function origemLabel(og) {
-      if (!og) return '';
-      const s = String(og);
-      const isPerd = s.startsWith('perd:');
-      const id = s.replace(/^(venc|perd):/, '');
-      const p = pubState.partidas.find(x => String(x.id) === id);
-      const prefixo = isPerd ? 'Perdedor do ' : 'Vencedor do ';
-      return prefixo + (p && p.ordem_jogo ? p.ordem_jogo + 'º Jogo' : 'jogo anterior');
+    wrap.innerHTML = `<div class="bk-scroll"><div class="bk-canvas" style="width:${W}px; height:${totalH}px;">
+      <svg class="bk-lines" width="${W}" height="${totalH}">${paths}</svg>${headers}${boxes}${campeaoHtml}</div></div>`;
+  }
+
+  // ARTILHARIA E CONTROLE DISCIPLINAR
+  function statusDisciplinarAtleta(j) {
+    const am = Number(j.amarelos) || 0;
+    const vm = Number(j.vermelhos) || 0;
+    const cumprido = Boolean(j.suspenso_cumprido);
+    if ((am >= 2 || vm >= 1) && !cumprido) {
+      return { tipo: 'suspenso', badge: '<span class="badge b-red">🚫 Suspenso</span>' };
     }
-
-    function ladoInfo(p, lado, eqMap) {
-      const id = lado === 'casa' ? p.equipe_casa_id : p.equipe_fora_id;
-      const og = lado === 'casa' ? p.origem_casa : p.origem_fora;
-      if (id && eqMap[id]) {
-        const e = eqMap[id];
-        return { nome: e.nome, img: e.escudo_url || DEFAULT_IMG, tbd: false };
-      }
-      if (og) {
-        return { nome: origemLabel(og), img: DEFAULT_IMG, tbd: true };
-      }
-      return { nome: lado === 'casa' ? 'Mandante' : 'Visitante', img: DEFAULT_IMG, tbd: true };
+    if (am === 1) {
+      return { tipo: 'pendurado', badge: '<span class="badge b-gold">⚠️ Pendurado</span>' };
     }
+    return { tipo: 'livre', badge: '<span class="badge b-green">✅ Liberado</span>' };
+  }
 
-    function ordenarPartidas(list) {
-      return [...list].sort((a, b) => {
-        const da = toBelemDate(a.data_hora), dbb = toBelemDate(b.data_hora);
-        const ka = da ? chaveDia(da) : '9999-99-99';
-        const kb = dbb ? chaveDia(dbb) : '9999-99-99';
-        if (ka !== kb) return ka < kb ? -1 : 1;
-        const ta = da ? da.getTime() : 9999999999999;
-        const tb = dbb ? dbb.getTime() : 9999999999999;
-        if (ta !== tb) return ta - tb;
-        return (a.ordem_jogo ?? 9999) - (b.ordem_jogo ?? 9999);
-      });
-    }
+  function renderArtilhariaEDisciplina() {
+    const eqMap = Object.fromEntries(pub.equipes.map(e => [e.id, e]));
 
-    function renderClassificacao() {
-      const bar = document.getElementById('filtroGruposClass');
-      if (pubState.grupos.length) {
-        bar.innerHTML = `<button class="pill-btn ${pubState.grupoFiltro === 'TODOS' ? 'active' : ''}" onclick="setGrupoFiltro('TODOS', this)">Geral (Todos)</button>` +
-          pubState.grupos.map(g => `<button class="pill-btn ${String(pubState.grupoFiltro) === String(g.id) ? 'active' : ''}" onclick="setGrupoFiltro('${g.id}', this)">${esc(g.nome)}</button>`).join('');
-      } else {
-        bar.innerHTML = '';
-      }
+    const artilheiros = pub.jogadores
+      .filter(j => (Number(j.gols) || 0) > 0)
+      .sort((a, b) => (Number(b.gols) || 0) - (Number(a.gols) || 0) || a.nome.localeCompare(b.nome));
 
-      const grpMap = Object.fromEntries(pubState.grupos.map(g => [String(g.id), g.nome]));
-      const eqGrupoMap = {};
-      pubState.grupoEquipes.forEach(ge => {
-        eqGrupoMap[String(ge.equipe_id)] = { id: String(ge.grupo_id), nome: grpMap[String(ge.grupo_id)] || '' };
-      });
-
-      let eqs = [...pubState.equipes];
-      if (pubState.grupoFiltro !== 'TODOS') {
-        eqs = eqs.filter(e => eqGrupoMap[String(e.id)]?.id === String(pubState.grupoFiltro));
-      }
-
-      const tabela = eqs.map(e => ({
-        ...e,
-        grupoNome: eqGrupoMap[String(e.id)]?.nome || 'Único',
-        pts: 0, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0, sg: 0
-      }));
-
-      const map = Object.fromEntries(tabela.map(t => [String(t.id), t]));
-      pubState.partidas
-        .filter(p => String(p.status || '').trim().toLowerCase() === 'finalizada')
-        .filter(p => !p.fase || /classificat|grupo/i.test(p.fase))
-        .forEach(p => {
-          const c = map[String(p.equipe_casa_id)];
-          const f = map[String(p.equipe_fora_id)];
-          if (!c || !f) return;
-          const gc = Number(p.gols_casa ?? 0);
-          const gf = Number(p.gols_fora ?? 0);
-          c.j++; f.j++;
-          c.gp += gc; c.gc += gf;
-          f.gp += gf; f.gc += gc;
-          if (gc > gf) { c.v++; c.pts += 3; f.d++; }
-          else if (gf > gc) { f.v++; f.pts += 3; c.d++; }
-          else { c.e++; f.e++; c.pts += 1; f.pts += 1; }
-        });
-
-      tabela.forEach(t => t.sg = t.gp - t.gc);
-      tabela.sort((a, b) => b.pts - a.pts || b.v - a.v || b.sg - a.sg || b.gp - a.gp || a.gc - b.gc);
-
-      document.getElementById('pubTbClass').innerHTML = tabela.map((t, i) => `
+    $('pubTbArtilharia').innerHTML = artilheiros.map((j, idx) => {
+      const eq = eqMap[j.equipe_id];
+      const disc = statusDisciplinarAtleta(j);
+      return `
         <tr>
-          <td><strong style="color:${i < 4 ? 'var(--gold)' : '#fff'};">${i + 1}º</strong></td>
+          <td><strong style="color:${idx === 0 ? 'var(--gold)' : '#fff'};">${idx + 1}º</strong></td>
           <td>
             <div style="display:flex; align-items:center; gap:9px;">
-              <img src="${t.escudo_url || DEFAULT_IMG}" class="avatar-sm" onerror="this.src='${DEFAULT_IMG}'">
-              <strong>${esc(t.nome)}</strong>
+              <img src="${j.foto_url || DEFAULT_IMG}" class="avatar-sm" onerror="this.src='${DEFAULT_IMG}'">
+              <div>
+                <strong>${esc(j.nome)}</strong>
+                ${j.numero ? `<div style="font-size:0.74rem; color:var(--muted);">Camisa #${j.numero}</div>` : ''}
+              </div>
             </div>
           </td>
-          <td><span class="badge b-emerald">${esc(t.grupoNome)}</span></td>
-          <td><strong style="font-size:1.1rem; color:var(--gold);">${t.pts}</strong></td>
-          <td>${t.j}</td>
-          <td>${t.v}</td>
-          <td>${t.e}</td>
-          <td>${t.d}</td>
-          <td>${t.gp}</td>
-          <td>${t.gc}</td>
-          <td>${t.sg}</td>
+          <td>${eq ? esc(eq.nome) : '—'}</td>
+          <td><strong style="font-family:'Orbitron',sans-serif; font-size:1.1rem; color:var(--gold);">⚽ ${Number(j.gols)}</strong></td>
+          <td>${disc.badge}</td>
         </tr>
-      `).join('') || '<tr><td colspan="11">Nenhuma equipe cadastrada ainda.</td></tr>';
-    }
+      `;
+    }).join('') || '<tr><td colspan="5" style="color:var(--muted);">Nenhum gol registrado na súmula ainda.</td></tr>';
 
-    function cardPartida(p, eqMap) {
-      const c = ladoInfo(p, 'casa', eqMap);
-      const f = ladoInfo(p, 'fora', eqMap);
-      const d = toBelemDate(p.data_hora);
-      const ordem = p.ordem_jogo ? `${p.ordem_jogo}º JOGO` : 'JOGO';
-      const aguardando = (c.tbd || f.tbd) && p.status === 'agendada';
-      const placar = aguardando ? 'x' : `${p.gols_casa ?? 0} x ${p.gols_fora ?? 0}`;
-      const isWO = p.status === 'finalizada' && ((Number(p.gols_casa) === 3 && Number(p.gols_fora) === 0) || (Number(p.gols_casa) === 0 && Number(p.gols_fora) === 3));
+    const punidos = pub.jogadores
+      .filter(j => (Number(j.amarelos) || 0) > 0 || (Number(j.vermelhos) || 0) > 0)
+      .sort((a, b) => {
+        const sa = statusDisciplinarAtleta(a).tipo === 'suspenso' ? 2 : 1;
+        const sb = statusDisciplinarAtleta(b).tipo === 'suspenso' ? 2 : 1;
+        return sb - sa || (Number(b.vermelhos) || 0) - (Number(a.vermelhos) || 0) || (Number(b.amarelos) || 0) - (Number(a.amarelos) || 0);
+      });
 
-      const c1 = Number(p.faltas_casa_1t) || 0;
-      const f1 = Number(p.faltas_fora_1t) || 0;
-      const c2 = Number(p.faltas_casa_2t) || 0;
-      const f2 = Number(p.faltas_fora_2t) || 0;
-      const temFaltas = (c1 + f1 + c2 + f2) > 0;
-      const estouro1T = c1 >= 6 || f1 >= 6;
-      const estouro2T = c2 >= 6 || f2 >= 6;
+    $('pubTbCartoes').innerHTML = punidos.map(j => {
+      const eq = eqMap[j.equipe_id];
+      const disc = statusDisciplinarAtleta(j);
+      return `
+        <tr>
+          <td><strong>${esc(j.nome)}</strong> ${j.numero ? `<small style="color:var(--muted);">(#${j.numero})</small>` : ''}</td>
+          <td>${eq ? esc(eq.nome) : '—'}</td>
+          <td><strong style="color:var(--gold);">🟨 ${Number(j.amarelos) || 0}</strong></td>
+          <td><strong style="color:#fca5a5;">🟥 ${Number(j.vermelhos) || 0}</strong></td>
+          <td>${disc.badge}</td>
+        </tr>
+      `;
+    }).join('') || '<tr><td colspan="5" style="color:var(--muted);">Nenhum cartão registrado até o momento.</td></tr>';
+  }
 
-      const faltasHtml = temFaltas ? `
-        <div class="faltas-bar">
-          <div class="faltas-row">
-            <span style="color:var(--muted);">⏱️ 1º Tempo Faltas:</span>
-            <span><strong style="color:${c1 >= 6 ? '#fca5a5' : '#e2e8f0'};">${c1}</strong> × <strong style="color:${f1 >= 6 ? '#fca5a5' : '#e2e8f0'};">${f1}</strong> ${estouro1T ? '<span class="estouro-pill">🚨 Tiro 10m</span>' : ''}</span>
-          </div>
-          <div class="faltas-row">
-            <span style="color:var(--muted);">⏱️ 2º Tempo Faltas:</span>
-            <span><strong style="color:${c2 >= 6 ? '#fca5a5' : '#e2e8f0'};">${c2}</strong> × <strong style="color:${f2 >= 6 ? '#fca5a5' : '#e2e8f0'};">${f2}</strong> ${estouro2T ? '<span class="estouro-pill">🚨 Tiro 10m</span>' : ''}</span>
-          </div>
-        </div>
-      ` : '';
-
-      const lado = (x) => `
-        <div class="team-col">
-          <img src="${x.img}" class="${x.tbd ? 'tbd-img' : ''}" onerror="this.src='${DEFAULT_IMG}'">
-          <strong style="font-size:0.86rem;" class="${x.tbd ? 'tbd-name' : ''}">${esc(x.nome)}</strong>
-        </div>`;
-
+  // EQUIPES PÚBLICAS (COM CIDADE)
+  function renderEquipesPublicas() {
+    $('pubEquipesGrid').innerHTML = pub.equipes.map(e => {
+      const atletas = pub.jogadores.filter(j => String(j.equipe_id) === String(e.id));
       return `
         <div class="match-card">
-          <div class="match-top">
-            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <span class="badge b-gold">${ordem}</span>
-              ${p.turno ? `<span class="badge b-emerald">${esc(p.turno)}</span>` : ''}
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+            <img src="${e.escudo_url || DEFAULT_IMG}" style="width:52px; height:52px; border-radius:14px; object-fit:cover; border:1px solid var(--border);" onerror="this.src='${DEFAULT_IMG}'">
+            <div>
+              <strong style="font-size:1.02rem; display:block;">${esc(e.nome)}</strong>
+              <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:4px;">
+                <span class="badge b-blue">📍 ${esc(e.cidade || 'Mocajuba - PA')}</span>
+                ${e.sigla ? `<span class="badge b-gold">${esc(e.sigla)}</span>` : ''}
+              </div>
             </div>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <span class="badge ${p.status === 'finalizada' ? 'b-green' : p.status === 'ao_vivo' ? 'b-red' : 'b-blue'}">${esc(p.status === 'ao_vivo' ? '🔴 AO VIVO' : p.status || 'agendada')}</span>
-              ${isWO ? '<span class="badge b-gold">⚠️ W.O.</span>' : ''}
+          </div>
+          <div style="border-top:1px solid rgba(16, 185, 129, 0.18); padding-top:10px;">
+            <div style="font-size:0.78rem; color:var(--green-bright); margin-bottom:6px; font-weight:700;">Elenco (${atletas.length} atletas):</div>
+            ${atletas.map(a => {
+              const disc = statusDisciplinarAtleta(a);
+              const tagDisc = disc.tipo === 'suspenso' ? ' <span class="badge b-red" style="font-size:0.65rem; padding:2px 6px;">🚫 Suspenso</span>'
+                : disc.tipo === 'pendurado' ? ' <span class="badge b-gold" style="font-size:0.65rem; padding:2px 6px;">⚠️ Pendurado</span>' : '';
+              return `<div style="font-size:0.84rem; padding:4px 0; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <img src="${a.foto_url || DEFAULT_IMG}" style="width:24px; height:24px; border-radius:50%; object-fit:cover;" onerror="this.src='${DEFAULT_IMG}'">
+                  <span>${a.numero ? '#' + a.numero + ' ' : ''}${esc(a.nome)}</span>
+                </div>
+                <div>${tagDisc}</div>
+              </div>`;
+            }).join('') || '<span style="font-size:0.8rem; color:var(--muted);">Elenco em atualização.</span>'}
+          </div>
+        </div>
+      `;
+    }).join('') || '<p style="color:var(--muted);">Nenhuma equipe cadastrada.</p>';
+  }
+
+  // NOTÍCIAS E PREMIAÇÕES
+  function renderNoticiasEPremiacoes() {
+    const eqMap = Object.fromEntries(pub.equipes.map(e => [e.id, e]));
+    $('pubPremGrid').innerHTML = pub.premiacoes.map(pr => `
+      <div class="match-card" style="border-color:rgba(251,191,36,0.45);">
+        <div style="color:var(--gold); font-weight:800; font-size:1rem;">🏆 ${esc(pr.titulo)}</div>
+        <div style="margin-top:6px; font-weight:700;">${pr.equipe_id && eqMap[pr.equipe_id] ? esc(eqMap[pr.equipe_id].nome) : ''}</div>
+        <div style="font-size:0.86rem; color:var(--green-bright); margin-top:4px; font-weight:700;">${esc(pr.descricao || '')}</div>
+      </div>
+    `).join('') || '<p style="color:var(--muted);">Premiações oficiais: R$ 70 mil distribuídos entre os campeões e destaques do 8º Copão.</p>';
+
+    $('pubNotGrid').innerHTML = pub.noticias.map(n => `
+      <div class="match-card">
+        ${n.imagem_url ? `<img src="${n.imagem_url}" class="news-photo">` : ''}
+        <strong style="font-size:1rem;">${esc(n.titulo)}</strong>
+        <p style="font-size:0.86rem; color:var(--muted); margin-top:6px; line-height:1.55;">${esc(n.conteudo)}</p>
+        ${n.pdf_url ? `<a href="${esc(n.pdf_url)}" target="_blank" rel="noopener" class="pdf-link">📄 Baixar / Visualizar PDF</a>` : ''}
+      </div>
+    `).join('') || '<p style="color:var(--muted);">Nenhuma notícia publicada ainda.</p>';
+  }
+
+  // PATROCINADORES
+  function renderPatrocinadoresPublico() {
+    const container = $('gridPatrocinadores');
+    if (!container) return;
+
+    if (!pub.patrocinadores || pub.patrocinadores.length === 0) {
+      container.innerHTML = '<p style="color:var(--muted); text-align:center; width:100%;">Os patrocinadores oficiais serão exibidos em breve.</p>';
+      return;
+    }
+
+    const grandes = pub.patrocinadores.filter(p => Number(p.ordem) === 1);
+    const pequenos = pub.patrocinadores.filter(p => Number(p.ordem) !== 1);
+
+    let html = '';
+
+    if (grandes.length > 0) {
+      html += `
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:18px; margin-bottom:${pequenos.length ? '28px' : '0'};">
+          ${grandes.map(p => `
+            <div class="match-card" style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:22px; text-align:center; border-color:rgba(251, 191, 36, 0.45); background:rgba(12, 38, 26, 0.78);">
+              ${p.logo_url
+                ? `<img src="${esc(p.logo_url)}" alt="${esc(p.nome)}" style="max-height:125px; max-width:100%; object-fit:contain; border-radius:12px; margin-bottom:12px; background:#fff; padding:10px; box-shadow:0 4px 16px rgba(0,0,0,0.35);">`
+                : `<div style="width:90px; height:90px; border-radius:18px; background:rgba(251,191,36,0.12); display:flex; align-items:center; justify-content:center; font-size:2.4rem; margin-bottom:12px;">⭐</div>`
+              }
+              <strong style="font-size:1.08rem; color:#fde68a;">${esc(p.nome)}</strong>
             </div>
-          </div>
-          <div style="font-size:0.78rem; color:var(--green-bright); font-weight:700; margin-top:8px;">
-            ${esc(p.fase || 'Classificatória')}${p.chave ? ' • ' + esc(p.chave) + (p.jogo_chave ? ' / ' + p.jogo_chave + 'º jogo' : '') : ''}
-          </div>
-          <div class="scoreboard">
-            ${lado(c)}
-            <div class="score-pill">${placar}</div>
-            ${lado(f)}
-          </div>
-          ${faltasHtml}
-          <div style="text-align:center; font-size:0.78rem; color:var(--muted); line-height:1.6;">
-            ${d ? `📅 ${esc(fmtDiaCurto(d))} • 🕒 <strong style="color:#e2e8f0; font-size:0.86rem;">${esc(fmtHora(d))}</strong>` : '📅 Data e horário a definir'}<br>
-            📍 ${esc(p.local || 'Quadra Poliesportiva • Mocajuba')}
-          </div>
+          `).join('')}
         </div>
       `;
     }
 
-    function renderJogos() {
-      const grid = document.getElementById('pubPartidasGrid');
-      const badge = document.getElementById('badgeTotalJogos');
-      const eqMap = Object.fromEntries(pubState.equipes.map(e => [e.id, e]));
-
-      let lista = [...pubState.partidas];
-      if (pubState.filtroJogos !== 'TODOS') {
-        lista = lista.filter(p => String(p.status || 'agendada').toUpperCase() === pubState.filtroJogos);
-      }
-
-      badge.textContent = `${lista.length} ${lista.length === 1 ? 'jogo' : 'jogos'}`;
-      const ordenadas = ordenarPartidas(lista);
-      let html = '';
-      let diaAtual = null;
-
-      for (const p of ordenadas) {
-        const d = toBelemDate(p.data_hora);
-        const chave = d ? chaveDia(d) : 'sem-data';
-        if (chave !== diaAtual) {
-          diaAtual = chave;
-          const qtdNoDia = ordenadas.filter(x => {
-            const dx = toBelemDate(x.data_hora);
-            return (dx ? chaveDia(dx) : 'sem-data') === chave;
-          }).length;
-          html += `<div class="day-head">
-            <span>${d ? '📅 ' + esc(fmtDiaLongo(d)) : '📅 Data a definir'}</span>
-            <span class="badge b-green">${qtdNoDia} ${qtdNoDia === 1 ? 'jogo' : 'jogos'}</span>
-          </div>`;
-        }
-        html += cardPartida(p, eqMap);
-      }
-
-      grid.innerHTML = html || '<p style="color:var(--muted);">Nenhuma partida encontrada para este filtro.</p>';
-    }
-
-    function renderChavePublica() {
-      const wrap = document.getElementById('pubChaveWrap');
-      const eqMap = Object.fromEntries(pubState.equipes.map(e => [e.id, e]));
-      const cleanRef = (o) => String(o).replace(/^(venc|perd):/, '');
-
-      const all = pubState.partidas.filter(p =>
-        p.origem_casa || p.origem_fora ||
-        pubState.partidas.some(x =>
-          (x.origem_casa && cleanRef(x.origem_casa) === String(p.id)) ||
-          (x.origem_fora && cleanRef(x.origem_fora) === String(p.id))
-        ) ||
-        /oitavas|quartas|semifinal|final|terceiro/i.test(p.fase || '')
-      );
-
-      if (!all.length) {
-        wrap.innerHTML = '<p style="color:var(--muted); padding:16px;">O chaveamento do mata-mata ainda não foi publicado.</p>';
-        return;
-      }
-
-      const byId = {};
-      all.forEach(p => { byId[String(p.id)] = p; });
-      const ids = new Set(all.map(p => String(p.id)));
-      const srcIds = (p) => [p.origem_casa, p.origem_fora].filter(Boolean).map(cleanRef).filter(id => ids.has(id));
-
-      const info = {};
-      const visiting = new Set();
-      let leaf = 0;
-
-      function visit(p) {
-        const k = String(p.id);
-        if (info[k]) return info[k];
-        if (visiting.has(k)) return { round: 1, y: 0 };
-        visiting.add(k);
-        const ss = srcIds(p).map(id => visit(byId[id]));
-        let r, y;
-        if (!ss.length) { r = 1; y = leaf++; }
-        else { r = 1 + Math.max(...ss.map(s => s.round)); y = ss.reduce((a, s) => a + s.y, 0) / ss.length; }
-        visiting.delete(k);
-        return (info[k] = { p, round: r, y });
-      }
-
-      const referenced = new Set();
-      all.forEach(p => srcIds(p).forEach(s => referenced.add(s)));
-      const ordered = ordenarPartidas(all);
-      ordered.filter(p => !referenced.has(String(p.id))).forEach(visit);
-      ordered.forEach(visit);
-
-      const maxR = Math.max(1, ...Object.values(info).map(i => i.round));
-      const BW = 250, BH = 74, GAP = 56, COLW = BW + GAP, SLOT = BH + 38, TOP = 62;
-      const H = Math.max(1, leaf) * SLOT;
-      const W = maxR * COLW + 220;
-      const totalH = TOP + H + 30;
-
-      const nomeRodada = (r) => {
-        const dist = maxR - r;
-        if (dist === 0) return '🏆 Grande Final';
-        if (dist === 1) return '🔥 Semifinal';
-        if (dist === 2) return '⚡ Quartas de Final';
-        if (dist === 3) return '📋 Oitavas de Final';
-        return `${r}ª Fase`;
-      };
-
-      const pos = {};
-      Object.values(info).forEach(i => {
-        const x = (i.round - 1) * COLW;
-        const cy = TOP + (i.y + 0.5) * SLOT;
-        pos[String(i.p.id)] = { x, top: cy - BH / 2, p: i.p, final: i.round === maxR };
-      });
-
-      let paths = '';
-      Object.values(pos).forEach(m => {
-        [[m.p.origem_casa, 0.25], [m.p.origem_fora, 0.75]].forEach(([og, frac]) => {
-          if (!og) return;
-          const s = pos[cleanRef(og)];
-          if (!s) return;
-          const x1 = s.x + BW, y1 = s.top + BH / 2;
-          const x2 = m.x, y2 = m.top + BH * frac;
-          const xm = (x1 + x2) / 2;
-          paths += `<path d="M${x1} ${y1} H${xm} V${y2} H${x2}" />`;
-        });
-      });
-
-      let headers = '';
-      for (let r = 1; r <= maxR; r++) {
-        headers += `<div class="bk-col-title" style="left:${(r - 1) * COLW}px; width:${BW}px;">${nomeRodada(r)}</div>`;
-      }
-
-      const boxes = Object.values(pos).map(m => {
-        const p = m.p;
-        const fin = p.status === 'finalizada';
-        const gc = p.gols_casa ?? 0, gf = p.gols_fora ?? 0;
-        const win = fin ? (gc > gf ? 'casa' : gf > gc ? 'fora' : '') : '';
-        const row = (lado) => {
-          const x = ladoInfo(p, lado, eqMap);
-          const sc = (fin || p.status === 'ao_vivo') ? (lado === 'casa' ? gc : gf) : '';
-          return `<div class="bk-row ${x.tbd ? 'bk-tbd' : ''} ${win === lado ? 'bk-win' : ''}"><span class="bk-n" title="${esc(x.nome)}">${esc(x.nome)}</span><b class="bk-s">${sc}</b></div>`;
-        };
-        const d = toBelemDate(p.data_hora);
-        const tag = `${p.ordem_jogo ? p.ordem_jogo + 'º Jogo' : 'Jogo'}${d ? ' • ' + fmtDiaCurto(d) + ' ' + fmtHora(d) : ''}`;
-        return `<div class="bk-box ${m.final ? 'bk-final' : ''}" style="left:${m.x}px; top:${m.top}px; width:${BW}px; height:${BH}px;"><div class="bk-tag">${esc(tag)}</div>${row('casa')}${row('fora')}</div>`;
-      }).join('');
-
-      const finalMatch = Object.values(pos).find(m => m.final);
-      let campeaoHtml = '';
-      if (finalMatch) {
-        let nomeCamp = 'A definir';
-        const fp = finalMatch.p;
-        if (fp.status === 'finalizada') {
-          const wid = (fp.gols_casa ?? 0) > (fp.gols_fora ?? 0) ? fp.equipe_casa_id
-            : (fp.gols_fora ?? 0) > (fp.gols_casa ?? 0) ? fp.equipe_fora_id : null;
-          if (wid && eqMap[wid]) nomeCamp = eqMap[wid].nome;
-        }
-        const tx = (maxR - 1) * COLW + BW + 28;
-        const ty = finalMatch.top - 10;
-        campeaoHtml = `<div class="bk-trofeu" style="left:${tx}px; top:${ty}px; width:185px;">
-          <div style="font-size:2.4rem;">🏆</div>
-          <div style="font-size:0.72rem; color:var(--gold); font-weight:800; letter-spacing:0.5px;">CAMPEÃO 2026</div>
-          <div style="font-size:0.92rem; color:#fff; font-weight:800; margin-top:4px;">${esc(nomeCamp)}</div>
-        </div>`;
-      }
-
-      wrap.innerHTML = `<div class="bk-scroll"><div class="bk-canvas" style="width:${W}px; height:${totalH}px;">
-        <svg class="bk-lines" width="${W}" height="${totalH}">${paths}</svg>${headers}${boxes}${campeaoHtml}</div></div>`;
-    }
-
-    function renderArtilhariaECartoes(eqMap) {
-      const tbArt = document.getElementById('pubTbArtilharia');
-      const tbCar = document.getElementById('pubTbCartoes');
-      if (!tbArt || !tbCar) return;
-
-      const artilheiros = [...pubState.jogadores]
-        .filter(j => (Number(j.gols) || 0) > 0)
-        .sort((a, b) => (Number(b.gols) || 0) - (Number(a.gols) || 0) || a.nome.localeCompare(b.nome));
-
-      tbArt.innerHTML = artilheiros.map((j, i) => {
-        const eq = eqMap[j.equipe_id];
-        const disc = statusDisciplinarAtleta(j);
-        return `
-          <tr>
-            <td><strong style="color:${i === 0 ? 'var(--gold)' : '#fff'};">${i + 1}º</strong></td>
-            <td>
-              <div style="display:flex; align-items:center; gap:9px;">
-                <img src="${esc(j.foto_url || DEFAULT_IMG)}" class="avatar-sm" onerror="this.src='${DEFAULT_IMG}'">
-                <strong>${esc(j.nome)}${j.numero ? ' (#' + esc(j.numero) + ')' : ''}</strong>
-              </div>
-            </td>
-            <td>${eq ? esc(eq.nome) : '—'}</td>
-            <td><strong style="font-family:'Orbitron',sans-serif; font-size:1.1rem; color:var(--gold);">⚽ ${Number(j.gols) || 0}</strong></td>
-            <td>${disc.badge}</td>
-          </tr>
-        `;
-      }).join('') || '<tr><td colspan="5">Nenhum gol individual registrado ainda.</td></tr>';
-
-      const disciplinados = [...pubState.jogadores]
-        .filter(j => (Number(j.amarelos) || 0) > 0 || (Number(j.vermelhos) || 0) > 0)
-        .sort((a, b) => {
-          const sa = statusDisciplinarAtleta(a).tipo === 'suspenso' ? 2 : 1;
-          const sb = statusDisciplinarAtleta(b).tipo === 'suspenso' ? 2 : 1;
-          return sb - sa || (Number(b.vermelhos) || 0) - (Number(a.vermelhos) || 0) || (Number(b.amarelos) || 0) - (Number(a.amarelos) || 0);
-        });
-
-      tbCar.innerHTML = disciplinados.map(j => {
-        const eq = eqMap[j.equipe_id];
-        const disc = statusDisciplinarAtleta(j);
-        return `
-          <tr>
-            <td>
-              <div style="display:flex; align-items:center; gap:9px;">
-                <img src="${esc(j.foto_url || DEFAULT_IMG)}" class="avatar-sm" onerror="this.src='${DEFAULT_IMG}'">
-                <strong>${esc(j.nome)}${j.numero ? ' (#' + esc(j.numero) + ')' : ''}</strong>
-              </div>
-            </td>
-            <td>${eq ? esc(eq.nome) : '—'}</td>
-            <td><strong style="color:var(--gold);">🟨 ${Number(j.amarelos) || 0}</strong></td>
-            <td><strong style="color:#fca5a5;">🟥 ${Number(j.vermelhos) || 0}</strong></td>
-            <td>${disc.badge}</td>
-          </tr>
-        `;
-      }).join('') || '<tr><td colspan="5">Nenhum cartão registrado até o momento.</td></tr>';
-    }
-
-    function renderPublico() {
-      const eqMap = Object.fromEntries(pubState.equipes.map(e => [e.id, e]));
-      renderClassificacao();
-      renderJogos();
-      renderChavePublica();
-      renderArtilhariaECartoes(eqMap);
-
-      document.getElementById('pubEquipesGrid').innerHTML = pubState.equipes.map(e => {
-        const jogs = pubState.jogadores.filter(j => String(j.equipe_id) === String(e.id));
-        return `
-          <div class="match-card">
-            <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
-              <img src="${e.escudo_url || DEFAULT_IMG}" class="avatar-sm" style="width:48px; height:48px;" onerror="this.src='${DEFAULT_IMG}'">
-              <div>
-                <strong style="font-size:1rem;">${esc(e.nome)}</strong>
-                ${e.sigla ? `<div style="font-size:0.76rem; color:var(--green-bright); font-weight:700;">${esc(e.sigla)} • Futsal Masculino</div>` : ''}
-              </div>
+    if (pequenos.length > 0) {
+      html += `
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:14px;">
+          ${pequenos.map(p => `
+            <div class="match-card" style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:14px; text-align:center; border-color:rgba(52, 211, 153, 0.25);">
+              ${p.logo_url
+                ? `<img src="${esc(p.logo_url)}" alt="${esc(p.nome)}" style="max-height:68px; max-width:100%; object-fit:contain; border-radius:8px; margin-bottom:8px; background:#fff; padding:6px;">`
+                : `<div style="width:54px; height:54px; border-radius:12px; background:rgba(52,211,153,0.12); display:flex; align-items:center; justify-content:center; font-size:1.5rem; margin-bottom:8px;">🤝</div>`
+              }
+              <strong style="font-size:0.88rem; color:#f8fafc;">${esc(p.nome)}</strong>
             </div>
-            <div style="font-size:0.8rem; color:var(--gold); font-weight:700; margin-bottom:8px;">Elenco Inscrito (${jogs.length}):</div>
-            <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              ${jogs.map(j => {
-                const disc = statusDisciplinarAtleta(j);
-                const gols = Number(j.gols) || 0;
-                const am = Number(j.amarelos) || 0;
-                const vm = Number(j.vermelhos) || 0;
-                const tagDisc = disc.tipo === 'suspenso'
-                  ? '<span style="background:rgba(239,68,68,0.28); color:#fca5a5; padding:1px 6px; border-radius:6px; font-size:0.68rem; font-weight:800;">🚫 Suspenso</span>'
-                  : disc.tipo === 'pendurado'
-                    ? '<span style="background:rgba(251,191,36,0.25); color:#fde68a; padding:1px 6px; border-radius:6px; font-size:0.68rem; font-weight:800;">⚠️ Pendurado</span>'
-                    : '';
-                return `
-                  <div style="display:inline-flex; align-items:center; gap:7px; padding:4px 10px 4px 5px; border-radius:999px; background:rgba(16,185,129,0.16); border:1px solid ${disc.tipo === 'suspenso' ? 'rgba(239,68,68,0.55)' : 'rgba(52,211,153,0.35)'};">
-                    <img src="${esc(j.foto_url || DEFAULT_IMG)}" class="avatar-sm" style="width:26px; height:26px;" onerror="this.src='${DEFAULT_IMG}'">
-                    <span style="font-size:0.78rem; font-weight:700; color:#e2e8f0;">
-                      ${j.numero ? '#' + esc(j.numero) + ' ' : ''}${esc(j.nome)}${j.posicao ? ' (' + esc(j.posicao) + ')' : ''}
-                      ${gols > 0 ? ` • ⚽${gols}` : ''}
-                      ${am > 0 ? ` • 🟨${am}` : ''}
-                      ${vm > 0 ? ` • 🟥${vm}` : ''}
-                    </span>
-                    ${tagDisc}
-                  </div>
-                `;
-              }).join('') || '<span style="color:var(--muted); font-size:0.8rem;">Atletas em atualização</span>'}
-            </div>
-          </div>
-        `;
-      }).join('') || '<p style="color:var(--muted);">Nenhuma equipe cadastrada ainda.</p>';
-
-      document.getElementById('pubPremGrid').innerHTML = pubState.premiacoes.map(pr => `
-        <div class="match-card" style="border-color:rgba(251,191,36,0.45);">
-          <div style="color:var(--gold); font-weight:800; font-size:1rem;">🏆 ${esc(pr.titulo)}</div>
-          <div style="margin-top:6px; font-weight:700;">${pr.equipe_id && eqMap[pr.equipe_id] ? esc(eqMap[pr.equipe_id].nome) : ''}</div>
-          <div style="color:var(--muted); font-size:0.84rem; margin-top:4px;">${esc(pr.descricao || '')}</div>
+          `).join('')}
         </div>
-      `).join('') || '<p style="color:var(--muted);">Premiações e destaques individuais serão divulgados aqui.</p>';
-
-      document.getElementById('pubNotGrid').innerHTML = pubState.noticias.map(n => `
-        <div class="match-card">
-          ${n.imagem_url ? `<img src="${n.imagem_url}" class="news-photo">` : ''}
-          <h4 style="margin-bottom:6px; color:#fff;">${esc(n.titulo)}</h4>
-          <p style="color:var(--muted); font-size:0.86rem; line-height:1.5;">${esc(n.conteudo)}</p>
-          ${n.pdf_url ? `<a href="${esc(n.pdf_url)}" target="_blank" rel="noopener" class="pdf-link">📄 Abrir PDF / Regulamento</a>` : ''}
-        </div>
-      `).join('') || '<p style="color:var(--muted);">Nenhuma notícia publicada ainda.</p>';
+      `;
     }
 
-    initPublico();
-    setInterval(() => {
-      if (!document.hidden && pubState.campId) carregarDadosPublicos();
-    }, 15000);
+    container.innerHTML = html;
+  }
+
+  initPublic();
 </script>
 </body>
 </html>
