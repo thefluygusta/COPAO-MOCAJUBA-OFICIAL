@@ -2393,16 +2393,17 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
     }
 
     // PARTIDAS & CHAVEAMENTO AUTOMÁTICO
-    function origemLabel(origem) {
+  function origemLabel(origem) {
       if (!origem) return null;
       const s = String(origem);
+      const mGrp = s.match(/^grp:(\d)([A-D])$/i);
+      if (mGrp) return `${mGrp[1]}º ${mGrp[2].toUpperCase()}`;
       const isPerd = s.startsWith('perd:');
       const id = s.replace(/^(venc|perd):/, '');
       const src = state.partidas.find(x => String(x.id) === id);
       const prefixo = isPerd ? 'Perdedor do ' : 'Vencedor do ';
       return src ? `${prefixo}${src.ordem_jogo ? src.ordem_jogo + 'º' : '?'} Jogo` : `${prefixo}jogo anterior`;
     }
-
     function ladoNome(p, lado, eqMap) {
       const id = lado === 'casa' ? p.equipe_casa_id : p.equipe_fora_id;
       const og = lado === 'casa' ? p.origem_casa : p.origem_fora;
@@ -2900,7 +2901,45 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
 
       toast('Placar e faltas atualizados!');
       closeModal('modalPlacar');
-      loadCampData();
+    await loadCampData();
+      await sincronizarChaveamento(true);
+    }
+    function classificadoGrupo(letra, pos) {
+      const g = (state.grupos || []).find(gr =>
+        new RegExp(`${letra}\\s*$`, 'i').test(String(gr.name || gr.nome || '').trim())
+      );
+      if (!g) return null;
+      const nomeG = String(g.name || g.nome || '').trim();
+      const vinculos = state.grupoEquipes || state.grupo_equipes || [];
+      const idsGrupo = vinculos.filter(v => String(v.grupo_id) === String(g.id)).map(v => String(v.equipe_id));
+      const doGrupo = (state.equipes || []).filter(e => idsGrupo.includes(String(e.id)));
+      if (!doGrupo.length) return null;
+
+      // Só libera o classificado quando TODOS os jogos deste grupo estiverem finalizados
+      const jogosGrupo = (state.partidas || []).filter(p =>
+        !p.origem_casa && !p.origem_fora &&
+        !/oitavas|quartas|semifinal|final|terceiro|mata/i.test(String(p.fase || '')) &&
+        ((p.chave && p.chave === nomeG) || idsGrupo.includes(String(p.equipe_casa_id)) || idsGrupo.includes(String(p.equipe_fora_id)))
+      );
+      if (!jogosGrupo.length || !jogosGrupo.every(p => String(p.status || '').toLowerCase() === 'finalizada')) {
+        return null;
+      }
+
+      const stats = {};
+      doGrupo.forEach(e => { stats[String(e.id)] = { id: e.id, pts: 0, v: 0, sg: 0, gp: 0, gc: 0 }; });
+      jogosGrupo.forEach(p => {
+        const c = stats[String(p.equipe_casa_id)], f = stats[String(p.equipe_fora_id)];
+        const gc = Number(p.gols_casa) || 0, gf = Number(p.gols_fora) || 0;
+        if (c && f) {
+          c.gp += gc; c.gc += gf; f.gp += gf; f.gc += gc;
+          c.sg = c.gp - c.gc; f.sg = f.gp - f.gc;
+          if (gc > gf) { c.pts += 3; c.v++; }
+          else if (gf > gc) { f.pts += 3; f.v++; }
+          else { c.pts += 1; f.pts += 1; }
+        }
+      });
+      const ord = Object.values(stats).sort((a, b) => b.pts - a.pts || b.v - a.v || b.sg - a.sg || b.gp - a.gp || a.gc - b.gc);
+      return ord[pos - 1]?.id || null;
     }
 
     async function sincronizarChaveamento(silencioso = false) {
@@ -2910,6 +2949,12 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
         for (const [lado, campo] of [['casa', 'equipe_casa_id'], ['fora', 'equipe_fora_id']]) {
           const og = p['origem_' + lado];
           if (!og) continue;
+          if (String(og).startsWith('grp:')) {
+            const m = String(og).match(/^grp:(\d)([A-D])$/i);
+            const alvo = m ? classificadoGrupo(m[2].toUpperCase(), parseInt(m[1])) : null;
+            if ((p[campo] || null) !== (alvo || null)) upd[campo] = alvo || null;
+            continue;
+          }
           const isPerd = og.startsWith('perd:');
           const srcId = og.replace(/^(venc|perd):/, '');
           const src = state.partidas.find(x => String(x.id) === srcId);
@@ -3286,8 +3331,22 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
       try {
         for (let i = 0; i < plan.length; i++) {
           const m = plan[i];
-          const lado = (s) => s.team ? { id: s.team, origem: null } : { id: null, origem: 'venc:' + ids[s.ref] };
-          const c = lado(m.casa), f = lado(m.fora);
+         let c, f;
+          if (ordem === 'top2_cruzado' && plan.length === 7 && i < 4) {
+            const defs = [
+              ['grp:1A', 'grp:2B'], // 19º Jogo
+              ['grp:1B', 'grp:2A'], // 20º Jogo
+              ['grp:1C', 'grp:2D'], // 21º Jogo
+              ['grp:1D', 'grp:2C']  // 22º Jogo
+            ];
+            const [oc, of] = defs[i];
+            const mc = oc.match(/^grp:(\d)([A-D])$/), mf = of.match(/^grp:(\d)([A-D])$/);
+            c = { id: classificadoGrupo(mc[2], parseInt(mc[1])), origem: oc };
+            f = { id: classificadoGrupo(mf[2], parseInt(mf[1])), origem: of };
+          } else {
+            const lado = (s) => s.team ? { id: s.team, origem: null } : { id: null, origem: 'venc:' + ids[s.ref] };
+            c = lado(m.casa); f = lado(m.fora);
+          }
           const { data, error } = await supabaseClient.from('partidas').insert([{
             campeonato_id: state.campeonatoId,
             escola: 'Copão Mocajuba',
