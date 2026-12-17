@@ -1657,8 +1657,8 @@
   async function registrarAcessoPublico() {
   if (sessionStorage.getItem('copao_visita_registrada')) return;
   try {
-    await supabaseClient.from('acessos_site').insert([{}]);
-    sessionStorage.setItem('copao_visita_registrada', '1');
+   const { error } = await supabaseClient.from('acessos_site').insert([{}]);
+          if (!error) sessionStorage.setItem('copao_visita_registrada', '1');
   } catch (err) {
     console.warn('Erro ao registrar acesso:', err);
   }
