@@ -3307,7 +3307,7 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
       while (nodes.length > 1) {
         const next = [];
         if (nodes.length === 4) {
-          const pares = [[0, 2], [1, 3]]; // 23º: 19x21 | 24º: 20x22
+          const pares = [[0, 1], [2, 3]]; // 23º: 19x20 | 24º: 21x22
           pares.forEach(([a, b], idx) => {
             const key = `${round}-${idx}`;
             plan.push({ key, round, casa: nodes[a], fora: nodes[b] });
