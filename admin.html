@@ -1736,8 +1736,8 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
       state.noticias = notR.data || [];
       state.premiacoes = premR.data || [];
       await loadPatrocinadores();
-
-      renderAll();
+      await carregarAcessosSite();
+       renderAll();
     }
 
     function renderAll() {
@@ -3836,7 +3836,8 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
       .from('acessos_site')
       .select('*', { count: 'exact', head: true })
       .gte('created_at', inicioHoje.toISOString());
-
+      if (err1) console.error('Erro ao contar total de acessos:', err1);
+if (err2) console.error('Erro ao contar acessos de hoje:', err2);
     if (!err1 && document.getElementById('totalAcessosSite')) {
       document.getElementById('totalAcessosSite').textContent = total ?? 0;
     }
@@ -3847,7 +3848,7 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
     console.warn('Erro ao carregar acessos:', e);
   }
 }
-carregarAcessosSite();
+
   </script>
 </body>
 </html>
