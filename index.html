@@ -1654,6 +1654,16 @@
   }
 
   initPublic();
+  async function registrarAcessoPublico() {
+  if (sessionStorage.getItem('copao_visita_registrada')) return;
+  try {
+    await supabaseClient.from('acessos_site').insert([{}]);
+    sessionStorage.setItem('copao_visita_registrada', '1');
+  } catch (err) {
+    console.warn('Erro ao registrar acesso:', err);
+  }
+}
+registrarAcessoPublico();
 </script>
   <script>
   if ('serviceWorker' in navigator) {
