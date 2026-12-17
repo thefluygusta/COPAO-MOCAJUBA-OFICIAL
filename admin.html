@@ -3254,13 +3254,22 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
         if (bs.length) nodes.push(bs.shift());
       }
 
-      let round = 2;
+    let round = 2;
       while (nodes.length > 1) {
         const next = [];
-        for (let i = 0; i < nodes.length; i += 2) {
-          const key = `${round}-${i / 2}`;
-          plan.push({ key, round, casa: nodes[i], fora: nodes[i + 1] });
-          next.push({ ref: key });
+        if (nodes.length === 4) {
+          const pares = [[0, 2], [1, 3]]; // 23º: 19x21 | 24º: 20x22
+          pares.forEach(([a, b], idx) => {
+            const key = `${round}-${idx}`;
+            plan.push({ key, round, casa: nodes[a], fora: nodes[b] });
+            next.push({ ref: key });
+          });
+        } else {
+          for (let i = 0; i < nodes.length; i += 2) {
+            const key = `${round}-${i / 2}`;
+            plan.push({ key, round, casa: nodes[i], fora: nodes[i + 1] });
+            next.push({ ref: key });
+          }
         }
         nodes = next;
         round++;
