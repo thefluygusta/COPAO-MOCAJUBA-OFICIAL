@@ -3831,7 +3831,7 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
     const { count: hoje, error: err2 } = await supabaseClient
       .from('acessos_site')
       .select('*', { count: 'exact', head: true })
-      .gte('criado_em', inicioHoje.toISOString());
+      .gte('created_at', inicioHoje.toISOString());
 
     if (!err1 && document.getElementById('totalAcessosSite')) {
       document.getElementById('totalAcessosSite').textContent = total ?? 0;
