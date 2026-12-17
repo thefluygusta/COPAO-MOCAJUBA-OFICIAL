@@ -2341,10 +2341,26 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
       loadCampData();
     });
 
+   function getOrdemGrupo(grupoId, equipeId) {
+      const map = getLocalMap('copao_ordem_equipes_grupo');
+      return map[`${grupoId}_${equipeId}`] ?? 99;
+    }
+
+    function setOrdemGrupo(grupoId, equipeId, valor) {
+      const num = parseInt(valor) || 99;
+      setLocalItem('copao_ordem_equipes_grupo', `${grupoId}_${equipeId}`, num);
+      renderGrupos();
+      toast('Posição salva! Use essa ordem ao gerar os jogos.');
+    }
+
     function renderGrupos() {
       const eqMap = Object.fromEntries(state.equipes.map(e => [e.id, e]));
       $('gruposContainer').innerHTML = state.grupos.map(g => {
-        const vinculadas = state.grupoEquipes.filter(ge => String(ge.grupo_id) === String(g.id));
+        const letra = (String(g.nome || '').match(/([A-D])\s*$/i)?.[1] || '').toUpperCase();
+        const vinculadas = state.grupoEquipes
+          .filter(ge => String(ge.grupo_id) === String(g.id))
+          .sort((a, b) => getOrdemGrupo(g.id, a.equipe_id) - getOrdemGrupo(g.id, b.equipe_id));
+
         return `
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
@@ -2356,8 +2372,18 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
             </div>
             ${vinculadas.map(v => {
               const eq = eqMap[v.equipe_id];
-              return `<div style="padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.06); display:flex; justify-content:space-between; align-items:center;">
-                <span>${eq ? esc(eq.nome) + (eq.cidade ? ` <small style="color:var(--muted);">(${esc(eq.cidade)})</small>` : '') : 'Equipe'}</span>
+              const ord = getOrdemGrupo(g.id, v.equipe_id);
+              return `<div style="padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.06); display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <select onchange="setOrdemGrupo('${g.id}', '${v.equipe_id}', this.value)" style="width:68px; padding:4px 6px; font-size:0.78rem; font-weight:700; color:var(--gold);">
+                    <option value="99" ${ord === 99 ? 'selected' : ''}>—</option>
+                    <option value="1" ${ord === 1 ? 'selected' : ''}>${letra}1</option>
+                    <option value="2" ${ord === 2 ? 'selected' : ''}>${letra}2</option>
+                    <option value="3" ${ord === 3 ? 'selected' : ''}>${letra}3</option>
+                    <option value="4" ${ord === 4 ? 'selected' : ''}>${letra}4</option>
+                  </select>
+                  <span>${eq ? esc(eq.nome) + (eq.cidade ? ` <small style="color:var(--muted);">(${esc(eq.cidade)})</small>` : '') : 'Equipe'}</span>
+                </div>
                 <button class="btn btn-ghost btn-sm" onclick="deletarItem('grupo_equipes', '${v.id}')">✕</button>
               </div>`;
             }).join('') || '<p style="color:var(--muted); font-size:0.82rem;">Nenhuma equipe neste grupo.</p>'}
@@ -2485,18 +2511,48 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
       const equipes = (state.equipes || []).filter(e => e.campeonato_id == state.campeonatoId);
       if (equipes.length < 2) return toast('Cadastre pelo menos 2 equipes neste campeonato.', 'error');
 
-      const chaveEscolhida = $('filtroChaveGerar') ? $('filtroChaveGerar').value : 'TODAS';
-      const grupos = {};
       const vinculos = state.grupo_equipes || [];
+      const gruposPorLetra = {};
+      const nomePorLetra = {};
+
       (state.grupos || []).forEach(g => {
         const nomeG = String(g.name || g.nome || '').trim();
-        if (chaveEscolhida !== 'TODAS' && nomeG !== chaveEscolhida) return;
-        const ids = vinculos.filter(v => v.grupo_id == g.id).map(v => v.equipe_id);
-        grupos[nomeG] = ids.map(id => equipes.find(e => e.id == id)).filter(Boolean);
+        const letra = (nomeG.match(/([A-D])\s*$/i)?.[1] || '').toUpperCase();
+        if (!letra) return;
+
+        const timesOrd = vinculos
+          .filter(v => String(v.grupo_id) === String(g.id))
+          .sort((a, b) => getOrdemGrupo(g.id, a.equipe_id) - getOrdemGrupo(g.id, b.equipe_id))
+          .map(v => equipes.find(e => String(e.id) === String(v.equipe_id)))
+          .filter(Boolean);
+
+        gruposPorLetra[letra] = timesOrd;
+        nomePorLetra[letra] = nomeG;
       });
 
       const localPadrao = ($('partLocal') && $('partLocal').value.trim()) || 'Ginásio Poliesportivo de Mocajuba';
       const turnoPadrao = ($('partTurno') && $('partTurno').value) || 'Noite';
+
+      const TABELA_OFICIAL = [
+        { g: 'A', i: 0, j: 1, r: 1 }, // 1:  A1 x A2
+        { g: 'A', i: 2, j: 3, r: 1 }, // 2:  A3 x A4
+        { g: 'B', i: 0, j: 1, r: 1 }, // 3:  B1 x B2
+        { g: 'B', i: 2, j: 3, r: 1 }, // 4:  B3 x B4
+        { g: 'C', i: 0, j: 1, r: 1 }, // 5:  C1 x C2
+        { g: 'D', i: 0, j: 1, r: 1 }, // 6:  D1 x D2
+        { g: 'A', i: 0, j: 2, r: 2 }, // 7:  A1 x A3
+        { g: 'A', i: 1, j: 3, r: 2 }, // 8:  A2 x A4
+        { g: 'B', i: 0, j: 2, r: 2 }, // 9:  B1 x B3
+        { g: 'B', i: 1, j: 3, r: 2 }, // 10: B2 x B4
+        { g: 'C', i: 0, j: 2, r: 2 }, // 11: C1 x C3
+        { g: 'D', i: 0, j: 2, r: 2 }, // 12: D1 x D3
+        { g: 'A', i: 0, j: 3, r: 3 }, // 13: A1 x A4
+        { g: 'A', i: 1, j: 2, r: 3 }, // 14: A2 x A3
+        { g: 'B', i: 0, j: 3, r: 3 }, // 15: B1 x B4
+        { g: 'B', i: 1, j: 2, r: 3 }, // 16: B2 x B3
+        { g: 'C', i: 1, j: 2, r: 3 }, // 17: C2 x C3
+        { g: 'D', i: 1, j: 2, r: 3 }  // 18: D2 x D3
+      ];
 
       const existentes = new Set(
         (state.partidas || [])
@@ -2504,79 +2560,51 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
           .map(p => [p.equipe_casa_id, p.equipe_fora_id].sort().join('-'))
       );
 
-      const filasPorChave = {};
-      Object.keys(grupos).sort().forEach(nomeGrupo => {
-        const times = [...grupos[nomeGrupo]];
-        if (times.length < 2) return;
-        if (times.length % 2 !== 0) times.push(null);
-        const n = times.length;
-        const rodadas = n - 1;
-        filasPorChave[nomeGrupo] = [];
-
-        for (let r = 0; r < rodadas; r++) {
-          for (let i = 0; i < n / 2; i++) {
-            const casa = times[i];
-            const fora = times[n - 1 - i];
-            if (!casa || !fora) continue;
-
-            const chavePar = [casa.id, fora.id].sort().join('-');
-            if (existentes.has(chavePar)) continue;
-            existentes.add(chavePar);
-
-            filasPorChave[nomeGrupo].push({
-              campeonato_id: state.campeonatoId,
-              escola: 'Copão Mocajuba',
-              modalidade: 'Futsal',
-              categoria: 'Masculino',
-              turno: turnoPadrao,
-              equipe_casa_id: casa.id,
-              equipe_fora_id: fora.id,
-              origem_casa: null,
-              origem_fora: null,
-              data_hora: null,
-              local: localPadrao,
-              fase: `${nomeGrupo} • Rodada ${r + 1}`,
-              chave: nomeGrupo,
-              gols_casa: 0,
-              gols_fora: 0,
-              status: 'agendada'
-            });
-          }
-          times.splice(1, 0, times.pop());
-        }
-      });
-
-      let ordem = (state.partidas || []).reduce((max, p) => Math.max(max, Number(p.ordem_jogo) || 0), 0) + 1;
+      let ordem = 1;
       const novosJogos = [];
-      const chavesOrdenadas = Object.keys(filasPorChave).sort();
-      let aindaTemJogo = true;
+      for (const item of TABELA_OFICIAL) {
+        const lista = gruposPorLetra[item.g] || [];
+        const casa = lista[item.i];
+        const fora = lista[item.j];
+        if (!casa || !fora) continue;
 
-      while (aindaTemJogo) {
-        aindaTemJogo = false;
-        for (const nomeGrupo of chavesOrdenadas) {
-          if (filasPorChave[nomeGrupo].length > 0) {
-            const jogo = filasPorChave[nomeGrupo].shift();
-            jogo.ordem_jogo = ordem++;
-            novosJogos.push(jogo);
-            aindaTemJogo = true;
-          }
-        }
+        const chavePar = [casa.id, fora.id].sort().join('-');
+        if (existentes.has(chavePar)) { ordem++; continue; }
+        existentes.add(chavePar);
+
+        novosJogos.push({
+          campeonato_id: state.campeonatoId,
+          escola: 'Copão Mocajuba',
+          modalidade: 'Futsal',
+          categoria: 'Masculino',
+          ordem_jogo: ordem++,
+          turno: turnoPadrao,
+          equipe_casa_id: casa.id,
+          equipe_fora_id: fora.id,
+          origem_casa: null,
+          origem_fora: null,
+          data_hora: null,
+          local: localPadrao,
+          fase: `${nomePorLetra[item.g]} • Rodada ${item.r}`,
+          chave: nomePorLetra[item.g],
+          gols_casa: 0,
+          gols_fora: 0,
+          status: 'agendada'
+        });
       }
 
       if (!novosJogos.length) {
-        return toast('Todos os confrontos possíveis já estão gerados!', 'info');
+        return toast('Todos os 18 confrontos oficiais já estão gerados! (Confira se os times estão vinculados e numerados em Grupos / Chaves.)', 'info');
       }
 
-      const msgConfirm = `Gerar ${novosJogos.length} confrontos intercalados (Todos contra Todos - ${chaveEscolhida})?`;
-      if (!confirm(msgConfirm)) return;
+      if (!confirm(`Gerar ${novosJogos.length} confrontos na ordem oficial do documento (1º ao 18º)?`)) return;
 
       const { error } = await supabaseClient.from('partidas').insert(novosJogos);
       if (error) return toast('Erro ao gerar confrontos: ' + error.message, 'error');
 
-      toast(`${novosJogos.length} confrontos gerados em ordem intercalada!`, 'success');
+      toast(`${novosJogos.length} confrontos oficiais gerados na ordem exata!`, 'success');
       await loadCampData();
     }
-
     async function apagarTodosContraTodos() {
       if (!state.campeonatoId) return toast('Selecione um campeonato primeiro.', 'error');
       const chaveEscolhida = $('filtroChaveGerar') ? $('filtroChaveGerar').value : 'TODAS';
