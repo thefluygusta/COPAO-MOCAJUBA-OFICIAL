@@ -1660,18 +1660,22 @@
   }
 
   initPublic();
-  async function registrarAcessoPublico() {
+ async function registrarAcessoPublico() {
   if (sessionStorage.getItem('copao_visita_registrada')) return;
   try {
-   const { error } = await supabaseClient.from('acessos_site').insert([{}]);
-          if (!error) sessionStorage.setItem('copao_visita_registrada', '1');
+    const { error } = await supabaseClient.from('acessos_site').insert([{}]);
+    if (error) {
+      console.error('Erro Supabase ao registrar acesso:', error);
+      return;
+    }
+    sessionStorage.setItem('copao_visita_registrada', '1');
   } catch (err) {
-    console.warn('Erro ao registrar acesso:', err);
+    console.error('Erro ao registrar acesso:', err);
   }
 }
 registrarAcessoPublico();
 </script>
-  <script>
+<script>
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js');
   }
