@@ -1214,6 +1214,8 @@
   function origemLabel(origem) {
     if (!origem) return null;
     const s = String(origem);
+    const mGrp = s.match(/^grp:(\d)([A-D])$/i);
+    if (mGrp) return `${mGrp[1]}º ${mGrp[2].toUpperCase()}`;
     const isPerd = s.startsWith('perd:');
     const id = s.replace(/^(venc|perd):/, '');
     const src = pub.partidas.find(x => String(x.id) === id);
