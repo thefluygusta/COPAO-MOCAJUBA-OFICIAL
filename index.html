@@ -1395,6 +1395,10 @@
       if (dist === 3) return '📋 Oitavas de Final';
       return `${r}ª Fase`;
     };
+    const r1Ordenadas = Object.values(info)
+        .filter(i => i.round === 1)
+        .sort((a, b) => (a.p.ordem_jogo ?? 9999) - (b.p.ordem_jogo ?? 9999));
+      r1Ordenadas.forEach((i, idx) => { i.y = idx; });
 
     const pos = {};
     Object.values(info).forEach(i => {
@@ -1411,7 +1415,7 @@
         if (!s) return;
         const x1 = s.x + BW, y1 = s.top + BH / 2;
         const x2 = m.x, y2 = m.top + BH * frac;
-        const xm = (x1 + x2) / 2;
+       const xm = x1 + (x2 - x1) * (frac === 0.25 ? 0.35 : 0.65);
         paths += `<path d="M${x1} ${y1} H${xm} V${y2} H${x2}" />`;
       });
     });
