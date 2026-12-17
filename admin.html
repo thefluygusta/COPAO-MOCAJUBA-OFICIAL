@@ -672,6 +672,11 @@
             <div class="stat-num" style="color:var(--gold); font-size:1.55rem;">R$ 70 MIL</div>
             <div style="font-size:0.78rem; color:#fde68a;">18, 19 e 20 Dez • Mocajuba</div>
           </div>
+          <div class="stat-box">
+          <div style="color:var(--muted); font-size:0.82rem;">👁️ Acessos no Site</div>
+          <div class="stat-num" id="totalAcessosSite" style="color:var(--cyan);">0</div>
+          <div style="font-size:0.78rem; color:var(--green-bright);" id="acessosHojeSite">0 hoje</div>
+        </div>
         </div>
 
         <!-- CONTROLE RÁPIDO DA LIVE (TRANSMISSÃO AO VIVO) -->
@@ -3718,6 +3723,31 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
     $('prevNotImg').src = DEFAULT_IMG;
     popularLocais();
     initAuth();
+    async function carregarAcessosSite() {
+  try {
+    const { count: total, error: err1 } = await supabaseClient
+      .from('acessos_site')
+      .select('*', { count: 'exact', head: true });
+
+    const inicioHoje = new Date();
+    inicioHoje.setHours(0, 0, 0, 0);
+
+    const { count: hoje, error: err2 } = await supabaseClient
+      .from('acessos_site')
+      .select('*', { count: 'exact', head: true })
+      .gte('criado_em', inicioHoje.toISOString());
+
+    if (!err1 && document.getElementById('totalAcessosSite')) {
+      document.getElementById('totalAcessosSite').textContent = total ?? 0;
+    }
+    if (!err2 && document.getElementById('acessosHojeSite')) {
+      document.getElementById('acessosHojeSite').textContent = `${hoje ?? 0} hoje`;
+    }
+  } catch (e) {
+    console.warn('Erro ao carregar acessos:', e);
+  }
+}
+carregarAcessosSite();
   </script>
 </body>
 </html>
