@@ -535,6 +535,10 @@
       font-size: 0.8rem;
       font-weight: 600;
     }
+  .tab-btn.jogos-tab {
+    border-color: rgba(16, 185, 129, 0.55);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(5, 150, 105, 0.08));
+  }
   </style>
   <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f172a">
@@ -595,19 +599,19 @@
   <div id="liveHeroBox" style="display:none;"></div>
 
   <!-- ABAS PRINCIPAIS DO PÚBLICO -->
-  <div class="main-tabs">
-    <button class="tab-btn active" onclick="openPane('classificacao', this)">📈 Classificação</button>
-    <button class="tab-btn" onclick="openPane('jogos', this)">⚽ Jogos & Placares</button>
-    <button class="tab-btn live-tab" id="btnTabLive" onclick="openPane('live', this)">📺 Ao Vivo (Live)</button>
-    <button class="tab-btn" onclick="openPane('chave', this)">🏆 Chaveamento (Mata-Mata)</button>
-    <button class="tab-btn" onclick="openPane('artilharia', this)">👟 Artilharia & Cartões</button>
-    <button class="tab-btn" onclick="openPane('equipes', this)">🛡️ Equipes & Elencos</button>
-    <button class="tab-btn" onclick="openPane('noticias', this)">📰 Notícias & Premiações</button>
-    <button class="tab-btn" onclick="openPane('patrocinadores', this)">🤝 Patrocinadores</button>
+<div class="main-tabs">
+    <button class="tab-btn jogos-tab active" onclick="openPane('jogos', this)">⚽ Jogos</button>
+    <button class="tab-btn" onclick="openPane('classificacao', this)">📈 Tabela</button>
+    <button class="tab-btn live-tab" id="btnTabLive" onclick="openPane('live', this)">📺 Ao Vivo</button>
+    <button class="tab-btn" onclick="openPane('chave', this)">🏆 Mata-Mata</button>
+    <button class="tab-btn" onclick="openPane('artilharia', this)">👟 Artilharia</button>
+    <button class="tab-btn" onclick="openPane('equipes', this)">🛡️ Equipes</button>
+    <button class="tab-btn" onclick="openPane('noticias', this)">📰 Notícias</button>
+    <button class="tab-btn" onclick="openPane('patrocinadores', this)">🤝 Apoio</button>
   </div>
 
   <!-- PANE 1: CLASSIFICAÇÃO -->
-  <section id="pane-classificacao" class="pane active">
+<section id="pane-classificacao" class="pane">
     <div class="card">
       <div class="section-title">
         <span>📈 Classificação Geral — <span style="color:var(--gold);">Futsal Masculino</span></span>
@@ -642,7 +646,7 @@
   </section>
 
   <!-- PANE 2: JOGOS & PLACARES -->
-  <section id="pane-jogos" class="pane">
+<section id="pane-jogos" class="pane active">
     <div class="card">
       <div class="section-title">
         <span>⚽ Programação & Resultados Oficial</span>
@@ -984,8 +988,8 @@
     const btnTab = $('btnTabLive');
     if (btnTab) {
       btnTab.innerHTML = (liveUrl || aoVivoJogos.length)
-        ? '<span class="live-pulse-dot"></span> 📺 Ao Vivo (Live)'
-        : '📺 Ao Vivo (Live)';
+        ? '<span class="live-pulse-dot"></span> 📺 Ao Vivo'
+        : '📺 Ao Vivo.';
     }
 
     // Banner de Destaque no Topo
