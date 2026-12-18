@@ -1668,14 +1668,14 @@
 
   initPublic();
  async function registrarAcessoPublico() {
-  if (sessionStorage.getItem('copao_visita_registrada')) return;
+  if (localStorage.getItem('copao_visita_registrada')) return;
   try {
     const { error } = await supabaseClient.from('acessos_site').insert([{}]);
     if (error) {
       console.error('Erro Supabase ao registrar acesso:', error);
       return;
     }
-    sessionStorage.setItem('copao_visita_registrada', '1');
+    localStorage.setItem('copao_visita_registrada', '1');
   } catch (err) {
     console.error('Erro ao registrar acesso:', err);
   }
