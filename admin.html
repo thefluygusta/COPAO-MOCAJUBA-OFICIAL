@@ -983,11 +983,11 @@
               </div>
               <div class="form-group">
                 <label>Equipe Mandante (Casa) *</label>
-                <select id="partCasa" required></select>
+              <select id="partCasa"></select>
               </div>
               <div class="form-group">
                 <label>Equipe Visitante (Fora) *</label>
-                <select id="partFora" required></select>
+                <select id="partFora"></select>
               </div>
               <div class="form-group">
                 <label>Local / Quadra *</label>
@@ -2459,8 +2459,8 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
       const editId = $('partEditId').value;
       const c = parseLado($('partCasa').value);
       const f = parseLado($('partFora').value);
-      if (!c.id && !c.origem) return toast('Escolha a equipe mandante.', 'error');
-      if (!f.id && !f.origem) return toast('Escolha a equipe visitante.', 'error');
+     if (!editId && !c.id && !c.origem) return toast('Escolha a equipe mandante.', 'error');
+if (!editId && !f.id && !f.origem) return toast('Escolha a equipe visitante.', 'error');
       if (c.id && f.id && c.id === f.id) return toast('Selecione duas equipes diferentes!', 'error');
       if (c.origem && c.origem === f.origem) return toast('Os dois lados não podem vir do mesmo resultado!', 'error');
 
@@ -2484,6 +2484,14 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
         local: $('partLocal').value.trim(),
         fase: $('partFase').value.trim()
       };
+      if (editId && !c.id && !c.origem) {
+    delete payload.equipe_casa_id;
+    delete payload.origem_casa;
+  }
+  if (editId && !f.id && !f.origem) {
+    delete payload.equipe_fora_id;
+    delete payload.origem_fora;
+  }
       const chv = $('partChave').value || null;
       const jch = parseInt($('partJogoChave').value) || null;
       const exist = editId ? state.partidas.find(x => x.id == editId) : null;
