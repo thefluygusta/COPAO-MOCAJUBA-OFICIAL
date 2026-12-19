@@ -1806,11 +1806,19 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
       const localParts = getLocalMap('copao_faltas_partidas');
       const localGols = getLocalMap('copao_gols_partidas');
       const localEqCidades = getLocalMap('copao_equipes_cidades');
+      const localEqExtra = getLocalMap('copao_equipes_extra');
+      const localCartoes = getLocalMap('copao_cartoes_partidas');
 
-      state.equipes = (eqR.data || []).map(e => ({
-        ...e,
-        cidade: e.cidade || localEqCidades[String(e.id)] || ''
-      }));
+     state.equipes = (eqR.data || []).map(e => {
+        const ext = localEqExtra[String(e.id)] || {};
+        return {
+          ...e,
+          cidade: e.cidade || localEqCidades[String(e.id)] || '',
+          tecnico: e.tecnico ?? ext.tecnico ?? '',
+          auxiliar_tecnico: e.auxiliar_tecnico ?? ext.auxiliar_tecnico ?? '',
+          capitao: e.capitao ?? ext.capitao ?? ''
+        };
+      });
       state.jogadores = (jogR.data || []).map(j => {
         const loc = localJogs[String(j.id)] || {};
         return {
@@ -1831,15 +1839,23 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
         if (typeof gd === 'string') {
           try { gd = JSON.parse(gd); } catch (e) { gd = { casa: [], fora: [] }; }
         }
+       let cd = p.cartoes_detalhes ?? localCartoes[String(p.id)] ?? { casa: [], fora: [] };
+        if (typeof cd === 'string') {
+          try { cd = JSON.parse(cd); } catch (e) { cd = { casa: [], fora: [] }; }
+        }
         return {
           ...p,
           faltas_casa_1t: p.faltas_casa_1t ?? loc.faltas_casa_1t ?? 0,
           faltas_fora_1t: p.faltas_fora_1t ?? loc.faltas_fora_1t ?? 0,
           faltas_casa_2t: p.faltas_casa_2t ?? loc.faltas_casa_2t ?? 0,
           faltas_fora_2t: p.faltas_fora_2t ?? loc.faltas_fora_2t ?? 0,
-          gols_detalhes: {
+         gols_detalhes: {
             casa: Array.isArray(gd?.casa) ? gd.casa : [],
             fora: Array.isArray(gd?.fora) ? gd.fora : []
+          },
+          cartoes_detalhes: {
+            casa: Array.isArray(cd?.casa) ? cd.casa : [],
+            fora: Array.isArray(cd?.fora) ? cd.fora : []
           }
         };
       });
@@ -2077,6 +2093,11 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
 
       const editId = $('eqEditId').value;
       const cidadeVal = $('eqCidade').value.trim();
+      const extraEq = {
+        tecnico: $('eqTecnico').value.trim(),
+        auxiliar_tecnico: $('eqAuxiliar').value.trim(),
+        capitao: $('eqCapitao').value.trim()
+      };
       const payload = {
         campeonato_id: state.campeonatoId,
         escola: cidadeVal || 'Mocajuba - PA',
@@ -2085,25 +2106,30 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
         sigla: $('eqSigla').value.trim().toUpperCase(),
         modalidade: 'Futsal',
         categoria: 'Masculino',
-        escudo_url: $('eqEscudoUrl').value || null
+        escudo_url: $('eqEscudoUrl').value || null,
+        tecnico: extraEq.tecnico || null,
+        auxiliar_tecnico: extraEq.auxiliar_tecnico || null,
+        capitao: extraEq.capitao || null
       };
 
       let res = editId
         ? await supabaseClient.from('equipes').update(payload).eq('id', editId).select()
         : await supabaseClient.from('equipes').insert([payload]).select();
 
-      // Fallback seguro caso a coluna cidade ainda não tenha sido criada no Supabase
-      if (res.error && /cidade/i.test(res.error.message)) {
-        const semCidade = { ...payload };
-        delete semCidade.cidade;
+     // Fallback seguro caso as colunas ainda não tenham sido criadas no Supabase
+      if (res.error && /cidade|tecnico|auxiliar_tecnico|capitao/i.test(res.error.message)) {
+        const semExtras = { ...payload };
+        if (/cidade/i.test(res.error.message)) delete semExtras.cidade;
+        delete semExtras.tecnico;
+        delete semExtras.auxiliar_tecnico;
+        delete semExtras.capitao;
         res = editId
-          ? await supabaseClient.from('equipes').update(semCidade).eq('id', editId).select()
-          : await supabaseClient.from('equipes').insert([semCidade]).select();
-        if (!res.error && res.data && res.data[0]) {
-          setLocalItem('copao_equipes_cidades', res.data[0].id, cidadeVal);
-        }
-      } else if (!res.error && res.data && res.data[0]) {
+          ? await supabaseClient.from('equipes').update(semExtras).eq('id', editId).select()
+          : await supabaseClient.from('equipes').insert([semExtras]).select();
+      }
+      if (!res.error && res.data && res.data[0]) {
         setLocalItem('copao_equipes_cidades', res.data[0].id, cidadeVal);
+        setLocalItem('copao_equipes_extra', res.data[0].id, extraEq);
       }
 
       if (res.error) return toast('Erro ao salvar equipe: ' + res.error.message, 'error');
@@ -2119,6 +2145,9 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
       $('eqNome').value = eq.nome || '';
       $('eqCidade').value = eq.cidade || '';
       $('eqSigla').value = eq.sigla || '';
+      $('eqTecnico').value = eq.tecnico || '';
+      $('eqAuxiliar').value = eq.auxiliar_tecnico || '';
+      $('eqCapitao').value = eq.capitao || '';
       $('eqEscudoUrl').value = eq.escudo_url || '';
       $('prevEqEscudo').src = eq.escudo_url || DEFAULT_IMG;
       $('btnSalvarEquipe').textContent = '💾 Atualizar Equipe';
@@ -2129,6 +2158,9 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
       $('formEquipe').reset();
       $('eqEditId').value = '';
       $('eqCidade').value = '';
+      $('eqTecnico').value = '';
+      $('eqAuxiliar').value = '';
+      $('eqCapitao').value = '';
       $('eqEscudoUrl').value = '';
       $('prevEqEscudo').src = DEFAULT_IMG;
       $('btnSalvarEquipe').textContent = '💾 Salvar Equipe';
@@ -2140,6 +2172,12 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
           <td><img src="${e.escudo_url || DEFAULT_IMG}" class="avatar-sm" onerror="this.src='${DEFAULT_IMG}'"></td>
           <td><strong>${esc(e.nome)}</strong></td>
           <td><span class="badge b-blue">📍 ${esc(e.cidade || 'Mocajuba - PA')}</span></td>
+          <td style="font-size:.78rem;line-height:1.4">
+          ${e.tecnico ? `<div><strong>Téc:</strong> ${esc(e.tecnico)}</div>` : ''}
+          ${e.auxiliar_tecnico ? `<div><strong>Aux:</strong> ${esc(e.auxiliar_tecnico)}</div>` : ''}
+          ${e.capitao ? `<div><strong>Cap:</strong> ${esc(e.capitao)}</div>` : ''}
+          ${(!e.tecnico && !e.auxiliar_tecnico && !e.capitao) ? '<span style="opacity:.6">-</span>' : ''}
+        </td>
           <td><span class="badge b-gold">${esc(e.sigla || '—')}</span></td>
           <td>
             <div class="acoes-cell">
@@ -2148,7 +2186,7 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
             </div>
           </td>
         </tr>
-      `).join('') || '<tr><td colspan="5">Nenhuma equipe cadastrada ainda.</td></tr>';
+   `).join('') || '<tr><td colspan="6">Nenhuma equipe cadastrada ainda.</td></tr>';
     }
 
     // JOGADORES CRUD + SÚMULA DISCIPLINAR
@@ -3086,6 +3124,11 @@ if (!editId && !f.id && !f.origem) return toast('Escolha a equipe visitante.', '
         fora: golsModalTemp.fora.map(x => ({ ...x }))
       };
       setLocalItem('copao_gols_partidas', id, golsSalvar);
+      const cartoesSalvar = (typeof cartoesModalTemp !== 'undefined') ? {
+        casa: (cartoesModalTemp.casa || []).map(x => ({ ...x })),
+        fora: (cartoesModalTemp.fora || []).map(x => ({ ...x }))
+      } : { casa: [], fora: [] };
+      setLocalItem('copao_cartoes_partidas', id, cartoesSalvar);
 
      const { error } = await supabaseClient.from('partidas').update({
         gols_casa: gc,
@@ -3095,10 +3138,11 @@ if (!editId && !f.id && !f.origem) return toast('Escolha a equipe visitante.', '
 
       if (error) return toast('Erro: ' + error.message, 'error');
 
-      await supabaseClient.from('partidas').update({
+    await supabaseClient.from('partidas').update({
         ...dadosFaltas,
         vencedor_penaltis: pen,
-        gols_detalhes: golsSalvar
+        gols_detalhes: golsSalvar,
+        cartoes_detalhes: cartoesSalvar
       }).eq('id', id);
 
       if (p) await propagarVencedor(p, gc, gf, status, pen);
