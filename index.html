@@ -227,6 +227,14 @@
       box-shadow: 0 6px 20px rgba(239, 68, 68, 0.28);
     }
 
+    .tab-btn.jogos-tab {
+      border: 1.5px solid #fbbf24;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(217, 119, 6, 0.16));
+      color: #fef3c7;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
+      font-weight: 800;
+    }
+
     .card {
       background: linear-gradient(160deg, rgba(12, 38, 26, 0.9), rgba(8, 26, 18, 0.94));
       backdrop-filter: blur(10px);
@@ -355,6 +363,35 @@
       border-radius: 12px;
       background: linear-gradient(135deg, rgba(5, 150, 105, 0.35), rgba(16, 185, 129, 0.25));
       border: 1px solid rgba(251, 191, 36, 0.45);
+      color: var(--gold);
+    }
+
+    /* AUTORES DOS GOLS NO CARD DO JOGO */
+    .gols-detalhes-bar {
+      margin: 8px 0 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.22);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 0.74rem;
+    }
+    .gols-col {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .gols-col.right {
+      text-align: right;
+    }
+    .gol-line {
+      color: #d1fae5;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .gol-line strong {
       color: var(--gold);
     }
 
@@ -535,20 +572,14 @@
       font-size: 0.8rem;
       font-weight: 600;
     }
- .tab-btn.jogos-tab {
-    border: 1.5px solid #fbbf24;
-    background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(217, 119, 6, 0.16));
-    color: #fef3c7;
-    box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
-    font-weight: 800;
-  }
   </style>
   <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0f172a">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="launchericon-192x192.png"></head>
-  <body>
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="launchericon-192x192.png">
+</head>
+<body>
 
 <header>
   <div class="container hero-bar">
@@ -597,11 +628,11 @@
     </div>
   </div>
 
-  <!-- DESTAQUE AO VIVO NO TOPO (APARECE QUANDO HÁ JOGO AO VIVO OU LINK DE LIVE) -->
+  <!-- DESTAQUE AO VIVO NO TOPO (APARECE QUANDO HÁ JOGO AO VIVO, INTERVALO OU LINK DE LIVE) -->
   <div id="liveHeroBox" style="display:none;"></div>
 
   <!-- ABAS PRINCIPAIS DO PÚBLICO -->
-<div class="main-tabs">
+  <div class="main-tabs">
     <button class="tab-btn jogos-tab active" onclick="openPane('jogos', this)">⚽ Jogos</button>
     <button class="tab-btn" onclick="openPane('classificacao', this)">📈 Tabela</button>
     <button class="tab-btn live-tab" id="btnTabLive" onclick="openPane('live', this)">📺 Ao Vivo</button>
@@ -613,7 +644,7 @@
   </div>
 
   <!-- PANE 1: CLASSIFICAÇÃO -->
-<section id="pane-classificacao" class="pane">
+  <section id="pane-classificacao" class="pane">
     <div class="card">
       <div class="section-title">
         <span>📈 Classificação Geral — <span style="color:var(--gold);">Futsal Masculino</span></span>
@@ -648,7 +679,7 @@
   </section>
 
   <!-- PANE 2: JOGOS & PLACARES -->
-<section id="pane-jogos" class="pane active">
+  <section id="pane-jogos" class="pane active">
     <div class="card">
       <div class="section-title">
         <span>⚽ Programação & Resultados Oficial</span>
@@ -934,6 +965,7 @@
 
     const localJogs = getLocalMap('copao_sumula_jogadores');
     const localParts = getLocalMap('copao_faltas_partidas');
+    const localGols = getLocalMap('copao_gols_partidas');
     const localEqCidades = getLocalMap('copao_equipes_cidades');
 
     pub.equipes = (eqR.data || []).map(e => ({
@@ -955,12 +987,20 @@
     pub.grupoEquipes = (geR.data || []).filter(ge => gIds.has(String(ge.grupo_id)));
     pub.partidas = (partR.data || []).map(p => {
       const loc = localParts[String(p.id)] || {};
+      let gd = p.gols_detalhes ?? localGols[String(p.id)] ?? { casa: [], fora: [] };
+      if (typeof gd === 'string') {
+        try { gd = JSON.parse(gd); } catch (e) { gd = { casa: [], fora: [] }; }
+      }
       return {
         ...p,
         faltas_casa_1t: p.faltas_casa_1t ?? loc.faltas_casa_1t ?? 0,
         faltas_fora_1t: p.faltas_fora_1t ?? loc.faltas_fora_1t ?? 0,
         faltas_casa_2t: p.faltas_casa_2t ?? loc.faltas_casa_2t ?? 0,
-        faltas_fora_2t: p.faltas_fora_2t ?? loc.faltas_fora_2t ?? 0
+        faltas_fora_2t: p.faltas_fora_2t ?? loc.faltas_fora_2t ?? 0,
+        gols_detalhes: {
+          casa: Array.isArray(gd?.casa) ? gd.casa : [],
+          fora: Array.isArray(gd?.fora) ? gd.fora : []
+        }
       };
     });
     pub.noticias = notR.data || [];
@@ -985,13 +1025,13 @@
     const liveUrl = (camp.live_url || '').trim();
     const liveTitulo = (camp.live_titulo || '').trim() || 'Transmissão Oficial • 8º Copão Nossa Senhora da Conceição';
     const eqMap = Object.fromEntries(pub.equipes.map(e => [e.id, e]));
-    const aoVivoJogos = ordenarPartidas(pub.partidas.filter(p => p.status === 'ao_vivo'));
+    const aoVivoJogos = ordenarPartidas(pub.partidas.filter(p => p.status === 'ao_vivo' || p.status === 'intervalo'));
 
     const btnTab = $('btnTabLive');
     if (btnTab) {
       btnTab.innerHTML = (liveUrl || aoVivoJogos.length)
         ? '<span class="live-pulse-dot"></span> 📺 Ao Vivo'
-        : '📺 Ao Vivo.';
+        : '📺 Ao Vivo';
     }
 
     // Banner de Destaque no Topo
@@ -1005,10 +1045,13 @@
         const jogosHtml = aoVivoJogos.map(p => {
           const c = ladoInfo(p, 'casa', eqMap);
           const f = ladoInfo(p, 'fora', eqMap);
+          const badgeSt = p.status === 'intervalo'
+            ? '<span class="badge b-gold">⏸️ INTERVALO</span>'
+            : '<span class="badge b-red">🔴 JOGO EM ANDAMENTO</span>';
           return `
             <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:rgba(4,13,9,0.88); border:1px solid rgba(239,68,68,0.45); border-radius:14px; padding:12px 16px; margin-top:10px;">
               <div>
-                <span class="badge b-red">🔴 JOGO EM ANDAMENTO</span>
+                ${badgeSt}
                 <span style="font-size:0.78rem; color:var(--gold); font-weight:700; margin-left:6px;">${esc(p.fase || 'Classificatória')}</span>
               </div>
               <div style="display:flex; align-items:center; gap:12px; font-weight:800; font-size:1rem;">
@@ -1233,14 +1276,14 @@
     const id = lado === 'casa' ? p.equipe_casa_id : p.equipe_fora_id;
     const og = lado === 'casa' ? p.origem_casa : p.origem_fora;
     if (id && eqMap[id]) return { nome: eqMap[id].nome, cidade: eqMap[id].cidade || '', img: eqMap[id].escudo_url || DEFAULT_IMG, tbd: false };
-    return { nome: origemLabel(og) || (lado === 'casa' ? 'A definir' : 'A definir'), cidade: '', img: TBD_IMG, tbd: true };
+    return { nome: origemLabel(og) || 'A definir', cidade: '', img: TBD_IMG, tbd: true };
   }
 
   function renderPartidasPublicas() {
     const eqMap = Object.fromEntries(pub.equipes.map(e => [e.id, e]));
     let lista = ordenarPartidas(pub.partidas);
 
-    if (pub.filtroJogos === 'AO_VIVO') lista = lista.filter(p => p.status === 'ao_vivo');
+    if (pub.filtroJogos === 'AO_VIVO') lista = lista.filter(p => p.status === 'ao_vivo' || p.status === 'intervalo');
     else if (pub.filtroJogos === 'AGENDADA') lista = lista.filter(p => p.status === 'agendada');
     else if (pub.filtroJogos === 'FINALIZADA') lista = lista.filter(p => p.status === 'finalizada');
 
@@ -1279,8 +1322,29 @@
           ? '<span class="badge b-green">Finalizada</span>'
           : p.status === 'ao_vivo'
             ? '<span class="badge b-red">🔴 AO VIVO</span>'
-            : '<span class="badge b-gold">Agendada</span>';
+            : p.status === 'intervalo'
+              ? '<span class="badge b-gold">⏸️ INTERVALO</span>'
+              : '<span class="badge b-gold">Agendada</span>';
 
+        // AUTORES DOS GOLS
+        const gdCasa = Array.isArray(p.gols_detalhes?.casa) ? p.gols_detalhes.casa : [];
+        const gdFora = Array.isArray(p.gols_detalhes?.fora) ? p.gols_detalhes.fora : [];
+        let golsHtml = '';
+        if (gdCasa.length || gdFora.length) {
+          const fmtGol = (g) => {
+            const qtd = Number(g.qtd) || 1;
+            const num = g.numero ? `#${g.numero} ` : '';
+            return `<div class="gol-line">⚽ ${esc(num + g.nome)}${qtd > 1 ? ` <strong>(${qtd}x)</strong>` : ''}</div>`;
+          };
+          golsHtml = `
+            <div class="gols-detalhes-bar">
+              <div class="gols-col">${gdCasa.map(fmtGol).join('')}</div>
+              <div class="gols-col right">${gdFora.map(fmtGol).join('')}</div>
+            </div>
+          `;
+        }
+
+        // FALTAS COLETIVAS
         const c1 = Number(p.faltas_casa_1t) || 0;
         const f1 = Number(p.faltas_fora_1t) || 0;
         const c2 = Number(p.faltas_casa_2t) || 0;
@@ -1329,6 +1393,7 @@
                 ${f.cidade ? `<span class="team-city-tag">📍 ${esc(f.cidade)}</span>` : ''}
               </div>
             </div>
+            ${golsHtml}
             ${faltasHtml}
             <div style="text-align:center; font-size:0.78rem; color:var(--muted);">
               ${d ? `🕒 ${esc(fmtHora(d))} • ` : ''}📍 ${esc(p.local || 'Mocajuba - PA')}
@@ -1404,9 +1469,9 @@
       return `${r}ª Fase`;
     };
     const r1Ordenadas = Object.values(info)
-        .filter(i => i.round === 1)
-        .sort((a, b) => (a.p.ordem_jogo ?? 9999) - (b.p.ordem_jogo ?? 9999));
-      r1Ordenadas.forEach((i, idx) => { i.y = idx; });
+      .filter(i => i.round === 1)
+      .sort((a, b) => (a.p.ordem_jogo ?? 9999) - (b.p.ordem_jogo ?? 9999));
+    r1Ordenadas.forEach((i, idx) => { i.y = idx; });
 
     const pos = {};
     Object.values(info).forEach(i => {
@@ -1423,7 +1488,7 @@
         if (!s) return;
         const x1 = s.x + BW, y1 = s.top + BH / 2;
         const x2 = m.x, y2 = m.top + BH * frac;
-       const xm = x1 + (x2 - x1) * (frac === 0.25 ? 0.35 : 0.65);
+        const xm = x1 + (x2 - x1) * (frac === 0.25 ? 0.35 : 0.65);
         paths += `<path d="M${x1} ${y1} H${xm} V${y2} H${x2}" />`;
       });
     });
@@ -1458,7 +1523,7 @@
       const row = (lado) => {
         const id = lado === 'casa' ? p.equipe_casa_id : p.equipe_fora_id;
         const nome = ladoInfo(p, lado, eqMap).nome;
-        const sc = (fin || p.status === 'ao_vivo') ? (lado === 'casa' ? gc : gf) : '';
+        const sc = (fin || p.status === 'ao_vivo' || p.status === 'intervalo') ? (lado === 'casa' ? gc : gf) : '';
         const penTag = pen && win === lado ? ' <small style="color:var(--gold); font-size:0.68rem;">(Pên.)</small>' : '';
         return `<div class="bk-row ${id ? '' : 'bk-tbd'} ${win === lado ? 'bk-win' : ''}"><span class="bk-n" title="${esc(nome)}">${esc(nome)}${penTag}</span><b class="bk-s">${sc}</b></div>`;
       };
@@ -1666,20 +1731,21 @@
   }
 
   initPublic();
- async function registrarAcessoPublico() {
-  if (localStorage.getItem('copao_visita_registrada')) return;
-  try {
-    const { error } = await supabaseClient.from('acessos_site').insert([{}]);
-    if (error) {
-      console.error('Erro Supabase ao registrar acesso:', error);
-      return;
+
+  async function registrarAcessoPublico() {
+    if (localStorage.getItem('copao_visita_registrada')) return;
+    try {
+      const { error } = await supabaseClient.from('acessos_site').insert([{}]);
+      if (error) {
+        console.error('Erro Supabase ao registrar acesso:', error);
+        return;
+      }
+      localStorage.setItem('copao_visita_registrada', '1');
+    } catch (err) {
+      console.error('Erro ao registrar acesso:', err);
     }
-    localStorage.setItem('copao_visita_registrada', '1');
-  } catch (err) {
-    console.error('Erro ao registrar acesso:', err);
   }
-}
-registrarAcessoPublico();
+  registrarAcessoPublico();
 </script>
 <script>
   if ('serviceWorker' in navigator) {
