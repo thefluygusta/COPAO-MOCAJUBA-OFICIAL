@@ -488,7 +488,75 @@
       0%, 100% { opacity: 1; }
       50% { opacity: 0.72; }
     }
-
+    /* GOLS / ARTILHARIA NO MODAL DE PLACAR */
+    .gols-panel {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(5, 18, 12, 0.85);
+      border: 1px solid var(--border);
+    }
+    .gols-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .gol-box {
+      background: rgba(12, 38, 26, 0.7);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .gol-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #d1fae5;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+    .gol-add-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .gol-add-row select {
+      flex: 1;
+      padding: 7px 8px;
+      font-size: 0.78rem;
+      min-width: 0;
+    }
+    .gol-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      margin-bottom: 5px;
+      border-radius: 8px;
+      background: rgba(4, 13, 9, 0.75);
+      border: 1px solid rgba(52, 211, 153, 0.18);
+      font-size: 0.78rem;
+    }
+    .gol-item-nome {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .gol-item-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    @media (max-width: 600px) {
+      .gols-grid { grid-template-columns: 1fr; }
+    }
     /* TOAST */
     #toastBox {
       position: fixed;
@@ -1039,10 +1107,11 @@
             <select id="fpChave" onchange="renderPartidasTable()" style="width:auto; min-width:160px;">
               <option value="">Todas as Chaves</option>
             </select>
-            <select id="fpStatus" onchange="renderPartidasTable()" style="width:auto; min-width:160px;">
+          <select id="fpStatus" onchange="renderPartidasTable()" style="width:auto; min-width:160px;">
               <option value="">Todos os Status</option>
               <option value="agendada">Agendada</option>
               <option value="ao_vivo">🔴 Ao Vivo</option>
+              <option value="intervalo">⏸️ Intervalo</option>
               <option value="finalizada">✅ Finalizada</option>
             </select>
           </div>
@@ -1325,9 +1394,10 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
         </div>
         <div class="form-group">
           <label>Status do Jogo</label>
-          <select id="editPartStatus" onchange="togglePenaltis()">
+        <select id="editPartStatus" onchange="togglePenaltis()">
             <option value="agendada">Agendada</option>
             <option value="ao_vivo">🔴 AO VIVO</option>
+            <option value="intervalo">⏸️ Intervalo (Fim do 1º Tempo)</option>
             <option value="finalizada">✅ Finalizada (Conta e Avança)</option>
           </select>
         </div>
@@ -1373,7 +1443,38 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
         </div>
         <div id="alertaEstouroFaltas" class="estouro-banner" style="display:none;"></div>
       </div>
+       <!-- GOLS / ARTILHARIA (AUTORES DOS GOLS) -->
+      <div class="gols-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <strong style="font-size:0.84rem; color:var(--green-bright);">⚽ Gols / Artilharia</strong>
+          <span style="font-size:0.72rem; color:var(--muted);">Adicionar autores dos gols</span>
+        </div>
+        <div class="gols-grid">
+          <div class="gol-box">
+            <div class="gol-box-head">
+              <span id="lblGolCasa" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Mandante</span>
+              <span class="badge b-green" id="totalGolCasa">0 gols</span>
+            </div>
+            <div class="gol-add-row">
+              <select id="selGolCasa"></select>
+              <button type="button" class="btn btn-success btn-sm" onclick="adicionarGolModal('casa')">+ Gol</button>
+            </div>
+            <div id="listaGolCasa"></div>
+          </div>
 
+          <div class="gol-box">
+            <div class="gol-box-head">
+              <span id="lblGolFora" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Visitante</span>
+              <span class="badge b-green" id="totalGolFora">0 gols</span>
+            </div>
+            <div class="gol-add-row">
+              <select id="selGolFora"></select>
+              <button type="button" class="btn btn-success btn-sm" onclick="adicionarGolModal('fora')">+ Gol</button>
+            </div>
+            <div id="listaGolFora"></div>
+          </div>
+        </div>
+      </div>
       <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
         <button class="btn btn-ghost" onclick="closeModal('modalPlacar')">Cancelar</button>
         <button class="btn btn-success" onclick="salvarPlacar()">💾 Salvar Resultado</button>
@@ -1703,6 +1804,7 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
 
       const localJogs = getLocalMap('copao_sumula_jogadores');
       const localParts = getLocalMap('copao_faltas_partidas');
+      const localGols = getLocalMap('copao_gols_partidas');
       const localEqCidades = getLocalMap('copao_equipes_cidades');
 
       state.equipes = (eqR.data || []).map(e => ({
@@ -1723,14 +1825,22 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
       state.grupo_equipes = geR.data || [];
       const gIds = new Set(state.grupos.map(g => String(g.id)));
       state.grupoEquipes = (geR.data || []).filter(ge => gIds.has(String(ge.grupo_id)));
-      state.partidas = (partR.data || []).map(p => {
+     state.partidas = (partR.data || []).map(p => {
         const loc = localParts[String(p.id)] || {};
+        let gd = p.gols_detalhes ?? localGols[String(p.id)] ?? { casa: [], fora: [] };
+        if (typeof gd === 'string') {
+          try { gd = JSON.parse(gd); } catch (e) { gd = { casa: [], fora: [] }; }
+        }
         return {
           ...p,
           faltas_casa_1t: p.faltas_casa_1t ?? loc.faltas_casa_1t ?? 0,
           faltas_fora_1t: p.faltas_fora_1t ?? loc.faltas_fora_1t ?? 0,
           faltas_casa_2t: p.faltas_casa_2t ?? loc.faltas_casa_2t ?? 0,
-          faltas_fora_2t: p.faltas_fora_2t ?? loc.faltas_fora_2t ?? 0
+          faltas_fora_2t: p.faltas_fora_2t ?? loc.faltas_fora_2t ?? 0,
+          gols_detalhes: {
+            casa: Array.isArray(gd?.casa) ? gd.casa : [],
+            fora: Array.isArray(gd?.fora) ? gd.fora : []
+          }
         };
       });
       state.noticias = notR.data || [];
@@ -2707,8 +2817,7 @@ if (!editId && !f.id && !f.origem) return toast('Escolha a equipe visitante.', '
             </td>
             <td><strong>${esc(c)}</strong> <span style="color:var(--gold); font-weight:900; padding:0 8px;">${p.gols_casa ?? 0} x ${p.gols_fora ?? 0}</span> <strong>${esc(f)}</strong></td>
             <td style="font-size:0.82rem; color:var(--muted);">${esc(p.local || '')}</td>
-            <td><span class="badge ${p.status === 'finalizada' ? 'b-green' : p.status === 'ao_vivo' ? 'b-red' : 'b-blue'}">${esc(p.status === 'ao_vivo' ? '🔴 AO VIVO' : p.status)}</span></td>
-            <td>
+<td><span class="badge ${p.status === 'finalizada' ? 'b-green' : p.status === 'ao_vivo' ? 'b-red' : p.status === 'intervalo' ? 'b-gold' : 'b-blue'}">${esc(p.status === 'ao_vivo' ? '🔴 AO VIVO' : p.status === 'intervalo' ? '⏸️ INTERVALO' : p.status)}</span></td>            <td>
               <div class="acoes-cell">
                 <button class="btn btn-gold btn-sm" onclick="abrirPlacar('${p.id}')">⚽ Placar</button>
                 <button class="btn btn-ghost btn-sm" onclick="editarPartida('${p.id}')">✏️ Editar</button>
@@ -2721,6 +2830,76 @@ if (!editId && !f.id && !f.origem) return toast('Escolha a equipe visitante.', '
     }
 
     // MODAL PLACAR + CONTADOR DE FALTAS COLETIVAS
+    let golsModalTemp = { casa: [], fora: [] };
+    let partidaModalAtual = null;
+
+    function preencherSelectAtletasGol(selId, equipeId) {
+      const sel = $(selId);
+      if (!sel) return;
+      const atletas = state.jogadores
+        .filter(j => String(j.equipe_id) === String(equipeId))
+        .sort((a, b) => (a.numero ?? 999) - (b.numero ?? 999) || String(a.nome || '').localeCompare(String(b.nome || '')));
+      sel.innerHTML = atletas.length
+        ? atletas.map(j => `<option value="${j.id}">${j.numero ? j.numero + ' - ' : ''}${esc(j.nome)}</option>`).join('')
+        : '<option value="">Sem atletas cadastrados</option>';
+    }
+
+    function adicionarGolModal(lado) {
+      const sel = $(lado === 'casa' ? 'selGolCasa' : 'selGolFora');
+      const jogId = sel ? sel.value : '';
+      if (!jogId) return toast('Selecione um atleta primeiro (ou cadastre na aba Atletas).', 'error');
+      const jog = state.jogadores.find(j => String(j.id) === String(jogId));
+      if (!jog) return;
+
+      const existente = golsModalTemp[lado].find(g => String(g.jogador_id) === String(jog.id));
+      if (existente) {
+        existente.qtd = (Number(existente.qtd) || 0) + 1;
+      } else {
+        golsModalTemp[lado].push({
+          jogador_id: jog.id,
+          nome: jog.nome,
+          numero: jog.numero ?? null,
+          qtd: 1
+        });
+      }
+      renderGolsModal();
+    }
+
+    function alterarQtdGolModal(lado, idx, delta) {
+      const item = golsModalTemp[lado][idx];
+      if (!item) return;
+      item.qtd = (Number(item.qtd) || 0) + delta;
+      if (item.qtd <= 0) golsModalTemp[lado].splice(idx, 1);
+      renderGolsModal();
+    }
+
+    function removerGolModal(lado, idx) {
+      golsModalTemp[lado].splice(idx, 1);
+      renderGolsModal();
+    }
+
+    function renderGolsModal() {
+      const renderLado = (lado, listaId, totalId) => {
+        const lista = golsModalTemp[lado] || [];
+        const total = lista.reduce((s, x) => s + (Number(x.qtd) || 0), 0);
+        $(totalId).textContent = total === 1 ? '1 gol' : `${total} gols`;
+        $(listaId).innerHTML = lista.length
+          ? lista.map((g, idx) => `
+              <div class="gol-item">
+                <span class="gol-item-nome" title="${esc(g.nome)}">${g.numero ? g.numero + ' - ' : ''}${esc(g.nome)}</span>
+                <div class="gol-item-ctrl">
+                  <button type="button" class="btn btn-ghost btn-sm" style="padding:2px 7px;" onclick="alterarQtdGolModal('${lado}', ${idx}, -1)">-</button>
+                  <strong style="min-width:18px; text-align:center; color:var(--gold);">${g.qtd}</strong>
+                  <button type="button" class="btn btn-ghost btn-sm" style="padding:2px 7px;" onclick="alterarQtdGolModal('${lado}', ${idx}, 1)">+</button>
+                  <button type="button" class="btn btn-danger btn-sm" style="padding:2px 6px;" onclick="removerGolModal('${lado}', ${idx})">🗑️</button>
+                </div>
+              </div>
+            `).join('')
+          : '<div style="font-size:0.74rem; color:var(--muted); text-align:center; padding:6px 0;">Nenhum gol marcado</div>';
+      };
+      renderLado('casa', 'listaGolCasa', 'totalGolCasa');
+      renderLado('fora', 'listaGolFora', 'totalGolFora');
+    }
     let faltasModalTemp = { tempo: 1, c1: 0, f1: 0, c2: 0, f2: 0 };
 
     function abrirPlacar(id) {
@@ -2751,6 +2930,17 @@ if (!editId && !f.id && !f.origem) return toast('Escolha a equipe visitante.', '
         c2: Number(p.faltas_casa_2t) || 0,
         f2: Number(p.faltas_fora_2t) || 0
       };
+      partidaModalAtual = p;
+      $('lblGolCasa').textContent = nc;
+      $('lblGolFora').textContent = nf;
+      preencherSelectAtletasGol('selGolCasa', p.equipe_casa_id);
+      preencherSelectAtletasGol('selGolFora', p.equipe_fora_id);
+      const gd = p.gols_detalhes || { casa: [], fora: [] };
+      golsModalTemp = {
+        casa: Array.isArray(gd.casa) ? gd.casa.map(x => ({ ...x })) : [],
+        fora: Array.isArray(gd.fora) ? gd.fora.map(x => ({ ...x })) : []
+      };
+      renderGolsModal();
       selecionarTempoFalta(1);
       togglePenaltis();
       openModal('modalPlacar');
@@ -2891,8 +3081,13 @@ if (!editId && !f.id && !f.origem) return toast('Escolha a equipe visitante.', '
         faltas_fora_2t: faltasModalTemp.f2
       };
       setLocalItem('copao_faltas_partidas', id, dadosFaltas);
+      const golsSalvar = {
+        casa: golsModalTemp.casa.map(x => ({ ...x })),
+        fora: golsModalTemp.fora.map(x => ({ ...x }))
+      };
+      setLocalItem('copao_gols_partidas', id, golsSalvar);
 
-      const { error } = await supabaseClient.from('partidas').update({
+     const { error } = await supabaseClient.from('partidas').update({
         gols_casa: gc,
         gols_fora: gf,
         status: status
@@ -2902,7 +3097,8 @@ if (!editId && !f.id && !f.origem) return toast('Escolha a equipe visitante.', '
 
       await supabaseClient.from('partidas').update({
         ...dadosFaltas,
-        vencedor_penaltis: pen
+        vencedor_penaltis: pen,
+        gols_detalhes: golsSalvar
       }).eq('id', id);
 
       if (p) await propagarVencedor(p, gc, gf, status, pen);
