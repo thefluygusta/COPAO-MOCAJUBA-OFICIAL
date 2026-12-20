@@ -3348,13 +3348,16 @@ if (!editId && !f.id && !f.origem) return toast('Escolha a equipe visitante.', '
 
       if (error) return toast('Erro: ' + error.message, 'error');
 
-    await supabaseClient.from('partidas').update({
-        ...dadosFaltas,
-        vencedor_penaltis: pen,
-        gols_detalhes: golsSalvar,
-        cartoes_detalhes: cartoesSalvar
-      }).eq('id', id);
+   const { error: errExtras } = await supabaseClient.from('partidas').update({
+  ...dadosFaltas,
+  vencedor_penaltis: pen,
+  gols_detalhes: golsSalvar,
+  cartoes_detalhes: cartoesSalvar
+}).eq('id', id);
 
+if (errExtras) {
+  return toast('Erro ao salvar faltas/gols/cartões: ' + errExtras.message, 'error');
+}
       if (p) await propagarVencedor(p, gc, gf, status, pen);
 
       toast('Placar e faltas atualizados!');
