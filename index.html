@@ -1367,17 +1367,25 @@
               </div>
             </div>
           `;
-        }
+     }
 
-        return `
-          <div class="match-card">
-            <div class="match-top">
-              <div>
-                <strong style="color:var(--gold); font-size:0.84rem;">${p.ordem_jogo ? p.ordem_jogo + 'º Jogo' : 'Partida'}</strong>
-                ${p.turno ? `<span class="badge b-emerald" style="margin-left:5px;">${esc(p.turno)}</span>` : ''}
-                ${p.chave ? `<span class="badge b-blue" style="margin-left:5px;">${esc(p.chave)}</span>` : ''}
-              </div>
-              ${stBadge}
+      const temPenaltis = p.penaltis_casa !== null && p.penaltis_casa !== undefined && p.penaltis_fora !== null && p.penaltis_fora !== undefined;
+      const penHtml = temPenaltis
+        ? `<div style="margin-top:4px; font-size:0.72rem; font-weight:700; color:var(--gold); text-align:center;">Pên: ${p.penaltis_casa} × ${p.penaltis_fora}</div>`
+        : '';
+      const stBadgeFinal = (temPenaltis && typeof stBadge === 'string')
+        ? stBadge.replace('Finalizada', 'Finalizada • Pên.')
+        : stBadge;
+
+      return `
+        <div class="match-card">
+          <div class="match-top">
+            <div>
+              <strong style="color:var(--gold); font-size:0.84rem;">${p.ordem_jogo ? p.ordem_jogo + 'º Jogo' : ''}</strong>
+              ${p.turno ? `<span class="badge b-emerald" style="margin-left:5px;">${esc(p.turno)}</span>` : ''}
+              ${p.chave ? `<span class="badge b-blue" style="margin-left:5px;">${esc(p.chave)}</span>` : ''}
+            </div>
+            ${stBadgeFinal}
             </div>
             <div style="font-size:0.74rem; color:var(--green-bright); margin-top:4px; font-weight:700;">${esc(p.fase || 'Classificatória')}</div>
             <div class="scoreboard">
@@ -1392,8 +1400,9 @@
                 <strong class="${f.tbd ? 'tbd-name' : ''}" style="font-size:0.84rem;">${esc(f.nome)}</strong>
                 ${f.cidade ? `<span class="team-city-tag">📍 ${esc(f.cidade)}</span>` : ''}
               </div>
-            </div>
-            ${golsHtml}
+           </div>
+        ${penHtml}
+        ${golsHtml}
             ${faltasHtml}
             <div style="text-align:center; font-size:0.78rem; color:var(--muted);">
               ${d ? `🕒 ${esc(fmtHora(d))} • ` : ''}📍 ${esc(p.local || 'Mocajuba - PA')}
