@@ -1278,23 +1278,33 @@
         <div id="listaNoticias" class="form-grid"></div>
       </section>
 
-      <!-- TAB 10: PREMIAÇÕES -->
+     <!-- TAB 10: PREMIAÇÕES -->
       <section id="tab-premiacoes" class="tab-pane">
+        <!-- BLOCO 1: PÓDIO DAS EQUIPES -->
         <div class="card">
-          <h3 style="margin-bottom:14px;">🥇 Registrar Premiação / Destaque Individual</h3>
+          <h3 style="margin-bottom:14px;">🏆 Bloco 1 — Premiação das Equipes (Pódio – R$ 70 mil)</h3>
           <form id="formPremiacao" class="form-grid">
             <input type="hidden" id="premEditId" />
             <div class="form-group">
-              <label>Título do Prêmio *</label>
-              <input type="text" id="premTitulo" required placeholder="Ex: Campeão Geral / Artilheiro / Melhor Goleiro" />
+              <label>Colocação / Título *</label>
+              <select id="premTitulo" required>
+                <option value="1º Lugar — Campeão Geral">1º Lugar — Campeão Geral</option>
+                <option value="2º Lugar — Vice-Campeão">2º Lugar — Vice-Campeão</option>
+                <option value="3º Lugar">3º Lugar</option>
+                <option value="4º Lugar">4º Lugar</option>
+                <option value="5º Lugar">5º Lugar</option>
+                <option value="6º Lugar">6º Lugar</option>
+                <option value="7º Lugar">7º Lugar</option>
+                <option value="8º Lugar">8º Lugar</option>
+              </select>
             </div>
             <div class="form-group">
               <label>Equipe Vencedora</label>
               <select id="premEquipe"></select>
             </div>
             <div class="form-group">
-              <label>Atleta / Valor do Prêmio</label>
-              <input type="text" id="premDescricao" placeholder="Ex: R$ 40.000,00 ou Nome do Atleta" />
+              <label>Valor do Prêmio (R$)</label>
+              <input type="text" id="premDescricao" placeholder="Ex: R$ 40.000,00" />
             </div>
             <div class="form-group" style="justify-content:flex-end;">
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1304,6 +1314,42 @@
             </div>
           </form>
         </div>
+
+        <!-- BLOCO 2: DESTAQUES INDIVIDUAIS -->
+        <div class="card">
+          <h3 style="margin-bottom:14px;">⭐ Bloco 2 — Destaques Individuais (Atletas)</h3>
+          <form id="formDestaque" class="form-grid">
+            <input type="hidden" id="destEditId" />
+            <div class="form-group">
+              <label>Categoria do Destaque *</label>
+              <select id="destCategoria" required>
+                <option value="Artilheiro">⚽ Artilheiro</option>
+                <option value="Melhor Goleiro">🧤 Melhor Goleiro</option>
+                <option value="Craque da Final">🌟 Craque da Final</option>
+                <option value="Atleta Revelação">🔥 Atleta Revelação</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Nome do Atleta *</label>
+              <input type="text" id="destAtleta" required placeholder="Nome do atleta" />
+            </div>
+            <div class="form-group">
+              <label>Equipe do Atleta</label>
+              <select id="destEquipe"></select>
+            </div>
+            <div class="form-group">
+              <label>Estatística / Marca (opcional)</label>
+              <input type="text" id="destMarca" placeholder="Ex: 12 gols / 3 gols sofridos" />
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="submit" id="btnSalvarDest" class="btn btn-primary">⭐ Salvar Destaque</button>
+                <button type="button" id="btnCancelDest" class="btn btn-ghost" style="display:none;" onclick="resetFormDestaque()">Cancelar</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
         <div id="listaPremiacoes" class="form-grid"></div>
       </section>
 
@@ -1485,6 +1531,56 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
               <button type="button" class="btn btn-success btn-sm" onclick="adicionarGolModal('fora')">+ Gol</button>
             </div>
             <div id="listaGolFora"></div>
+          </div>
+        </div>
+      </div>
+      <!-- CARTÕES DA PARTIDA (ATLETAS E COMISSÃO TÉCNICA) -->
+      <div class="gols-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <strong style="font-size:0.84rem; color:#fde68a;">🟨🟥 Cartões da Partida (Atletas e Comissão)</strong>
+          <span style="font-size:0.72rem; color:var(--muted);">2º amarelo vira vermelho • Vermelho suspende próximo jogo</span>
+        </div>
+        <div class="gols-grid">
+          <div class="gol-box">
+            <div class="gol-box-head">
+              <span id="lblCartaoCasa" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Mandante</span>
+            </div>
+            <div class="gol-add-row">
+              <select id="selTipoCartaoCasa" onchange="preencherSelectPunidoCartao('casa')">
+                <option value="atleta">Atleta</option>
+                <option value="comissao">Técnico / Auxiliar</option>
+              </select>
+              <select id="selCorCartaoCasa" style="max-width:95px;">
+                <option value="amarelo">🟨 Amarelo</option>
+                <option value="vermelho">🟥 Vermelho</option>
+              </select>
+            </div>
+            <div class="gol-add-row">
+              <select id="selPunidoCartaoCasa"></select>
+              <button type="button" class="btn btn-gold btn-sm" onclick="adicionarCartaoModal('casa')">+ Cartão</button>
+            </div>
+            <div id="listaCartaoCasa"></div>
+          </div>
+
+          <div class="gol-box">
+            <div class="gol-box-head">
+              <span id="lblCartaoFora" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Visitante</span>
+            </div>
+            <div class="gol-add-row">
+              <select id="selTipoCartaoFora" onchange="preencherSelectPunidoCartao('fora')">
+                <option value="atleta">Atleta</option>
+                <option value="comissao">Técnico / Auxiliar</option>
+              </select>
+              <select id="selCorCartaoFora" style="max-width:95px;">
+                <option value="amarelo">🟨 Amarelo</option>
+                <option value="vermelho">🟥 Vermelho</option>
+              </select>
+            </div>
+            <div class="gol-add-row">
+              <select id="selPunidoCartaoFora"></select>
+              <button type="button" class="btn btn-gold btn-sm" onclick="adicionarCartaoModal('fora')">+ Cartão</button>
+            </div>
+            <div id="listaCartaoFora"></div>
           </div>
         </div>
       </div>
@@ -1927,6 +2023,7 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
       if ($('filtroJogEquipe')) $('filtroJogEquipe').innerHTML = '<option value="">Todas as Equipes</option>' + eqOpts;
       $('vincEquipeId').innerHTML = eqOpts;
       $('premEquipe').innerHTML = '<option value="">Nenhuma / Geral</option>' + eqOpts;
+      if ($('destEquipe')) $('destEquipe').innerHTML = '<option value="">Nenhuma / Geral</option>' + eqOpts;
       $('vincGrupoId').innerHTML = state.grupos.map(g => `<option value="${g.id}">${esc(g.nome)}</option>`).join('');
       $('classGrupo').innerHTML = '<option value="TODOS">Classificação Geral</option>' +
         state.grupos.map(g => `<option value="${g.id}">${esc(g.nome)}</option>`).join('');
@@ -2951,6 +3048,75 @@ if (!editId && !f.id && !f.origem) return toast('Escolha a equipe visitante.', '
       renderLado('casa', 'listaGolCasa', 'totalGolCasa');
       renderLado('fora', 'listaGolFora', 'totalGolFora');
     }
+    let cartoesModalTemp = { casa: [], fora: [] };
+
+    function preencherSelectPunidoCartao(lado) {
+      if (!partidaModalAtual) return;
+      const isCasa = lado === 'casa';
+      const tipo = $(isCasa ? 'selTipoCartaoCasa' : 'selTipoCartaoFora').value;
+      const sel = $(isCasa ? 'selPunidoCartaoCasa' : 'selPunidoCartaoFora');
+      const eqId = isCasa ? partidaModalAtual.equipe_casa_id : partidaModalAtual.equipe_fora_id;
+      const eq = state.equipes.find(e => String(e.id) === String(eqId));
+
+      if (tipo === 'comissao') {
+        const opts = [];
+        if (eq?.tecnico) opts.push(`<option value="tec:${esc(eq.tecnico)}">Téc: ${esc(eq.tecnico)}</option>`);
+        if (eq?.auxiliar_tecnico) opts.push(`<option value="aux:${esc(eq.auxiliar_tecnico)}">Aux: ${esc(eq.auxiliar_tecnico)}</option>`);
+        sel.innerHTML = opts.length ? opts.join('') : '<option value="">Cadastre técnico/auxiliar na equipe</option>';
+      } else {
+        const atletas = state.jogadores
+          .filter(j => String(j.equipe_id) === String(eqId))
+          .sort((a, b) => (a.numero ?? 999) - (b.numero ?? 999) || String(a.nome || '').localeCompare(String(b.nome || '')));
+        sel.innerHTML = atletas.length
+          ? atletas.map(j => `<option value="atl:${j.id}">${j.numero ? j.numero + ' - ' : ''}${esc(j.nome)}</option>`).join('')
+          : '<option value="">Sem atletas cadastrados</option>';
+      }
+    }
+
+    function adicionarCartaoModal(lado) {
+      const isCasa = lado === 'casa';
+      const val = $(isCasa ? 'selPunidoCartaoCasa' : 'selPunidoCartaoFora').value;
+      const cor = $(isCasa ? 'selCorCartaoCasa' : 'selCorCartaoFora').value;
+      if (!val) return toast('Selecione quem recebeu o cartão.', 'error');
+
+      let item;
+      if (val.startsWith('atl:')) {
+        const jogId = val.slice(4);
+        const jog = state.jogadores.find(j => String(j.id) === String(jogId));
+        if (!jog) return;
+        item = { tipo: 'atleta', jogador_id: jog.id, nome: jog.nome, numero: jog.numero ?? null, cor };
+      } else if (val.startsWith('tec:')) {
+        item = { tipo: 'tecnico', jogador_id: null, nome: val.slice(4), numero: null, cor };
+      } else {
+        item = { tipo: 'auxiliar', jogador_id: null, nome: val.slice(4), numero: null, cor };
+      }
+      cartoesModalTemp[lado].push(item);
+      renderCartoesModal();
+    }
+
+    function removerCartaoModal(lado, idx) {
+      cartoesModalTemp[lado].splice(idx, 1);
+      renderCartoesModal();
+    }
+
+    function renderCartoesModal() {
+      const renderLado = (lado, listaId) => {
+        const lista = cartoesModalTemp[lado] || [];
+        $(listaId).innerHTML = lista.length
+          ? lista.map((c, idx) => {
+              const ico = c.cor === 'vermelho' ? '🟥' : '🟨';
+              const tag = c.tipo === 'tecnico' ? ' (Téc.)' : c.tipo === 'auxiliar' ? ' (Aux.)' : (c.numero ? ` (#${c.numero})` : '');
+              return `
+                <div class="gol-item">
+                  <span class="gol-item-nome">${ico} ${esc(c.nome)}${tag}</span>
+                  <button type="button" class="btn btn-danger btn-sm" style="padding:2px 6px;" onclick="removerCartaoModal('${lado}', ${idx})">🗑️</button>
+                </div>`;
+            }).join('')
+          : '<div style="font-size:0.74rem; color:var(--muted); text-align:center; padding:6px 0;">Nenhum cartão registrado</div>';
+      };
+      renderLado('casa', 'listaCartaoCasa');
+      renderLado('fora', 'listaCartaoFora');
+    }
     let faltasModalTemp = { tempo: 1, c1: 0, f1: 0, c2: 0, f2: 0 };
 
     function abrirPlacar(id) {
@@ -2992,6 +3158,16 @@ if (!editId && !f.id && !f.origem) return toast('Escolha a equipe visitante.', '
         fora: Array.isArray(gd.fora) ? gd.fora.map(x => ({ ...x })) : []
       };
       renderGolsModal();
+      $('lblCartaoCasa').textContent = nc;
+      $('lblCartaoFora').textContent = nf;
+      const cd = p.cartoes_detalhes || { casa: [], fora: [] };
+      cartoesModalTemp = {
+        casa: Array.isArray(cd.casa) ? cd.casa.map(x => ({ ...x })) : [],
+        fora: Array.isArray(cd.fora) ? cd.fora.map(x => ({ ...x })) : []
+      };
+      preencherSelectPunidoCartao('casa');
+      preencherSelectPunidoCartao('fora');
+      renderCartoesModal();
       selecionarTempoFalta(1);
       togglePenaltis();
       openModal('modalPlacar');
@@ -3057,7 +3233,7 @@ if (!editId && !f.id && !f.origem) return toast('Escolha a equipe visitante.', '
       }
     }
 
-    function aplicarWO(lado) {
+ function aplicarWO(lado) {
       if (lado === 'casa') {
         $('editGolsCasa').value = 1;
         $('editGolsFora').value = 0;
@@ -3066,8 +3242,29 @@ if (!editId && !f.id && !f.origem) return toast('Escolha a equipe visitante.', '
         $('editGolsFora').value = 1;
       }
       $('editPartStatus').value = 'finalizada';
+
+      if (partidaModalAtual) {
+        const eqId = lado === 'casa' ? partidaModalAtual.equipe_casa_id : partidaModalAtual.equipe_fora_id;
+        const eq = state.equipes.find(e => String(e.id) === String(eqId));
+        if (eq && eq.capitao) {
+          const capNorm = eq.capitao.trim().toLowerCase();
+          const jogCap = state.jogadores.find(j =>
+            String(j.equipe_id) === String(eqId) &&
+            (String(j.nome || '').trim().toLowerCase() === capNorm || capNorm.includes(String(j.nome || '').trim().toLowerCase()))
+          );
+          golsModalTemp[lado] = [{
+            jogador_id: jogCap ? jogCap.id : null,
+            nome: jogCap ? jogCap.nome : `${eq.capitao} (Cap./W.O.)`,
+            numero: jogCap ? (jogCap.numero ?? null) : null,
+            qtd: 1
+          }];
+          renderGolsModal();
+          toast(`W.O. (1x0) preenchido com 1 gol para o capitão ${eq.capitao}!`);
+        } else {
+          toast('Placar de W.O. (1x0) preenchido! Cadastre o capitão na equipe para somar o gol automaticamente.');
+        }
+      }
       togglePenaltis();
-      toast('Placar de W.O. (1x0) preenchido! Clique em Salvar Resultado.');
     }
 
     function togglePenaltis() {
@@ -3974,7 +4171,34 @@ if (!editId && !f.id && !f.origem) return toast('Escolha a equipe visitante.', '
       $('premEditId').value = '';
       setEditMode('btnSalvarPrem', 'btnCancelPrem', false, '', '🏆 Salvar Premiação');
     }
+$('formDestaque').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.campeonatoId) return toast('Selecione um campeonato primeiro.', 'error');
+      const cat = $('destCategoria').value;
+      const atleta = $('destAtleta').value.trim();
+      const marca = $('destMarca').value.trim();
+      const eqVal = $('destEquipe').value;
+      const editId = $('destEditId').value;
+      const payload = {
+        campeonato_id: state.campeonatoId,
+        titulo: `Destaque — ${cat}`,
+        equipe_id: eqVal ? (isNaN(Number(eqVal)) ? eqVal : Number(eqVal)) : null,
+        descricao: marca ? `${atleta} (${marca})` : atleta
+      };
+      const res = editId
+        ? await supabaseClient.from('premiacoes').update(payload).eq('id', editId)
+        : await supabaseClient.from('premiacoes').insert([payload]);
+      if (res.error) return toast('Erro ao salvar destaque: ' + res.error.message, 'error');
+      toast(editId ? 'Destaque atualizado!' : 'Destaque salvo!');
+      resetFormDestaque();
+      loadCampData();
+    });
 
+    function resetFormDestaque() {
+      $('formDestaque').reset();
+      $('destEditId').value = '';
+      setEditMode('btnSalvarDest', 'btnCancelDest', false, '', '⭐ Salvar Destaque');
+    }
     function renderPremiacoes() {
       const eqMap = Object.fromEntries(state.equipes.map(e => [e.id, e]));
       $('listaPremiacoes').innerHTML = state.premiacoes.map(pr => `
