@@ -4155,17 +4155,30 @@ if (!editId && !f.id && !f.origem) return toast('Escolha a equipe visitante.', '
       loadCampData();
     });
 
-    function editarPremiacao(id) {
+  function editarPremiacao(id) {
       const pr = state.premiacoes.find(x => x.id == id);
       if (!pr) return;
-      $('premEditId').value = pr.id;
-      $('premTitulo').value = pr.titulo || '';
-      $('premEquipe').value = pr.equipe_id || '';
-      $('premDescricao').value = pr.descricao || '';
-      setEditMode('btnSalvarPrem', 'btnCancelPrem', true, '💾 Atualizar Premiação', '🏆 Salvar Premiação');
+      if (String(pr.titulo || '').startsWith('Destaque — ')) {
+        resetFormPremiacao();
+        const cat = String(pr.titulo).replace('Destaque — ', '').trim();
+        const desc = String(pr.descricao || '');
+        const matchMarca = desc.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
+        $('destEditId').value = pr.id;
+        $('destCategoria').value = cat;
+        $('destAtleta').value = matchMarca ? matchMarca[1].trim() : desc;
+        $('destMarca').value = matchMarca ? matchMarca[2].trim() : '';
+        $('destEquipe').value = pr.equipe_id || '';
+        setEditMode('btnSalvarDest', 'btnCancelDest', true, '💾 Atualizar Destaque', '⭐ Salvar Destaque');
+      } else {
+        resetFormDestaque();
+        $('premEditId').value = pr.id;
+        $('premTitulo').value = pr.titulo || '';
+        $('premEquipe').value = pr.equipe_id || '';
+        $('premDescricao').value = pr.descricao || '';
+        setEditMode('btnSalvarPrem', 'btnCancelPrem', true, '💾 Atualizar Premiação', '🏆 Salvar Premiação');
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-
     function resetFormPremiacao() {
       $('formPremiacao').reset();
       $('premEditId').value = '';
