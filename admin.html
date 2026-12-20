@@ -1469,6 +1469,16 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
           </select>
         </div>
       </div>
+      <div id="bloco-penaltis" style="margin-top: 10px; padding: 10px; border: 1px solid #f59e0b; border-radius: 8px; background: rgba(245,158,11,0.08);">
+  <label style="font-size: 12px; font-weight: bold; color: #f59e0b; display: block; margin-bottom: 6px;">
+    ⚽ Disputa de Pênaltis (deixe vazio se não houve)
+  </label>
+  <div style="display: flex; gap: 10px; align-items: center;">
+    <input type="number" id="penaltis-casa" min="0" placeholder="Casa" style="width: 80px; text-align: center;" />
+    <span>×</span>
+    <input type="number" id="penaltis-fora" min="0" placeholder="Fora" style="width: 80px; text-align: center;" />
+  </div>
+</div>
 
       <!-- CONTADOR DE FALTAS COLETIVAS (1º E 2º TEMPO) -->
       <div class="faltas-panel">
@@ -1958,6 +1968,8 @@ Bregafó Esporte Clube (Baião - PA) | Rafael, Bruno, Tiago"></textarea>
           faltas_fora_1t: p.faltas_fora_1t ?? loc.faltas_fora_1t ?? 0,
           faltas_casa_2t: p.faltas_casa_2t ?? loc.faltas_casa_2t ?? 0,
           faltas_fora_2t: p.faltas_fora_2t ?? loc.faltas_fora_2t ?? 0,
+          penaltis_casa: p.penaltis_casa ?? loc.penaltis_casa ?? null,
+penaltis_fora: p.penaltis_fora ?? loc.penaltis_fora ?? null,
          gols_detalhes: {
             casa: Array.isArray(gd?.casa) ? gd.casa : [],
             fora: Array.isArray(gd?.fora) ? gd.fora : []
@@ -3139,6 +3151,8 @@ if (!editId && !f.id && !f.origem) return toast('Escolha a equipe visitante.', '
       $('editGolsCasa').value = p.gols_casa ?? 0;
       $('editGolsFora').value = p.gols_fora ?? 0;
       $('editPartStatus').value = p.status || 'finalizada';
+      $('penaltis-casa').value = p.penaltis_casa ?? '';
+$('penaltis-fora').value = p.penaltis_fora ?? '';
 
       faltasModalTemp = {
         tempo: 1,
@@ -3321,12 +3335,18 @@ if (!editId && !f.id && !f.origem) return toast('Escolha a equipe visitante.', '
       const gf = parseInt($('editGolsFora').value) || 0;
       const status = $('editPartStatus').value;
       const pen = gc === gf && status === 'finalizada' ? ($('editPenVencedor').value || null) : null;
+      const penCasaVal = $('penaltis-casa').value;
+const penForaVal = $('penaltis-fora').value;
+const penCasa = penCasaVal !== '' ? Number(penCasaVal) : null;
+const penFora = penForaVal !== '' ? Number(penForaVal) : null;
 
       const dadosFaltas = {
         faltas_casa_1t: faltasModalTemp.c1,
         faltas_fora_1t: faltasModalTemp.f1,
         faltas_casa_2t: faltasModalTemp.c2,
-        faltas_fora_2t: faltasModalTemp.f2
+        faltas_fora_2t: faltasModalTemp.f2,
+  penaltis_casa: penCasa,
+  penaltis_fora: penFora
       };
       setLocalItem('copao_faltas_partidas', id, dadosFaltas);
       const golsSalvar = {
@@ -3343,7 +3363,9 @@ if (!editId && !f.id && !f.origem) return toast('Escolha a equipe visitante.', '
      const { error } = await supabaseClient.from('partidas').update({
         gols_casa: gc,
         gols_fora: gf,
-        status: status
+        status: status,
+  penaltis_casa: penCasa,
+  penaltis_fora: penFora,
       }).eq('id', id);
 
       if (error) return toast('Erro: ' + error.message, 'error');
