@@ -1659,16 +1659,54 @@
     }).join('') || '<p style="color:var(--muted);">Nenhuma equipe cadastrada.</p>';
   }
 
-  // NOTÍCIAS E PREMIAÇÕES
+ // NOTÍCIAS E PREMIAÇÕES
   function renderNoticiasEPremiacoes() {
     const eqMap = Object.fromEntries(pub.equipes.map(e => [e.id, e]));
-    $('pubPremGrid').innerHTML = pub.premiacoes.map(pr => `
-      <div class="match-card" style="border-color:rgba(251,191,36,0.45);">
-        <div style="color:var(--gold); font-weight:800; font-size:1rem;">🏆 ${esc(pr.titulo)}</div>
-        <div style="margin-top:6px; font-weight:700;">${pr.equipe_id && eqMap[pr.equipe_id] ? esc(eqMap[pr.equipe_id].nome) : ''}</div>
-        <div style="font-size:0.86rem; color:var(--green-bright); margin-top:4px; font-weight:700;">${esc(pr.descricao || '')}</div>
-      </div>
-    `).join('') || '<p style="color:var(--muted);">Premiações oficiais: R$ 70 mil distribuídos entre os campeões e destaques do 8º Copão.</p>';
+    const podio = pub.premiacoes
+      .filter(pr => !String(pr.titulo || '').startsWith('Destaque — '))
+      .sort((a, b) => String(a.titulo || '').localeCompare(String(b.titulo || ''), 'pt-BR', { numeric: true }));
+    const destaques = pub.premiacoes.filter(pr => String(pr.titulo || '').startsWith('Destaque — '));
+
+    let premHtml = '';
+
+    if (!pub.premiacoes.length) {
+      premHtml = '<p style="color:var(--muted); grid-column:1 / -1;">Premiações oficiais: R$ 70 mil distribuídos entre os campeões e destaques do 8º Copão.</p>';
+    } else {
+      if (podio.length) {
+        premHtml += `<div style="grid-column:1 / -1; font-size:0.84rem; font-weight:800; color:var(--gold); text-transform:uppercase; letter-spacing:0.6px; margin-top:2px;">🏆 Pódio das Equipes</div>`;
+        premHtml += podio.map(pr => {
+          const eq = pr.equipe_id && eqMap[pr.equipe_id];
+          return `
+            <div class="match-card" style="border-color:rgba(251,191,36,0.45);">
+              <div style="color:var(--gold); font-weight:800; font-size:0.98rem;">🏆 ${esc(pr.titulo)}</div>
+              ${eq ? `
+                <div style="display:flex; align-items:center; gap:9px; margin-top:8px;">
+                  <img src="${eq.escudo_url || DEFAULT_IMG}" class="avatar-sm" onerror="this.src='${DEFAULT_IMG}'">
+                  <strong>${esc(eq.nome)}</strong>
+                </div>` : ''}
+              ${pr.descricao ? `<div style="font-size:0.92rem; color:var(--green-bright); margin-top:8px; font-weight:800;">${esc(pr.descricao)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (destaques.length) {
+        premHtml += `<div style="grid-column:1 / -1; font-size:0.84rem; font-weight:800; color:var(--green-bright); text-transform:uppercase; letter-spacing:0.6px; margin-top:${podio.length ? '10px' : '2px'};">⭐ Destaques Individuais</div>`;
+        premHtml += destaques.map(pr => {
+          const cat = String(pr.titulo || '').replace('Destaque — ', '').trim();
+          const eq = pr.equipe_id && eqMap[pr.equipe_id];
+          return `
+            <div class="match-card" style="border-color:rgba(52,211,153,0.4);">
+              <div style="color:var(--green-bright); font-weight:800; font-size:0.95rem;">⭐ ${esc(cat)}</div>
+              <div style="margin-top:6px; font-weight:800; font-size:1rem; color:#fff;">${esc(pr.descricao || '')}</div>
+              ${eq ? `<div style="font-size:0.8rem; color:var(--muted); margin-top:5px;">🛡️ ${esc(eq.nome)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    $('pubPremGrid').innerHTML = premHtml;
 
     $('pubNotGrid').innerHTML = pub.noticias.map(n => `
       <div class="match-card">
@@ -1679,7 +1717,6 @@
       </div>
     `).join('') || '<p style="color:var(--muted);">Nenhuma notícia publicada ainda.</p>';
   }
-
   // PATROCINADORES
   function renderPatrocinadoresPublico() {
     const container = $('gridPatrocinadores');
