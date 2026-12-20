@@ -3991,19 +3991,30 @@ if (errExtras) {
         </tr>`;
       }).join('');
 
-      const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Boletim Oficial - 8º Copão</title>
-      <style>
-        body { font-family: Arial, sans-serif; color: #111; padding: 18px; }
-        .head { text-align: center; border-bottom: 3px double #064e3b; padding-bottom: 10px; margin-bottom: 14px; }
-        .head h1 { font-size: 18px; margin: 0; color: #064e3b; }
-        table { width: 100%; border-collapse: collapse; font-size: 12px; }
-        th, td { border: 1px solid #333; padding: 6px; text-align: center; }
-        th { background: #d1fae5; }
-      </style></head><body>
-      <div class="head">
-        <h1>8º COPÃO NOSSA SENHORA DA CONCEIÇÃO — BOLETIM OFICIAL</h1>
-        <p>Futsal Masculino Adulto • 18, 19 e 20 de Dezembro de 2026 • Mocajuba - PA</p>
+     const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Boletim Oficial - 8º Copão</title>
+    <style>
+      * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { font-family: Arial, sans-serif; color: #111; padding: 18px; }
+      .head { text-align: center; border-bottom: 3px solid #ea580c; padding-bottom: 10px; margin-bottom: 14px; }
+      .head-logo-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 6px; }
+      .head-logo-row img { width: 58px; height: 58px; object-fit: contain; }
+      .head-bar { height: 4px; width: 90px; background: #064e3b; border-radius: 4px; }
+      .head h1 { font-size: 18px; margin: 0; color: #ea580c; }
+      .head p { font-size: 12px; margin: 4px 0 0; color: #064e3b; font-weight: bold; }
+      table { width: 100%; border-collapse: collapse; font-size: 12px; }
+      th, td { border: 1px solid #333; padding: 6px; text-align: center; }
+      th { background: #ea580c; color: #fff; font-weight: bold; }
+      tr:nth-child(even) td { background: #fff7ed; }
+    </style></head><body>
+    <div class="head">
+      <div class="head-logo-row">
+        <div class="head-bar"></div>
+        <img src="https://copao-mocajuba-oficial.pages.dev/launchericon-512x512.png" alt="Logo 8º Copão">
+        <div class="head-bar"></div>
       </div>
+      <h1>8º COPÃO NOSSA SENHORA DA CONCEIÇÃO — BOLETIM OFICIAL</h1>
+      <p>Futsal Masculino Adulto • 18, 19 e 20 de Dezembro de 2026 • Mocajuba - PA</p>
+    </div>
       <table><thead><tr><th>Jogo</th><th>Turno</th><th>Dia</th><th>Hora</th><th>Confronto</th><th>Local</th></tr></thead><tbody>${linhas}</tbody></table>
       <p style="margin-top:16px; font-size:10px; text-align:center; color:#555;">Emitido em ${esc(emitido)} • Sistema por Gustavo Nunes</p>
       <script>window.onload = () => setTimeout(() => window.print(), 400);<\/script></body></html>`;
