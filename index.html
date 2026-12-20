@@ -572,6 +572,78 @@
       font-size: 0.8rem;
       font-weight: 600;
     }
+    /* ===== SUPER DESTAQUE DA FINAL ===== */
+@keyframes auraFinal {
+  0%, 100% {
+    box-shadow:
+      0 0 18px rgba(234, 179, 8, 0.55),
+      0 0 42px rgba(234, 88, 12, 0.35),
+      inset 0 0 18px rgba(234, 179, 8, 0.14);
+    border-color: #eab308;
+  }
+  50% {
+    box-shadow:
+      0 0 30px rgba(234, 179, 8, 0.9),
+      0 0 65px rgba(234, 88, 12, 0.6),
+      inset 0 0 28px rgba(234, 179, 8, 0.25);
+    border-color: #facc15;
+  }
+}
+
+@keyframes auraPlacar {
+  0%, 100% {
+    box-shadow: 0 0 14px rgba(234, 179, 8, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 28px rgba(234, 179, 8, 0.9), 0 0 40px rgba(234, 88, 12, 0.5);
+  }
+}
+
+/* MATA-MATA (a classe .bk-final já existe no seu código!) */
+.bk-box.bk-final {
+  border: 2px solid #eab308 !important;
+  background: linear-gradient(135deg, #064e3b 0%, #0b241c 55%, #3d1d06 100%) !important;
+  animation: auraFinal 2.2s ease-in-out infinite;
+  transform: scale(1.04);
+  z-index: 5;
+}
+
+.bk-box.bk-final .bk-win {
+  color: #facc15 !important;
+  font-weight: 800;
+}
+
+/* CARTÃO DO JOGO / PLACAR DA FINAL */
+.match-final {
+  position: relative;
+  border: 2px solid #eab308 !important;
+  background: linear-gradient(160deg, #07291f 0%, #061812 50%, #3b1905 100%) !important;
+  animation: auraFinal 2.2s ease-in-out infinite;
+  overflow: visible;
+}
+
+.match-final .placar-box,
+.match-final .score-box,
+.match-final [class*="score"],
+.match-final [class*="placar"] {
+  border: 1.5px solid #facc15 !important;
+  animation: auraPlacar 2.2s ease-in-out infinite;
+}
+
+.badge-grande-final {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: linear-gradient(90deg, #eab308, #ea580c);
+  color: #071b14;
+  font-weight: 900;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  box-shadow: 0 0 14px rgba(234, 179, 8, 0.7);
+}
   </style>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0f172a">
@@ -1377,8 +1449,9 @@
         ? stBadge.replace('Finalizada', 'Finalizada • Pên.')
         : stBadge;
 
-      return `
-        <div class="match-card">
+      const ehFinal = String(p.fase || '').toLowerCase().trim() === 'final';
+        return `
+       <div class="match-card${ehFinal ? ' match-final' : ''}">
           <div class="match-top">
             <div>
               <strong style="color:var(--gold); font-size:0.84rem;">${p.ordem_jogo ? p.ordem_jogo + 'º Jogo' : ''}</strong>
