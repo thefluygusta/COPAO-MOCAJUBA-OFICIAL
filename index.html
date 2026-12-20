@@ -1533,7 +1533,9 @@
         const id = lado === 'casa' ? p.equipe_casa_id : p.equipe_fora_id;
         const nome = ladoInfo(p, lado, eqMap).nome;
         const sc = (fin || p.status === 'ao_vivo' || p.status === 'intervalo') ? (lado === 'casa' ? gc : gf) : '';
-        const penTag = pen && win === lado ? ' <small style="color:var(--gold); font-size:0.68rem;">(Pên.)</small>' : '';
+        const temPen = p.penaltis_casa !== null && p.penaltis_casa !== undefined && p.penaltis_fora !== null && p.penaltis_fora !== undefined;
+      const penTxt = temPen ? `(Pên. ${p.penaltis_casa} a ${p.penaltis_fora})` : '(Pên.)';
+      const penTag = pen && win === lado ? ` <small style="color:var(--gold); font-size:0.68rem;">${penTxt}</small>` : '';
         return `<div class="bk-row ${id ? '' : 'bk-tbd'} ${win === lado ? 'bk-win' : ''}"><span class="bk-n" title="${esc(nome)}">${esc(nome)}${penTag}</span><b class="bk-s">${sc}</b></div>`;
       };
       const d = toBelemDate(p.data_hora);
