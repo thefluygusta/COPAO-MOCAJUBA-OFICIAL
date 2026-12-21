@@ -945,17 +945,30 @@
   }
 
   async function initPublic() {
-    const { data: camps } = await supabaseClient
-      .from('campeonatos')
-      .select('*')
-      .order('created_at', { ascending: false });
+  const { data: camps, error } = await supabaseClient
+    .from('campeonatos')
+    .select('*')
+    .order('created_at', { ascending: false });
 
-    pub.camps = camps || [];
-    const sel = $('pubCampSelect');
-    if (!pub.camps.length) {
-      sel.innerHTML = '<option>8º Copão Nossa Senhora da Conceição 2026</option>';
-      return;
-    }
+  if (error) {
+    console.error('Erro ao buscar campeonatos:', error);
+    $('pubPartidasGrid').innerHTML = `<p style="color:#fca5a5;">Erro ao carregar dados do campeonato: ${esc(error.message)}</p>`;
+    return;
+  }
+
+  pub.camps = camps || [];
+  const sel = $('pubCampSelect');
+  if (!pub.camps.length) {
+    sel.innerHTML = '<option>8º Copão Nossa Senhora da Conceição 2026</option>';
+    return;
+  }
+
+  sel.innerHTML = pub.camps.map(c => `<option value="${c.id}">${esc(c.nome)} (${c.ano || '2026'})</option>`).join('');
+  const copao = pub.camps.find(c => /cop[ãa]o|conceic|conceiç|mocajuba/i.test(c.nome || ''));
+  pub.campId = copao ? copao.id : pub.camps[0].id;
+  sel.value = pub.campId;
+  await carregarDadosPublicos();
+}
 
     sel.innerHTML = pub.camps.map(c => `<option value="${c.id}">${esc(c.nome)} (${c.ano || '2026'})</option>`).join('');
     const copao = pub.camps.find(c => /cop[ãa]o|conceic|conceiç|mocajuba/i.test(c.nome || ''));
@@ -985,7 +998,18 @@
       supabaseClient.from('premiacoes').select('*').eq('campeonato_id', cid).order('created_at', { ascending: false }),
       supabaseClient.from('patrocinadores').select('*').eq('campeonato_id', cid).order('ordem', { ascending: true }).order('id', { ascending: true })
     ]);
-
+    [
+  ['equipes', eqR],
+  ['jogadores', jogR],
+  ['grupos', grpR],
+  ['grupo_equipes', geR],
+  ['partidas', partR],
+  ['noticias', notR],
+  ['premiacoes', premR],
+  ['patrocinadores', patR]
+].forEach(([nome, res]) => {
+  if (res.error) console.error(`Erro na tabela ${nome}:`, res.error);
+});
     const localJogs = getLocalMap('copao_sumula_jogadores');
     const localParts = getLocalMap('copao_faltas_partidas');
     const localGols = getLocalMap('copao_gols_partidas');
