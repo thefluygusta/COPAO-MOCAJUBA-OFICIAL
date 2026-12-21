@@ -834,7 +834,11 @@
     <div class="creator-sign">⚡ Plataforma criada por <strong>Gustavo Nunes</strong></div>
   </div>
 </footer>
-
+<script>
+window.onerror = function(msg, url, line) {
+  alert('ERRO NA LINHA ' + line + ':\n' + msg);
+};
+</script>
 <script>
   const SUPABASE_URL = 'https://rqbcqpewvyjplqnjbkxd.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_Y2OWwCA0x1kpJRPezdgrCw_YvShp5BJ';
