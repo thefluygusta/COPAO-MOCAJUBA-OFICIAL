@@ -1004,8 +1004,7 @@ window.onerror = function(msg, url, line) {
   ['premiacoes', premR],
   ['patrocinadores', patR]
 ].forEach(([nome, res]) => {
-  if (res.error) console.error(`Erro na tabela ${nome}:`, res.error);
-});
+if (res.error) alert(`Erro na tabela ${nome}: ` + res.error.message);});
     const localJogs = getLocalMap('copao_sumula_jogadores');
     const localParts = getLocalMap('copao_faltas_partidas');
     const localGols = getLocalMap('copao_gols_partidas');
