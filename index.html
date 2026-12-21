@@ -973,14 +973,6 @@ window.onerror = function(msg, url, line) {
   sel.value = pub.campId;
   await carregarDadosPublicos();
 }
-
-    sel.innerHTML = pub.camps.map(c => `<option value="${c.id}">${esc(c.nome)} (${c.ano || '2026'})</option>`).join('');
-    const copao = pub.camps.find(c => /cop[ãa]o|conceic|conceiç|mocajuba/i.test(c.nome || ''));
-    pub.campId = copao ? copao.id : pub.camps[0].id;
-    sel.value = pub.campId;
-    await carregarDadosPublicos();
-  }
-
   async function selecionarCamp(id) {
     pub.campId = id;
     pub.filtroGrupo = 'TODOS';
